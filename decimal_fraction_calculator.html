@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Decimal to Fraction & Fraction to Decimal Calculator</title>
+<meta name="description" content="Convert terminating and repeating decimals to exact fractions, and fractions to decimals, with every step shown including repeating-digit detection.">
+<link rel="canonical" href="https://example.com/decimal_fraction_calculator.html">
+<style>
+  :root{
+    --bg:#0b0f1a; --panel:#131a2b; --panel2:#0f1524; --panel3:#0c1220; --border:#232c42;
+    --accent:#5ee1c8; --accent2:#7c9bff; --danger:#ff6b6b; --warn:#ffcf5c;
+    --text:#e8ecf7; --dim:#8b96b3; --mono:'SFMono-Regular',Consolas,'Roboto Mono',monospace;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    background:radial-gradient(1200px 600px at 50% -10%, #182238 0%, var(--bg) 60%);
+    color:var(--text); padding:16px; min-height:100vh;
+  }
+  .wrap{max-width:740px; margin:0 auto;}
+  h1{font-size:1.35rem; margin:4px 0 2px; text-align:center;}
+  .sub{color:var(--dim); text-align:center; font-size:0.85rem; margin-bottom:18px;}
+  .card{background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:14px; box-shadow:0 4px 20px rgba(0,0,0,0.25);}
+  .mode-row{display:flex; gap:8px; margin-bottom:14px;}
+  .mode-btn{
+    flex:1; padding:11px 6px; border-radius:10px; border:1px solid var(--border);
+    background:var(--panel2); color:var(--text); font-size:0.92rem; text-align:center; cursor:pointer;
+  }
+  .mode-btn.active{background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#08101c; font-weight:700; border-color:transparent;}
+  .xy-row{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:6px;}
+  .xy-field{flex:1; min-width:120px;}
+  .xy-field label{display:block; font-size:0.78rem; color:var(--dim); margin-bottom:4px; font-family:var(--mono);}
+  .xy-field input{
+    width:100%; background:var(--panel2); border:1px solid var(--border); border-radius:10px;
+    padding:11px 12px; color:var(--text); font-size:1.05rem; font-family:var(--mono); text-align:center;
+  }
+  .xy-field input:focus{outline:none; border-color:var(--accent);}
+  .hint{color:var(--dim); font-size:0.78rem; margin:6px 0 4px;}
+  .calc-btn{
+    width:100%; padding:13px; margin-top:14px; border:none; border-radius:12px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#08101c;
+    font-size:1.05rem; font-weight:700; cursor:pointer;
+  }
+  .error{color:var(--danger); font-size:0.88rem; margin-top:8px; display:none;}
+  #resultCard{display:none;}
+  .result-expr{color:var(--dim); text-align:center; font-family:var(--mono); font-size:0.88rem; margin-bottom:6px;}
+  .result-big{font-family:var(--mono); font-size:1.9rem; text-align:center; color:var(--accent); word-break:break-word; padding:6px 0;}
+  .result-sub{color:var(--dim); text-align:center; font-family:var(--mono); font-size:0.85rem; margin-bottom:8px;}
+  .step-title{font-size:0.95rem; font-weight:700; color:var(--accent2); margin:0 0 8px;}
+  .step-card{background:var(--panel2); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:10px;}
+  .step-head{font-family:var(--mono); font-size:0.92rem; color:var(--text); margin-bottom:8px;}
+  .step-head .lbl{color:var(--dim); display:block; font-size:0.78rem; margin-bottom:2px;}
+  .formula{color:var(--warn); font-family:var(--mono); font-size:0.9rem; margin-bottom:6px; padding:6px 8px; background:var(--panel3); border-radius:8px;}
+  .div-lines{font-family:var(--mono); font-size:0.9rem; line-height:1.6; white-space:pre-wrap;}
+  .div-lines .rep{color:var(--accent); font-weight:700;}
+  table.iter{border-collapse:collapse; font-family:var(--mono); font-size:0.83rem; width:100%; margin-top:4px;}
+  table.iter th, table.iter td{border:1px solid var(--border); padding:5px 6px; text-align:center;}
+  table.iter th{color:var(--accent2); background:var(--panel3);}
+  table.iter td.rep{color:var(--accent); font-weight:700;}
+  footer{text-align:center; color:var(--dim); font-size:0.75rem; margin-top:22px; padding-bottom:20px;}
+  a.back{color:var(--accent2); text-decoration:none; font-size:0.82rem;}
+
+  .site-nav{
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    max-width:740px; margin:0 auto 14px; padding:0 0 12px;
+    border-bottom:1px solid var(--border);
+  }
+  .site-nav a.site-nav-logo{ color:var(--accent2); text-decoration:none; font-weight:700; font-size:0.95rem; font-family:var(--mono); }
+  .site-nav .site-nav-current{ color:var(--dim); font-size:0.8rem; font-family:var(--mono); text-align:right; }
+</style>
+</head>
+<body>
+<header class="site-nav"><a href="index.html" class="site-nav-logo">🧮 Calculator Suite</a><span class="site-nav-current">Decimal ⇄ Fraction Calculator</span></header>
+<div class="wrap">
+  <h1>0.5 ⇄ ½ Decimal ⇄ Fraction Calculator</h1>
+  <div class="sub">Convert either direction — handles terminating and repeating decimals.</div>
+
+  <div class="card">
+    <div class="mode-row" id="modeRow">
+      <div class="mode-btn active" data-mode="d2f">Decimal → Fraction</div>
+      <div class="mode-btn" data-mode="f2d">Fraction → Decimal</div>
+    </div>
+
+    <div id="fields-d2f" class="fields">
+      <div class="xy-row">
+        <div class="xy-field"><label>Decimal</label><input id="decInput" type="text" placeholder="e.g. 0.75"></div>
+      </div>
+      <div class="hint">Terminating: 0.75, -3.5, 12.4. Repeating: put the repeating part in parentheses — 0.(3) = 0.333…, 0.1(6) = 0.1666…, 1.2(45) = 1.24545…</div>
+    </div>
+
+    <div id="fields-f2d" class="fields" style="display:none;">
+      <div class="xy-row">
+        <div class="xy-field"><label>Numerator</label><input id="numInput" type="text" placeholder="e.g. 1"></div>
+        <div class="xy-field"><label>Denominator</label><input id="denInput" type="text" placeholder="e.g. 6"></div>
+      </div>
+      <div class="hint">Whole numbers only, e.g. 1/6, -22/7.</div>
+    </div>
+
+    <div class="error" id="errorBox"></div>
+    <button class="calc-btn" id="calcBtn">Calculate &amp; Show Process</button>
+  </div>
+
+  <div class="card" id="resultCard">
+    <div class="result-expr" id="resultExpr"></div>
+    <div class="result-big" id="resultBig"></div>
+    <div class="result-sub" id="resultSub"></div>
+    <div id="stepsContainer"></div>
+  </div>
+
+  <footer>Interactive Math &amp; Physics Lab — Decimal ⇄ Fraction Calculator</footer>
+</div>
+
+<script>
+/* ===== helpers ===== */
+function gcdBig(a,b){ a=a<0n?-a:a; b=b<0n?-b:b; while(b){ [a,b]=[b, a%b]; } return a || 1n; }
+function sub(label, html){ return `<div class="step-card"><div class="step-head"><span class="lbl">${label}</span></div>${html}</div>`; }
+
+/* ===== mode toggle ===== */
+let currentMode = 'd2f';
+document.getElementById('modeRow').addEventListener('click', e=>{
+  const btn = e.target.closest('.mode-btn'); if(!btn) return;
+  document.querySelectorAll('.mode-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active'); currentMode = btn.dataset.mode;
+  document.querySelectorAll('.fields').forEach(f=> f.style.display='none');
+  document.getElementById('fields-'+currentMode).style.display='';
+  document.getElementById('errorBox').style.display='none';
+});
+
+function showError(msg){
+  const box = document.getElementById('errorBox');
+  box.textContent = msg; box.style.display='block';
+  document.getElementById('resultCard').style.display='none';
+}
+
+/* ===== Decimal -> Fraction ===== */
+function parseDecimalInput(str){
+  str = str.trim();
+  let sign = 1n;
+  if(str[0]==='-'){ sign=-1n; str=str.slice(1); }
+  else if(str[0]==='+'){ str=str.slice(1); }
+
+  let m = str.match(/^(\d+)\.(\d*)\((\d+)\)$/);
+  if(m){
+    const [, intPart, nonRep, rep] = m;
+    return {sign, intPart, nonRep, rep, kind:'repeating'};
+  }
+  m = str.match(/^(\d+)\.(\d+)$/);
+  if(m){
+    const [, intPart, dec] = m;
+    return {sign, intPart, dec, kind:'terminating'};
+  }
+  m = str.match(/^(\d+)$/);
+  if(m){
+    return {sign, intPart:m[1], kind:'whole'};
+  }
+  return null;
+}
+
+function decimalToFraction(parsed){
+  const steps = [];
+  let num, den;
+
+  if(parsed.kind==='whole'){
+    num = BigInt(parsed.intPart); den = 1n;
+    steps.push({label:'Whole number', html:`<div class="div-lines">${parsed.intPart} = ${parsed.intPart}/1</div>`});
+  } else if(parsed.kind==='terminating'){
+    const n = parsed.dec.length;
+    const digitsStr = parsed.intPart + parsed.dec;
+    num = BigInt(digitsStr);
+    den = 10n ** BigInt(n);
+    steps.push({label:`Count decimal places (n = ${n})`, html:`<div class="div-lines">${n} digit${n>1?'s':''} after the point → multiply by 10^${n}</div>`});
+    steps.push({label:'Write as a fraction', html:`<div class="div-lines">${parsed.intPart}.${parsed.dec} × (10^${n}/10^${n}) = ${digitsStr}/${den}</div>`});
+  } else { // repeating
+    const n = parsed.nonRep.length;
+    const k = parsed.rep.length;
+    const A = BigInt(parsed.intPart + parsed.nonRep);
+    const B = BigInt(parsed.intPart + parsed.nonRep + parsed.rep);
+    const denFactor = (10n ** BigInt(k)) - 1n;
+    den = (10n ** BigInt(n)) * denFactor;
+    num = B - A;
+    steps.push({label:'Identify the parts', html:`<div class="div-lines">Non-repeating part after the point: "${parsed.nonRep||'(none)'}" (n = ${n})\nRepeating part: "${parsed.rep}" (k = ${k})</div>`});
+    steps.push({label:'A = digits before the repeat begins', html:`<div class="div-lines">A = ${parsed.intPart}${parsed.nonRep} = ${A}</div>`});
+    steps.push({label:'B = digits through one full repeat', html:`<div class="div-lines">B = ${parsed.intPart}${parsed.nonRep}${parsed.rep} = ${B}</div>`});
+    steps.push({label:'Apply the repeating-decimal formula', html:`<div class="formula">fraction = (B − A) / (10ⁿ × (10ᵏ − 1))</div><div class="div-lines">= (${B} − ${A}) / (10^${n} × (10^${k} − 1))\n= ${num} / (${10n**BigInt(n)} × ${denFactor})\n= ${num} / ${den}</div>`});
+  }
+
+  const g = gcdBig(num, den);
+  const redNum = num/g, redDen = den/g;
+  if(g>1n){
+    steps.push({label:'Simplify', html:`<div class="div-lines">gcd(${num}, ${den}) = ${g}  →  ${num}/${den} = ${redNum}/${redDen}</div>`});
+  } else {
+    steps.push({label:'Already in lowest terms', html:`<div class="div-lines">gcd(${num}, ${den}) = 1</div>`});
+  }
+
+  return {steps, num: redNum, den: redDen};
+}
+
+/* ===== Fraction -> Decimal ===== */
+function fractionToDecimal(num, den, maxDigits=40){
+  const steps = [];
+  const sign = (num<0n) !== (den<0n) ? '-' : '';
+  num = num<0n?-num:num; den = den<0n?-den:den;
+  const intPart = num/den;
+  let remainder = num%den;
+
+  if(remainder===0n){
+    steps.push({label:'Divides evenly', html:`<div class="div-lines">${num} ÷ ${den} = ${intPart}  (no remainder)</div>`});
+    return {steps, display:`${sign}${intPart}`, terminating:true};
+  }
+
+  const seen = new Map();
+  let digits = '';
+  let tableRows = [];
+  let pos = 0;
+  let repeatStart = -1;
+  while(remainder!==0n && pos<maxDigits){
+    if(seen.has(remainder.toString())){ repeatStart = seen.get(remainder.toString()); break; }
+    seen.set(remainder.toString(), pos);
+    const brought = remainder*10n;
+    const digit = brought/den;
+    tableRows.push({remainder, brought, digit, newRemainder: brought%den});
+    digits += digit.toString();
+    remainder = brought%den;
+    pos++;
+  }
+
+  let tbl = `<table class="iter"><tr><th>Remainder</th><th>×10</th><th>÷${den}</th><th>Digit</th></tr>`;
+  tableRows.forEach((r,i)=>{
+    const isRep = repeatStart>=0 && i>=repeatStart;
+    tbl += `<tr><td>${r.remainder}</td><td>${r.brought}</td><td>${r.brought}/${den}</td><td class="${isRep?'rep':''}">${r.digit}</td></tr>`;
+  });
+  tbl += `</table>`;
+  steps.push({label:'Long division, one decimal digit at a time', html: tbl});
+
+  let display;
+  if(repeatStart>=0){
+    const nonRep = digits.slice(0,repeatStart);
+    const rep = digits.slice(repeatStart);
+    steps.push({label:'Remainder repeats — the decimal repeats from here', html:`<div class="div-lines">Remainder ${tableRows[repeatStart].remainder} reappeared → digits from position ${repeatStart+1} repeat forever.</div>`});
+    display = `${sign}${intPart}.${nonRep}(${rep})`;
+    return {steps, display, terminating:false, nonRep, rep, intPart, sign};
+  } else {
+    display = `${sign}${intPart}.${digits}${pos>=maxDigits?'…':''}`;
+    return {steps, display, terminating: remainder===0n, digits, intPart, sign};
+  }
+}
+
+/* ===== calculate ===== */
+function calculate(){
+  document.getElementById('errorBox').style.display='none';
+  const stepsContainer = document.getElementById('stepsContainer');
+  stepsContainer.innerHTML='';
+  const title = document.createElement('div');
+  title.className='step-title';
+  title.textContent = 'Process';
+  stepsContainer.appendChild(title);
+
+  let resultBigText, resultSubText='', resultExprText;
+
+  if(currentMode==='d2f'){
+    const raw = document.getElementById('decInput').value.trim();
+    if(raw===''){ showError('Please enter a decimal.'); return; }
+    const parsed = parseDecimalInput(raw);
+    if(parsed===null){ showError('Enter a decimal like 0.75, or a repeating decimal like 0.1(6).'); return; }
+
+    const {steps, num, den} = decimalToFraction(parsed);
+    steps.forEach(s=> stepsContainer.insertAdjacentHTML('beforeend', sub(s.label, s.html)));
+
+    const finalSign = parsed.sign<0n && num!==0n ? '-' : '';
+    resultBigText = den===1n ? `${finalSign}${num}` : `${finalSign}${num}/${den}`;
+    resultExprText = `${raw} as a fraction =`;
+
+  } else {
+    const nRaw = document.getElementById('numInput').value.trim();
+    const dRaw = document.getElementById('denInput').value.trim();
+    if(nRaw===''||dRaw===''){ showError('Please enter both numerator and denominator.'); return; }
+    if(!/^-?\d+$/.test(nRaw) || !/^-?\d+$/.test(dRaw)){ showError('Numerator and denominator must be whole numbers.'); return; }
+    const num = BigInt(nRaw), den = BigInt(dRaw);
+    if(den===0n){ showError('Denominator cannot be 0.'); return; }
+
+    const {steps, display} = fractionToDecimal(num, den);
+    steps.forEach(s=> stepsContainer.insertAdjacentHTML('beforeend', sub(s.label, s.html)));
+
+    resultBigText = display;
+    resultExprText = `${nRaw}/${dRaw} as a decimal =`;
+    if(display.includes('(')) resultSubText = 'the digits in parentheses repeat forever';
+  }
+
+  document.getElementById('resultExpr').textContent = resultExprText;
+  document.getElementById('resultBig').textContent = resultBigText;
+  document.getElementById('resultSub').textContent = resultSubText;
+  document.getElementById('resultCard').style.display='block';
+  document.getElementById('resultCard').scrollIntoView({behavior:'smooth', block:'start'});
+}
+document.getElementById('calcBtn').onclick = calculate;
+</script>
+</body>
+</html>

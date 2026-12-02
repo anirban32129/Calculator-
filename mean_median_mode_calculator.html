@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mean, Median &amp; Mode Calculator</title>
+<meta name="description" content="Calculate the mean, median, and mode of a data set with full step-by-step working — sum and count for the mean, sorted ordering for the median, and a frequency table for the mode.">
+<link rel="canonical" href="https://example.com/mean_median_mode_calculator.html">
+<style>
+  :root{
+    --bg:#0b0f1a; --panel:#131a2b; --panel2:#0f1524; --panel3:#0c1220; --border:#232c42;
+    --accent:#5ee1c8; --accent2:#7c9bff; --danger:#ff6b6b; --warn:#ffcf5c;
+    --text:#e8ecf7; --dim:#8b96b3; --mono:'SFMono-Regular',Consolas,'Roboto Mono',monospace;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    background:radial-gradient(1200px 600px at 50% -10%, #182238 0%, var(--bg) 60%);
+    color:var(--text); padding:16px; min-height:100vh;
+  }
+  .wrap{max-width:740px; margin:0 auto;}
+  h1{font-size:1.35rem; margin:4px 0 2px; text-align:center;}
+  .sub{color:var(--dim); text-align:center; font-size:0.85rem; margin-bottom:18px;}
+  .card{background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:14px; box-shadow:0 4px 20px rgba(0,0,0,0.25);}
+  #numList{display:flex; flex-direction:column; gap:8px; margin-bottom:10px;}
+  .num-row{display:flex; align-items:center; gap:8px;}
+  .num-row .idx{color:var(--dim); width:26px; font-family:var(--mono); font-size:0.85rem; text-align:right;}
+  .num-row input{
+    flex:1; background:var(--panel2); border:1px solid var(--border); border-radius:10px;
+    padding:11px 12px; color:var(--text); font-size:1rem; font-family:var(--mono);
+  }
+  .num-row input:focus{outline:none; border-color:var(--accent);}
+  .rm-btn{background:none; border:none; color:var(--dim); font-size:1.3rem; cursor:pointer; padding:0 6px; line-height:1;}
+  .rm-btn:hover{color:var(--danger);}
+  .hint{color:var(--dim); font-size:0.78rem; margin:2px 0 10px;}
+  .add-row-btn{
+    background:var(--panel2); border:1px dashed var(--border); color:var(--accent);
+    border-radius:10px; padding:9px; cursor:pointer; font-size:0.9rem; margin-top:2px; width:100%;
+  }
+  .calc-btn{
+    width:100%; padding:13px; margin-top:14px; border:none; border-radius:12px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#08101c;
+    font-size:1.05rem; font-weight:700; cursor:pointer;
+  }
+  .error{color:var(--danger); font-size:0.88rem; margin-top:8px; display:none;}
+  #resultCard{display:none;}
+  .summary-row{display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-bottom:16px;}
+  .summary-stat{
+    flex:1; min-width:110px; background:var(--panel2); border:1px solid var(--border); border-radius:12px;
+    padding:12px 8px; text-align:center;
+  }
+  .summary-stat .lbl{color:var(--dim); font-size:0.75rem; font-family:var(--mono); margin-bottom:4px;}
+  .summary-stat .val{color:var(--accent); font-family:var(--mono); font-size:1.15rem; font-weight:700; word-break:break-word;}
+  .summary-stat .approx{color:var(--dim); font-family:var(--mono); font-size:0.72rem; margin-top:2px;}
+  .step-title{font-size:0.95rem; font-weight:700; color:var(--accent2); margin:16px 0 8px;}
+  .step-card{background:var(--panel2); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:10px;}
+  .formula{color:var(--warn); font-family:var(--mono); font-size:0.85rem; margin-bottom:10px; padding:6px 8px; background:var(--panel3); border-radius:8px;}
+  .note-box{color:var(--dim); font-family:var(--mono); font-size:0.82rem; padding:6px 8px; background:var(--panel3); border-radius:8px; margin-bottom:8px; font-style:italic;}
+  .substep{background:var(--panel3); border:1px solid var(--border); border-radius:10px; padding:9px 10px; margin-bottom:8px;}
+  .sub-label{color:var(--accent2); font-family:var(--mono); font-size:0.82rem; margin-bottom:6px;}
+  .div-lines{font-family:var(--mono); font-size:0.86rem; line-height:1.6; white-space:pre-wrap; word-break:break-word;}
+  .freq-table{width:100%; border-collapse:separate; border-spacing:0 4px; font-family:var(--mono); font-size:0.85rem;}
+  .freq-table td,.freq-table th{padding:5px 8px; background:var(--panel3); border-radius:6px;}
+  .freq-table th{color:var(--dim); font-weight:400; text-align:left; background:none; padding:0 8px 4px;}
+  .freq-table td.freqval{color:var(--accent2); text-align:right; width:70px;}
+  .freq-table tr.ismode td{color:var(--accent); font-weight:700;}
+  .mode-toggle{display:flex; gap:8px; margin-bottom:14px;}
+  .mode-toggle button{
+    flex:1; padding:10px 8px; border-radius:10px; border:1px solid var(--border);
+    background:var(--panel2); color:var(--dim); font-size:0.85rem; cursor:pointer;
+  }
+  .mode-toggle button.active{background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#08101c; border-color:transparent; font-weight:700;}
+  #groupSection{display:none;}
+  #groupList{display:flex; flex-direction:column; gap:8px; margin-bottom:10px;}
+  .grp-row{display:flex; align-items:center; gap:6px; flex-wrap:wrap;}
+  .grp-row .idx{color:var(--dim); width:20px; font-family:var(--mono); font-size:0.85rem; text-align:right;}
+  .grp-row input{
+    background:var(--panel2); border:1px solid var(--border); border-radius:10px;
+    padding:11px 8px; color:var(--text); font-size:0.92rem; font-family:var(--mono); min-width:0;
+  }
+  .grp-row input:focus{outline:none; border-color:var(--accent);}
+  .grp-row .ci-lower,.grp-row .ci-upper{width:64px;}
+  .grp-row .ci-freq{width:56px;}
+  .grp-row .dash{color:var(--dim);}
+  .grp-row .flabel{color:var(--dim); font-size:0.78rem; margin-left:2px;}
+  .grp-row .rm-btn{margin-left:auto;}
+  footer{text-align:center; color:var(--dim); font-size:0.75rem; margin-top:22px; padding-bottom:20px;}
+
+  .site-nav{
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    max-width:740px; margin:0 auto 14px; padding:0 0 12px;
+    border-bottom:1px solid var(--border);
+  }
+  .site-nav a.site-nav-logo{ color:var(--accent2); text-decoration:none; font-weight:700; font-size:0.95rem; font-family:var(--mono); }
+  .site-nav .site-nav-current{ color:var(--dim); font-size:0.8rem; font-family:var(--mono); text-align:right; }
+</style>
+</head>
+<body>
+<header class="site-nav"><a href="index.html" class="site-nav-logo">🧮 Calculator Suite</a><span class="site-nav-current">Mean, Median &amp; Mode</span></header>
+<div class="wrap">
+  <h1>📊 Mean, Median &amp; Mode Calculator</h1>
+  <div class="sub">Enter a raw data set, or a grouped class-interval table — get the mean, median, and mode with the full working shown for each.</div>
+
+  <div class="card">
+    <div class="mode-toggle">
+      <button type="button" id="rawModeBtn" class="active">Raw Data</button>
+      <button type="button" id="groupModeBtn">Grouped Data (Class Intervals)</button>
+    </div>
+
+    <div id="rawSection">
+      <div id="numList"></div>
+      <div class="hint">Enter as whole numbers, decimals, or fractions (e.g. 7, -2.5, 3/4). Add as many values as you need.</div>
+      <button class="add-row-btn" id="addRowBtn" type="button">+ Add another value</button>
+    </div>
+
+    <div id="groupSection">
+      <div id="groupList"></div>
+      <div class="hint">Enter each class interval's lower and upper bound and its frequency (e.g. 0, 10, 6). Use continuous, non-overlapping classes in ascending order — the calculator computes midpoints, cumulative frequency, and the standard grouped-data formulas for mean, median, and mode.</div>
+      <button class="add-row-btn" id="addGroupRowBtn" type="button">+ Add another class interval</button>
+    </div>
+
+    <div class="error" id="errorBox"></div>
+    <button class="calc-btn" id="calcBtn">Calculate</button>
+  </div>
+
+  <div class="card" id="resultCard">
+    <div class="summary-row" id="summaryRow"></div>
+    <div id="stepsContainer"></div>
+  </div>
+
+  <footer>Interactive Math &amp; Physics Lab — Mean, Median &amp; Mode Calculator</footer>
+</div>
+
+<script>
+/* ========== fraction engine (exact, BigInt-based) ========== */
+function gcdBig(a,b){ a=a<0n?-a:a; b=b<0n?-b:b; while(b){ [a,b]=[b, a%b]; } return a; }
+function reduceF(f){
+  if(f.n===0n) return {n:0n, d:1n};
+  let {n,d}=f;
+  if(d<0n){ n=-n; d=-d; }
+  const g = gcdBig(n,d) || 1n;
+  return {n:n/g, d:d/g};
+}
+function parseFrac(str){
+  str = str.trim();
+  if(str==='') return null;
+  let neg=false;
+  if(str[0]==='-'){ neg=true; str=str.slice(1); }
+  else if(str[0]==='+'){ str=str.slice(1); }
+  if(str==='') return null;
+  let n,d;
+  if(str.includes('/')){
+    const parts = str.split('/');
+    if(parts.length!==2) return null;
+    if(!/^\d+$/.test(parts[0]) || !/^\d+$/.test(parts[1])) return null;
+    n = BigInt(parts[0]); d = BigInt(parts[1]);
+    if(d===0n) return null;
+  } else if(/^\d+\.\d+$/.test(str)){
+    const [ip,fp] = str.split('.');
+    d = 10n ** BigInt(fp.length);
+    n = BigInt(ip)*d + BigInt(fp);
+  } else if(/^\d+$/.test(str)){
+    n = BigInt(str); d = 1n;
+  } else return null;
+  if(neg) n = -n;
+  return reduceF({n,d});
+}
+function fAdd(a,b){ return reduceF({n:a.n*b.d+b.n*a.d, d:a.d*b.d}); }
+function fSub(a,b){ return reduceF({n:a.n*b.d-b.n*a.d, d:a.d*b.d}); }
+function fMul(a,b){ return reduceF({n:a.n*b.n, d:a.d*b.d}); }
+function fDiv(a,b){ if(b.n===0n) return null; return reduceF({n:a.n*b.d, d:a.d*b.n}); }
+function fCmp(a,b){ const l=a.n*b.d, r=b.n*a.d; return l<r?-1:(l>r?1:0); }
+function fmtF(f){ return f.d===1n ? f.n.toString() : `${f.n}/${f.d}`; }
+function decimalApprox(f, maxDecimals=6){
+  if(f.d===1n) return f.n.toString();
+  const neg = f.n<0n;
+  let num = neg ? -f.n : f.n;
+  const den = f.d;
+  let intPart = num/den;
+  let remainder = num%den;
+  let frac=''; let terminated=false;
+  for(let i=0;i<maxDecimals;i++){
+    if(remainder===0n){ terminated=true; break; }
+    remainder*=10n;
+    frac += (remainder/den).toString();
+    remainder%=den;
+  }
+  terminated = terminated || remainder===0n;
+  return `${neg?'-':''}${intPart}${frac?'.'+frac:''}${terminated?'':'…'}`;
+}
+
+function sub(label, html){ return `<div class="substep"><div class="sub-label">${label}</div>${html}</div>`; }
+
+/* ========== stats ========== */
+function computeMean(values){
+  let sum = {n:0n,d:1n};
+  const terms = values.map(fmtF);
+  for(const v of values) sum = fAdd(sum, v);
+  const n = BigInt(values.length);
+  const mean = fDiv(sum, {n:n, d:1n});
+  let html = `<div class="formula">mean = (sum of all values) ÷ (count of values)</div>`;
+  html += sub('Sum the values', `<div class="div-lines">${terms.join(' + ')} = ${fmtF(sum)}</div>`);
+  html += sub('Divide by the count', `<div class="div-lines">${fmtF(sum)} ÷ ${values.length} = ${fmtF(mean)}</div>`);
+  return {result: mean, html};
+}
+
+function computeMedian(values){
+  const sorted = [...values].sort(fCmp);
+  const n = sorted.length;
+  let html = sub('Sort the values in ascending order', `<div class="div-lines">${sorted.map(fmtF).join(', ')}</div>`);
+  let median;
+  if(n%2===1){
+    const mid = (n-1)/2;
+    median = sorted[mid];
+    html += `<div class="formula">Odd count (n=${n}): the median is the middle value, position ${mid+1}.</div>`;
+    html += sub(`Middle value (position ${mid+1})`, `<div class="div-lines">${fmtF(median)}</div>`);
+  } else {
+    const midR = n/2, midL = midR-1;
+    const a = sorted[midL], b = sorted[midR];
+    median = fDiv(fAdd(a,b), {n:2n,d:1n});
+    html += `<div class="formula">Even count (n=${n}): the median is the average of the two middle values, positions ${midL+1} and ${midR+1}.</div>`;
+    html += sub(`Average the two middle values`, `<div class="div-lines">(${fmtF(a)} + ${fmtF(b)}) ÷ 2 = ${fmtF(median)}</div>`);
+  }
+  return {result: median, html};
+}
+
+function computeMode(values){
+  const groups = []; // {value, count}
+  for(const v of values){
+    const key = fmtF(v);
+    let g = groups.find(g=>g.key===key);
+    if(g) g.count++;
+    else groups.push({key, value:v, count:1});
+  }
+  groups.sort((a,b)=> fCmp(a.value,b.value));
+  const maxCount = Math.max(...groups.map(g=>g.count));
+  const modes = groups.filter(g=>g.count===maxCount);
+  const noMode = maxCount===1;
+
+  let rows = groups.map(g=>{
+    const isMode = !noMode && g.count===maxCount;
+    return `<tr class="${isMode?'ismode':''}"><td>${g.key}</td><td class="freqval">${g.count}×</td></tr>`;
+  }).join('');
+  let html = `<div class="formula">mode = the value(s) that appear most often</div>`;
+  html += sub('Frequency table', `<table class="freq-table">${rows}</table>`);
+  if(noMode){
+    html += sub('Result', `<div class="div-lines">Every value appears exactly once — there is no mode.</div>`);
+  } else if(modes.length>1){
+    html += sub('Result', `<div class="div-lines">${modes.length} values are tied at the highest frequency (${maxCount}×) — this data set is multimodal.</div>`);
+  } else {
+    html += sub('Result', `<div class="div-lines">${modes[0].key} appears most often (${maxCount}×).</div>`);
+  }
+  return {result: noMode ? null : modes.map(m=>m.value), html, noMode};
+}
+
+/* ========== grouped-data (class interval) stats ========== */
+function computeGroupedMean(classes){
+  const two = {n:2n,d:1n};
+  let rows = [];
+  let sumF = 0n;
+  let sumFX = {n:0n,d:1n};
+  for(const c of classes){
+    const mid = fDiv(fAdd(c.lower,c.upper), two);
+    const fx = fMul({n:BigInt(c.freq),d:1n}, mid);
+    sumF += BigInt(c.freq);
+    sumFX = fAdd(sumFX, fx);
+    rows.push({label:`${fmtF(c.lower)}–${fmtF(c.upper)}`, mid, freq:c.freq, fx});
+  }
+  const mean = fDiv(sumFX, {n:sumF,d:1n});
+  let table = `<table class="freq-table"><tr><th>Class</th><th>Midpoint (xᵢ)</th><th>Freq (fᵢ)</th><th>fᵢ·xᵢ</th></tr>`;
+  table += rows.map(r=>`<tr><td>${r.label}</td><td>${fmtF(r.mid)}</td><td class="freqval">${r.freq}</td><td>${fmtF(r.fx)}</td></tr>`).join('');
+  table += `<tr><td><b>Total</b></td><td></td><td class="freqval"><b>${sumF}</b></td><td><b>${fmtF(sumFX)}</b></td></tr></table>`;
+  let html = `<div class="formula">mean = Σ(fᵢ·xᵢ) ÷ Σfᵢ  (direct method, xᵢ = class midpoint)</div>`;
+  html += sub('Midpoints and fᵢ·xᵢ', table);
+  html += sub('Divide the totals', `<div class="div-lines">${fmtF(sumFX)} ÷ ${sumF} = ${fmtF(mean)}</div>`);
+  return {result: mean, html};
+}
+
+function computeGroupedMedian(classes){
+  let sumF = 0n;
+  for(const c of classes) sumF += BigInt(c.freq);
+  const N = sumF;
+  const half = fDiv({n:N,d:1n}, {n:2n,d:1n});
+
+  let cf = 0n;
+  let rows = [];
+  let medianClass = null, medianIdx = -1, cfBefore = 0n;
+  classes.forEach((c,i)=>{
+    const cfBeforeThis = cf;
+    cf += BigInt(c.freq);
+    rows.push({label:`${fmtF(c.lower)}–${fmtF(c.upper)}`, freq:c.freq, cf, idx:i});
+    if(medianClass===null && fCmp({n:cf,d:1n}, half) >= 0){
+      medianClass = c; medianIdx = i; cfBefore = cfBeforeThis;
+    }
+  });
+  let table = `<table class="freq-table"><tr><th>Class</th><th>Freq (fᵢ)</th><th>Cumulative freq</th></tr>`;
+  table += rows.map(r=>`<tr class="${r.idx===medianIdx?'ismode':''}"><td>${r.label}</td><td class="freqval">${r.freq}</td><td class="freqval">${r.cf}</td></tr>`).join('');
+  table += `</table>`;
+
+  let html = `<div class="formula">median = L + ((N/2 − cf) ÷ f) × h</div>`;
+  html += sub('Cumulative frequency table', table);
+  html += sub('Total N and N/2', `<div class="div-lines">N = ${N}\nN/2 = ${fmtF(half)}</div>`);
+
+  if(!medianClass){
+    return {result:null, html: html + sub('Result', `<div class="div-lines">Could not locate a median class — check that frequencies are positive and classes are entered in order.</div>`), error:true};
+  }
+  const L = medianClass.lower;
+  const f = {n:BigInt(medianClass.freq), d:1n};
+  const h = fSub(medianClass.upper, medianClass.lower);
+  const cfB = {n:cfBefore, d:1n};
+  const numerator = fSub(half, cfB);
+  const frac = fDiv(numerator, f);
+  const median = fAdd(L, fMul(frac, h));
+
+  html += sub('Median class', `<div class="div-lines">The first class whose cumulative frequency reaches N/2 = ${fmtF(half)} is ${fmtF(medianClass.lower)}–${fmtF(medianClass.upper)}.\nL (lower bound) = ${fmtF(L)}, cf (before this class) = ${cfBefore}, f (this class) = ${medianClass.freq}, h (class width) = ${fmtF(h)}</div>`);
+  html += sub('Substitute into the formula', `<div class="div-lines">${fmtF(L)} + ((${fmtF(half)} − ${cfBefore}) ÷ ${medianClass.freq}) × ${fmtF(h)}\n= ${fmtF(L)} + (${fmtF(numerator)} ÷ ${medianClass.freq}) × ${fmtF(h)}\n= ${fmtF(L)} + ${fmtF(fMul(frac,h))}\n= ${fmtF(median)}</div>`);
+
+  return {result: median, html};
+}
+
+function computeGroupedMode(classes){
+  let maxFreq = Math.max(...classes.map(c=>c.freq));
+  const modalIdx = classes.findIndex(c=>c.freq===maxFreq);
+  const modalClass = classes[modalIdx];
+  const tiedCount = classes.filter(c=>c.freq===maxFreq).length;
+
+  let table = `<table class="freq-table"><tr><th>Class</th><th>Freq (fᵢ)</th></tr>`;
+  table += classes.map((c,i)=>`<tr class="${i===modalIdx?'ismode':''}"><td>${fmtF(c.lower)}–${fmtF(c.upper)}</td><td class="freqval">${c.freq}</td></tr>`).join('');
+  table += `</table>`;
+
+  let html = `<div class="formula">mode = L + ((f₁ − f₀) ÷ (2f₁ − f₀ − f₂)) × h  (f₁ = modal class freq, f₀ = preceding, f₂ = succeeding)</div>`;
+  html += sub('Frequency table', table);
+
+  if(tiedCount>1){
+    html += sub('Result', `<div class="div-lines">${tiedCount} classes are tied at the highest frequency (${maxFreq}) — this data set is multimodal, so the standard modal-class formula does not apply to a single class. Modal classes: ${classes.filter(c=>c.freq===maxFreq).map(c=>fmtF(c.lower)+'–'+fmtF(c.upper)).join(', ')}.</div>`);
+    return {result:null, html, multimodal:true};
+  }
+
+  const f1 = modalClass.freq;
+  const f0 = modalIdx>0 ? classes[modalIdx-1].freq : 0;
+  const f2 = modalIdx<classes.length-1 ? classes[modalIdx+1].freq : 0;
+  const L = modalClass.lower;
+  const h = fSub(modalClass.upper, modalClass.lower);
+  const denomInt = 2*f1 - f0 - f2;
+
+  html += sub('Modal class', `<div class="div-lines">Highest frequency (${f1}) is class ${fmtF(modalClass.lower)}–${fmtF(modalClass.upper)}.\nL = ${fmtF(L)}, f₁ = ${f1}, f₀ = ${f0}, f₂ = ${f2}, h = ${fmtF(h)}</div>`);
+
+  if(denomInt===0){
+    html += sub('Result', `<div class="div-lines">2f₁ − f₀ − f₂ = 0, so the standard formula is undefined here. The modal class is ${fmtF(modalClass.lower)}–${fmtF(modalClass.upper)}; its midpoint ${fmtF(fDiv(fAdd(L,modalClass.upper),{n:2n,d:1n}))} is a reasonable estimate.</div>`);
+    return {result:null, html, edgeCase:true};
+  }
+
+  const numerator = {n: BigInt(f1-f0), d:1n};
+  const denom = {n: BigInt(denomInt), d:1n};
+  const frac = fDiv(numerator, denom);
+  const mode = fAdd(L, fMul(frac, h));
+
+  html += sub('Substitute into the formula', `<div class="div-lines">${fmtF(L)} + ((${f1} − ${f0}) ÷ (2×${f1} − ${f0} − ${f2})) × ${fmtF(h)}\n= ${fmtF(L)} + (${f1-f0} ÷ ${denomInt}) × ${fmtF(h)}\n= ${fmtF(L)} + ${fmtF(fMul(frac,h))}\n= ${fmtF(mode)}</div>`);
+
+  return {result: mode, html};
+}
+
+/* ========== UI ========== */
+let dataMode = 'raw'; // 'raw' | 'grouped'
+const rawModeBtn = document.getElementById('rawModeBtn');
+const groupModeBtn = document.getElementById('groupModeBtn');
+const rawSection = document.getElementById('rawSection');
+const groupSection = document.getElementById('groupSection');
+rawModeBtn.onclick = ()=>{
+  dataMode='raw'; rawModeBtn.classList.add('active'); groupModeBtn.classList.remove('active');
+  rawSection.style.display='block'; groupSection.style.display='none';
+  document.getElementById('resultCard').style.display='none';
+  document.getElementById('errorBox').style.display='none';
+};
+groupModeBtn.onclick = ()=>{
+  dataMode='grouped'; groupModeBtn.classList.add('active'); rawModeBtn.classList.remove('active');
+  rawSection.style.display='none'; groupSection.style.display='block';
+  document.getElementById('resultCard').style.display='none';
+  document.getElementById('errorBox').style.display='none';
+};
+
+const groupList = document.getElementById('groupList');
+function addGroupRow(lower='', upper='', freq=''){
+  const row = document.createElement('div');
+  row.className='grp-row';
+  row.innerHTML = `<span class="idx">${groupList.children.length+1}.</span>
+    <input type="text" class="ci-lower" placeholder="lower" value="${lower}">
+    <span class="dash">–</span>
+    <input type="text" class="ci-upper" placeholder="upper" value="${upper}">
+    <span class="flabel">freq</span>
+    <input type="text" class="ci-freq" placeholder="e.g. 6" value="${freq}">
+    <button class="rm-btn" type="button" title="remove">×</button>`;
+  row.querySelector('.rm-btn').onclick = ()=>{ row.remove(); reindexGroup(); };
+  groupList.appendChild(row);
+}
+function reindexGroup(){
+  [...groupList.children].forEach((r,i)=> r.querySelector('.idx').textContent=(i+1)+'.');
+  if(groupList.children.length<2) addGroupRow();
+}
+document.getElementById('addGroupRowBtn').onclick = ()=> addGroupRow();
+addGroupRow(); addGroupRow(); addGroupRow();
+
+const numList = document.getElementById('numList');
+function addRow(value=''){
+  const row = document.createElement('div');
+  row.className='num-row';
+  row.innerHTML = `<span class="idx">${numList.children.length+1}.</span>
+    <input type="text" placeholder="e.g. 7" value="${value}">
+    <button class="rm-btn" type="button" title="remove">×</button>`;
+  row.querySelector('.rm-btn').onclick = ()=>{ row.remove(); reindex(); };
+  numList.appendChild(row);
+}
+function reindex(){
+  [...numList.children].forEach((r,i)=> r.querySelector('.idx').textContent=(i+1)+'.');
+  if(numList.children.length<2) addRow();
+}
+document.getElementById('addRowBtn').onclick = ()=> addRow();
+addRow(); addRow(); addRow();
+
+function showError(msg){
+  const box = document.getElementById('errorBox');
+  box.textContent = msg; box.style.display='block';
+  document.getElementById('resultCard').style.display='none';
+}
+
+function summaryStat(label, res, resultIsList){
+  if(res.result===null || res.result===undefined){
+    return `<div class="summary-stat"><div class="lbl">${label}</div><div class="val">—</div></div>`;
+  }
+  if(resultIsList){
+    return `<div class="summary-stat"><div class="lbl">${label}</div><div class="val">${res.result.map(fmtF).join(', ')}</div></div>`;
+  }
+  return `<div class="summary-stat"><div class="lbl">${label}</div><div class="val">${fmtF(res.result)}</div>${res.result.d!==1n?`<div class="approx">≈ ${decimalApprox(res.result)}</div>`:''}</div>`;
+}
+
+function renderResults(meanRes, medianRes, modeRes, meanLabel, modeNoMode){
+  const summaryRow = document.getElementById('summaryRow');
+  summaryRow.innerHTML =
+    summaryStat('MEAN', meanRes) +
+    summaryStat('MEDIAN', medianRes) +
+    (modeNoMode
+      ? `<div class="summary-stat"><div class="lbl">MODE</div><div class="val">none</div></div>`
+      : summaryStat('MODE', modeRes, Array.isArray(modeRes.result)));
+
+  const stepsContainer = document.getElementById('stepsContainer');
+  stepsContainer.innerHTML='';
+  const sections = [
+    {title: meanLabel, html: meanRes.html},
+    {title:'Median', html: medianRes.html},
+    {title:'Mode', html: modeRes.html}
+  ];
+  for(const s of sections){
+    const title = document.createElement('div'); title.className='step-title'; title.textContent=s.title;
+    stepsContainer.appendChild(title);
+    const card = document.createElement('div'); card.className='step-card'; card.innerHTML=s.html;
+    stepsContainer.appendChild(card);
+  }
+  document.getElementById('resultCard').style.display='block';
+  document.getElementById('resultCard').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+function calculateRaw(){
+  const inputs = [...numList.querySelectorAll('input')].map(i=>i.value.trim());
+  if(inputs.some(v=>v==='')){ showError('Please fill in every field (or remove empty rows).'); return; }
+  const parsed = inputs.map(parseFrac);
+  if(parsed.some(p=>p===null)){ showError("One entry isn't a valid number. Use whole numbers, decimals, or fractions like 3/4 or -5/6."); return; }
+
+  const meanRes = computeMean(parsed);
+  const medianRes = computeMedian(parsed);
+  const modeRes = computeMode(parsed);
+  renderResults(meanRes, medianRes, modeRes, `Mean (n = ${parsed.length} values)`, modeRes.noMode);
+}
+
+function calculateGrouped(){
+  const rows = [...groupList.children];
+  const raw = rows.map(r=>({
+    lower: r.querySelector('.ci-lower').value.trim(),
+    upper: r.querySelector('.ci-upper').value.trim(),
+    freq: r.querySelector('.ci-freq').value.trim()
+  }));
+  if(raw.some(r=>r.lower===''||r.upper===''||r.freq==='')){ showError('Please fill in every lower bound, upper bound, and frequency (or remove empty rows).'); return; }
+
+  const classes = [];
+  for(const r of raw){
+    const lower = parseFrac(r.lower), upper = parseFrac(r.upper);
+    if(lower===null || upper===null){ showError("A class bound isn't a valid number. Use whole numbers or decimals (e.g. 0, 10, 20.5)."); return; }
+    if(!/^\d+$/.test(r.freq)){ showError('Frequency must be a whole number (0 or more).'); return; }
+    const freq = parseInt(r.freq, 10);
+    if(fCmp(upper, lower) <= 0){ showError('Each class\'s upper bound must be greater than its lower bound.'); return; }
+    classes.push({lower, upper, freq});
+  }
+  classes.sort((a,b)=> fCmp(a.lower,b.lower));
+  for(let i=1;i<classes.length;i++){
+    if(fCmp(classes[i].lower, classes[i-1].upper) !== 0){
+      showError(`Classes must be continuous and non-overlapping — "${fmtF(classes[i-1].lower)}–${fmtF(classes[i-1].upper)}" is not immediately followed by "${fmtF(classes[i].lower)}–${fmtF(classes[i].upper)}".`);
+      return;
+    }
+  }
+  const totalFreq = classes.reduce((s,c)=>s+c.freq,0);
+  if(totalFreq===0){ showError('Total frequency is 0 — enter at least one class with a frequency greater than 0.'); return; }
+
+  const meanRes = computeGroupedMean(classes);
+  const medianRes = computeGroupedMedian(classes);
+  const modeRes = computeGroupedMode(classes);
+  renderResults(meanRes, medianRes, modeRes, `Mean (N = ${totalFreq})`, false);
+}
+
+function calculate(){
+  document.getElementById('errorBox').style.display='none';
+  if(dataMode==='raw') calculateRaw(); else calculateGrouped();
+}
+document.getElementById('calcBtn').onclick = calculate;
+</script>
+</body>
+</html>

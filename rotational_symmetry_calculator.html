@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rotational Symmetry Calculator — Order &amp; Minimum Angle</title>
+<meta name="description" content="Find the order of rotational symmetry and minimum rotation angle for a regular polygon of any size, or for common shapes like squares, rectangles, triangles, kites, trapeziums, circles, and stars — with the reasoning behind each.">
+<link rel="canonical" href="https://example.com/rotational_symmetry_calculator.html">
+<style>
+  :root{
+    --bg:#0b0f1a; --panel:#131a2b; --panel2:#0f1524; --panel3:#0c1220; --border:#232c42;
+    --accent:#5ee1c8; --accent2:#7c9bff; --danger:#ff6b6b; --warn:#ffcf5c;
+    --text:#e8ecf7; --dim:#8b96b3; --mono:'SFMono-Regular',Consolas,'Roboto Mono',monospace;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    background:radial-gradient(1200px 600px at 50% -10%, #182238 0%, var(--bg) 60%);
+    color:var(--text); padding:16px; min-height:100vh;
+  }
+  .wrap{max-width:740px; margin:0 auto;}
+  h1{font-size:1.35rem; margin:4px 0 2px; text-align:center;}
+  .sub{color:var(--dim); text-align:center; font-size:0.85rem; margin-bottom:18px;}
+  .card{background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:14px; box-shadow:0 4px 20px rgba(0,0,0,0.25);}
+  .toggle-row{display:flex; gap:8px; margin:0 0 14px;}
+  .toggle-btn{
+    flex:1; padding:11px 6px; border-radius:10px; border:1px solid var(--border);
+    background:var(--panel2); color:var(--dim); font-size:0.88rem; text-align:center; cursor:pointer; font-weight:600;
+  }
+  .toggle-btn.active{background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#08101c; border-color:transparent;}
+  .shape-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px;}
+  .shape-btn{
+    padding:10px 8px; border-radius:10px; border:1px solid var(--border);
+    background:var(--panel2); color:var(--text); font-size:0.84rem; cursor:pointer; text-align:center;
+  }
+  .shape-btn.active{background:var(--panel3); color:var(--accent); border-color:var(--accent); font-weight:700;}
+  .xy-row{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:6px;}
+  .xy-field{flex:1; min-width:130px;}
+  .xy-field label{display:block; font-size:0.78rem; color:var(--dim); margin-bottom:4px; font-family:var(--mono);}
+  .xy-field input{
+    width:100%; background:var(--panel2); border:1px solid var(--border); border-radius:10px;
+    padding:11px 12px; color:var(--text); font-size:1.05rem; font-family:var(--mono); text-align:center;
+  }
+  .xy-field input:focus{outline:none; border-color:var(--accent);}
+  .hint{color:var(--dim); font-size:0.78rem; margin:6px 0 4px;}
+  .calc-btn{
+    width:100%; padding:13px; margin-top:14px; border:none; border-radius:12px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#08101c;
+    font-size:1.05rem; font-weight:700; cursor:pointer;
+  }
+  .error{color:var(--danger); font-size:0.88rem; margin-top:8px; display:none;}
+  #resultCard{display:none;}
+  .result-expr{color:var(--dim); text-align:center; font-family:var(--mono); font-size:0.88rem; margin-bottom:6px;}
+  .result-big{font-family:var(--mono); font-size:1.6rem; text-align:center; color:var(--accent); word-break:break-word; padding:4px 0;}
+  .result-sub{font-family:var(--mono); font-size:1.15rem; text-align:center; color:var(--accent2); word-break:break-word; padding:2px 0 8px;}
+  .poly-svg-wrap{display:flex; justify-content:center; margin:4px 0 12px;}
+  .step-title{font-size:0.95rem; font-weight:700; color:var(--accent2); margin:0 0 8px;}
+  .step-card{background:var(--panel2); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:10px;}
+  .step-head{font-family:var(--mono); font-size:0.92rem; color:var(--text); margin-bottom:8px;}
+  .step-head .lbl{color:var(--dim); display:block; font-size:0.78rem; margin-bottom:2px;}
+  .formula{color:var(--warn); font-family:var(--mono); font-size:0.9rem; margin-bottom:6px; padding:6px 8px; background:var(--panel3); border-radius:8px;}
+  .div-lines{font-family:var(--mono); font-size:0.9rem; line-height:1.6; white-space:pre-wrap;}
+  .explain{font-size:0.9rem; line-height:1.55; color:var(--text);}
+  .angle-table{width:100%; border-collapse:collapse; font-family:var(--mono); font-size:0.85rem; margin-top:4px;}
+  .angle-table td{padding:5px 6px; border-bottom:1px solid var(--border); text-align:center;}
+  .angle-table td.k{color:var(--dim);}
+  .angle-table td.deg{color:var(--accent);}
+  footer{text-align:center; color:var(--dim); font-size:0.75rem; margin-top:22px; padding-bottom:20px;}
+
+  .site-nav{
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    max-width:740px; margin:0 auto 14px; padding:0 0 12px;
+    border-bottom:1px solid var(--border);
+  }
+  .site-nav a.site-nav-logo{ color:var(--accent2); text-decoration:none; font-weight:700; font-size:0.95rem; font-family:var(--mono); }
+  .site-nav .site-nav-current{ color:var(--dim); font-size:0.8rem; font-family:var(--mono); text-align:right; }
+</style>
+</head>
+<body>
+<header class="site-nav"><a href="index.html" class="site-nav-logo">🧮 Calculator Suite</a><span class="site-nav-current">Rotational Symmetry Calculator</span></header>
+<div class="wrap">
+  <h1>↻ Rotational Symmetry Calculator</h1>
+  <div class="sub">Order of rotational symmetry &amp; minimum rotation angle, with the reasoning behind each.</div>
+
+  <div class="card">
+    <div class="toggle-row" id="catToggle">
+      <div class="toggle-btn active" data-cat="regular">Regular Polygon (n sides)</div>
+      <div class="toggle-btn" data-cat="common">Common Shape</div>
+    </div>
+
+    <!-- regular polygon fields -->
+    <div id="panel-regular">
+      <div class="xy-row">
+        <div class="xy-field"><label>Number of sides (n)</label><input type="text" id="reg_n" placeholder="e.g. 5"></div>
+      </div>
+      <div class="hint">Assumes a <b>regular</b> polygon — all sides and angles equal.</div>
+    </div>
+
+    <!-- common shape grid -->
+    <div id="panel-common" style="display:none;">
+      <div class="shape-grid" id="shapeGrid">
+        <div class="shape-btn active" data-shape="circle">Circle</div>
+        <div class="shape-btn" data-shape="square">Square</div>
+        <div class="shape-btn" data-shape="rectangle">Rectangle (non-square)</div>
+        <div class="shape-btn" data-shape="rhombus">Rhombus (non-square)</div>
+        <div class="shape-btn" data-shape="parallelogram">Parallelogram</div>
+        <div class="shape-btn" data-shape="eqTriangle">Equilateral Triangle</div>
+        <div class="shape-btn" data-shape="isoTriangle">Isosceles Triangle</div>
+        <div class="shape-btn" data-shape="scaleneTriangle">Scalene Triangle</div>
+        <div class="shape-btn" data-shape="kite">Kite</div>
+        <div class="shape-btn" data-shape="trapezium">Trapezium (general)</div>
+        <div class="shape-btn" data-shape="isoTrapezium">Isosceles Trapezium</div>
+        <div class="shape-btn" data-shape="pentagon">Regular Pentagon</div>
+        <div class="shape-btn" data-shape="hexagon">Regular Hexagon</div>
+        <div class="shape-btn" data-shape="octagon">Regular Octagon</div>
+        <div class="shape-btn" data-shape="ellipse">Ellipse (non-circular)</div>
+        <div class="shape-btn" data-shape="star5">5-Pointed Star</div>
+      </div>
+    </div>
+
+    <div class="error" id="errorBox"></div>
+    <button class="calc-btn" id="calcBtn">Calculate &amp; Show Reasoning</button>
+  </div>
+
+  <div class="card" id="resultCard">
+    <div class="result-expr" id="resultExpr"></div>
+    <div class="result-big" id="resultBig"></div>
+    <div class="result-sub" id="resultSub"></div>
+    <div class="poly-svg-wrap" id="svgWrap"></div>
+    <div id="stepsContainer"></div>
+  </div>
+
+  <footer>Interactive Math &amp; Physics Lab — Rotational Symmetry Calculator</footer>
+</div>
+
+<script>
+/* ===== helpers ===== */
+function parseNum(str){
+  str = (str||'').trim();
+  if(!/^\d+(\.\d+)?$/.test(str)) return null;
+  return Number(str);
+}
+function fmtNum(n, d=6){
+  if(Number.isInteger(n)) return String(n);
+  let s = n.toFixed(d);
+  s = s.replace(/0+$/,'').replace(/\.$/,'');
+  return s;
+}
+function sub(label, html){ return `<div class="step-card"><div class="step-head"><span class="lbl">${label}</span></div>${html}</div>`; }
+
+const POLY_NAMES = {3:'Triangle',4:'Quadrilateral',5:'Pentagon',6:'Hexagon',7:'Heptagon',8:'Octagon',
+  9:'Nonagon',10:'Decagon',11:'Hendecagon',12:'Dodecagon',15:'Pentadecagon',20:'Icosagon'};
+function polyName(n){ return POLY_NAMES[n] || `${n}-gon`; }
+
+function drawRegularPolygon(n){
+  n = Math.max(3, Math.min(24, Math.round(n)));
+  const size=170, cx=size/2, cy=size/2, r=size/2-14;
+  let pts=[];
+  for(let i=0;i<n;i++){
+    const ang = -Math.PI/2 + i*2*Math.PI/n;
+    pts.push([cx+r*Math.cos(ang), cy+r*Math.sin(ang)]);
+  }
+  const pointsAttr = pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+    <polygon points="${pointsAttr}" fill="rgba(94,225,200,0.12)" stroke="var(--accent)" stroke-width="2"/>
+    <circle cx="${cx}" cy="${cy}" r="2.5" fill="var(--accent2)"/>
+  </svg>`;
+}
+
+function angleTable(n, unit){
+  let rows='';
+  for(let k=1;k<=n;k++){
+    const deg = fmtNum(k*unit,4);
+    rows += `<tr><td class="k">k=${k}</td><td class="deg">${deg}°${k===n?' (full turn, back to start)':''}</td></tr>`;
+  }
+  return `<table class="angle-table">${rows}</table>`;
+}
+
+/* ===== common-shape data ===== */
+const SHAPES = {
+  circle:{
+    label:'Circle', order:'Infinite', angleText:'Any angle at all (as small as you like)',
+    explain:'A circle looks exactly the same after being rotated by any angle about its centre — 1°, 0.001°, anything. There is no smallest nonzero angle that works, so we say it has infinite rotational symmetry.'
+  },
+  square:{
+    label:'Square', order:4, angle:90,
+    explain:'A square is a regular 4-gon. Rotating it 90° about its centre swaps each side into the position of the next, and the shape looks unchanged. Order of symmetry = number of sides = 4.'
+  },
+  rectangle:{
+    label:'Rectangle (non-square)', order:2, angle:180,
+    explain:'A non-square rectangle has two pairs of unequal side lengths. A 90° turn would swap a long side into a short side\'s position, which does not match — but a 180° turn (half-turn) swaps opposite sides with each other and looks identical. Order = 2.'
+  },
+  rhombus:{
+    label:'Rhombus (non-square)', order:2, angle:180,
+    explain:'A rhombus has all sides equal but, unless it\'s a square, its two pairs of angles differ. A 180° half-turn about the centre (where the diagonals cross) maps it onto itself, but no smaller angle does. Order = 2.'
+  },
+  parallelogram:{
+    label:'Parallelogram', order:2, angle:180,
+    explain:'A (non-rectangular, non-rhombic) parallelogram has opposite sides equal and parallel. Rotating 180° about the point where the diagonals cross swaps each side with its opposite — a perfect match. No smaller rotation works. Order = 2.'
+  },
+  eqTriangle:{
+    label:'Equilateral Triangle', order:3, angle:120,
+    explain:'All three sides and angles are equal, so it is a regular 3-gon. A 120° turn cycles each vertex into the next vertex\'s position. Order = number of sides = 3.'
+  },
+  isoTriangle:{
+    label:'Isosceles Triangle (non-equilateral)', order:1, angleText:'None (360° only)',
+    explain:'Only two of the three sides are equal, and the triangle is not equilateral. No rotation less than a full 360° turn maps it back onto itself — it only has the trivial (identity) symmetry. Order = 1.'
+  },
+  scaleneTriangle:{
+    label:'Scalene Triangle', order:1, angleText:'None (360° only)',
+    explain:'All three sides are different lengths, so the triangle has no repeating pattern to rotate onto. Only the identity (0°/360°) maps it onto itself. Order = 1.'
+  },
+  kite:{
+    label:'Kite', order:1, angleText:'None (360° only)',
+    explain:'A kite has two pairs of equal adjacent sides but is not a rhombus, so its four vertices are not evenly spaced around the centre. No rotation less than 360° maps it onto itself. Order = 1.'
+  },
+  trapezium:{
+    label:'Trapezium (general)', order:1, angleText:'None (360° only)',
+    explain:'A general trapezium (only one pair of parallel sides, non-isosceles legs) has no rotational symmetry — only the identity maps it onto itself. Order = 1.'
+  },
+  isoTrapezium:{
+    label:'Isosceles Trapezium', order:1, angleText:'None (360° only)',
+    explain:'An isosceles trapezium is symmetric under reflection (a mirror line), but that is not the same as rotational symmetry. No rotation less than 360° maps it back onto itself. Order = 1.'
+  },
+  pentagon:{
+    label:'Regular Pentagon', order:5, angle:72,
+    explain:'A regular pentagon has 5 equal sides and angles. Rotating 360°/5 = 72° cycles each vertex to the next. Order = 5.'
+  },
+  hexagon:{
+    label:'Regular Hexagon', order:6, angle:60,
+    explain:'A regular hexagon has 6 equal sides and angles. Rotating 360°/6 = 60° cycles each vertex to the next. Order = 6.'
+  },
+  octagon:{
+    label:'Regular Octagon', order:8, angle:45,
+    explain:'A regular octagon has 8 equal sides and angles. Rotating 360°/8 = 45° cycles each vertex to the next. Order = 8.'
+  },
+  ellipse:{
+    label:'Ellipse (non-circular)', order:2, angle:180,
+    explain:'An ellipse with unequal major and minor axes looks the same after a 180° half-turn about its centre, but any smaller rotation tilts the long axis out of place. Order = 2.'
+  },
+  star5:{
+    label:'5-Pointed Star (regular pentagram)', order:5, angle:72,
+    explain:'A regular 5-pointed star has 5 identical points spaced evenly around the centre, just like a regular pentagon\'s vertices. Rotating 360°/5 = 72° cycles each point to the next. Order = 5.'
+  }
+};
+
+/* ===== state & UI wiring ===== */
+let currentCat = 'regular';
+let currentShape = 'circle';
+
+document.getElementById('catToggle').addEventListener('click', e=>{
+  const btn = e.target.closest('.toggle-btn'); if(!btn) return;
+  document.querySelectorAll('#catToggle .toggle-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  currentCat = btn.dataset.cat;
+  document.getElementById('panel-regular').style.display = currentCat==='regular' ? '' : 'none';
+  document.getElementById('panel-common').style.display = currentCat==='common' ? '' : 'none';
+  document.getElementById('errorBox').style.display='none';
+});
+
+document.getElementById('shapeGrid').addEventListener('click', e=>{
+  const btn = e.target.closest('.shape-btn'); if(!btn) return;
+  document.querySelectorAll('#shapeGrid .shape-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  currentShape = btn.dataset.shape;
+});
+
+function showError(msg){
+  const box = document.getElementById('errorBox');
+  box.textContent = msg; box.style.display='block';
+  document.getElementById('resultCard').style.display='none';
+}
+
+function calculate(){
+  document.getElementById('errorBox').style.display='none';
+  const stepsContainer = document.getElementById('stepsContainer');
+  stepsContainer.innerHTML='';
+  document.getElementById('svgWrap').innerHTML='';
+  const title = document.createElement('div');
+  title.className='step-title';
+  title.textContent = 'Reasoning';
+  stepsContainer.appendChild(title);
+
+  let resultExprText, resultBigText, resultSubText, nForDrawing=null;
+
+  if(currentCat==='regular'){
+    const n = parseNum(document.getElementById('reg_n').value);
+    if(n===null){ showError('Please enter a valid number of sides.'); return; }
+    if(!Number.isInteger(n) || n<3){ showError('Number of sides must be a whole number, 3 or greater.'); return; }
+
+    const angle = 360/n;
+    stepsContainer.insertAdjacentHTML('beforeend', sub('Why', `<div class="explain">A regular ${polyName(n).toLowerCase()} has ${n} equal sides and ${n} equal angles, spaced evenly around its centre. Rotating it by 360°/${n} always lines each vertex up with the next one, so the shape looks unchanged.</div>`));
+    stepsContainer.insertAdjacentHTML('beforeend', sub('Order of rotational symmetry', `<div class="formula">order = n</div><div class="div-lines">order = ${n}</div>`));
+    stepsContainer.insertAdjacentHTML('beforeend', sub('Minimum angle of rotation', `<div class="formula">minimum angle = 360° / n</div><div class="div-lines">minimum angle = 360° / ${n} = ${fmtNum(angle,4)}°</div>`));
+    stepsContainer.insertAdjacentHTML('beforeend', sub('All matching rotation angles', angleTable(n, angle)));
+
+    resultExprText = `${polyName(n)} (n = ${n}) —`;
+    resultBigText = `Order = ${n}`;
+    resultSubText = `Minimum angle = ${fmtNum(angle,4)}°`;
+    nForDrawing = n;
+
+  } else {
+    const shape = SHAPES[currentShape];
+    stepsContainer.insertAdjacentHTML('beforeend', sub('Why', `<div class="explain">${shape.explain}</div>`));
+    stepsContainer.insertAdjacentHTML('beforeend', sub('Order of rotational symmetry', `<div class="div-lines">order = ${shape.order}</div>`));
+    stepsContainer.insertAdjacentHTML('beforeend', sub('Minimum angle of rotation', `<div class="div-lines">${shape.angleText || (fmtNum(shape.angle,4)+'°')}</div>`));
+    if(typeof shape.order === 'number' && shape.order>1 && shape.angle){
+      stepsContainer.insertAdjacentHTML('beforeend', sub('All matching rotation angles', angleTable(shape.order, shape.angle)));
+    }
+
+    resultExprText = `${shape.label} —`;
+    resultBigText = `Order = ${shape.order}`;
+    resultSubText = `Minimum angle = ${shape.angleText || (fmtNum(shape.angle,4)+'°')}`;
+    if(typeof shape.order === 'number' && shape.order>=3 && shape.angle){
+      nForDrawing = shape.order;
+    }
+  }
+
+  document.getElementById('resultExpr').textContent = resultExprText;
+  document.getElementById('resultBig').textContent = resultBigText;
+  document.getElementById('resultSub').textContent = resultSubText;
+  if(nForDrawing){
+    document.getElementById('svgWrap').innerHTML = drawRegularPolygon(nForDrawing);
+  }
+  document.getElementById('resultCard').style.display='block';
+  document.getElementById('resultCard').scrollIntoView({behavior:'smooth', block:'start'});
+}
+document.getElementById('calcBtn').onclick = calculate;
+</script>
+</body>
+</html>

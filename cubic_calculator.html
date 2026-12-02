@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cubic Equation Calculator — Roots via Rational Root Theorem</title>
+<meta name="description" content="Enter A, B, C, D for Ax³+Bx²+Cx+D=0. Finds a rational root via the Rational Root Theorem, reduces to a quadratic by synthetic division, and solves it exactly — with a Newton's-method fallback when no rational root exists.">
+<link rel="canonical" href="https://example.com/cubic_calculator.html">
+<style>
+  :root{
+    --bg:#0b0f1a; --panel:#131a2b; --panel2:#0f1524; --panel3:#0c1220; --border:#232c42;
+    --accent:#5ee1c8; --accent2:#7c9bff; --danger:#ff6b6b; --warn:#ffcf5c;
+    --text:#e8ecf7; --dim:#8b96b3; --mono:'SFMono-Regular',Consolas,'Roboto Mono',monospace;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    background:radial-gradient(1200px 600px at 50% -10%, #182238 0%, var(--bg) 60%);
+    color:var(--text); padding:16px; min-height:100vh;
+  }
+  .wrap{max-width:740px; margin:0 auto;}
+  h1{font-size:1.35rem; margin:4px 0 2px; text-align:center;}
+  .sub{color:var(--dim); text-align:center; font-size:0.85rem; margin-bottom:18px;}
+  .card{background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:14px; box-shadow:0 4px 20px rgba(0,0,0,0.25);}
+  .eq-preview{
+    text-align:center; font-family:var(--mono); font-size:1.05rem; color:var(--accent);
+    background:var(--panel2); border:1px solid var(--border); border-radius:10px; padding:10px; margin-bottom:14px;
+  }
+  .xy-row{display:flex; gap:10px; margin-bottom:6px;}
+  .xy-field{flex:1;}
+  .xy-field label{display:block; font-size:0.78rem; color:var(--dim); margin-bottom:4px; font-family:var(--mono);}
+  .xy-field input{
+    width:100%; background:var(--panel2); border:1px solid var(--border); border-radius:10px;
+    padding:12px; color:var(--text); font-size:1.05rem; font-family:var(--mono); text-align:center;
+  }
+  .xy-field input:focus{outline:none; border-color:var(--accent);}
+  .hint{color:var(--dim); font-size:0.78rem; margin:8px 0 4px;}
+  .calc-btn{
+    width:100%; padding:13px; margin-top:14px; border:none; border-radius:12px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#08101c;
+    font-size:1.05rem; font-weight:700; cursor:pointer;
+  }
+  .error{color:var(--danger); font-size:0.88rem; margin-top:8px; display:none;}
+  #resultCard{display:none;}
+  .result-expr{color:var(--dim); text-align:center; font-family:var(--mono); font-size:0.88rem; margin-bottom:6px;}
+  .result-big{font-family:var(--mono); font-size:1.35rem; text-align:center; color:var(--accent); word-break:break-word; padding:4px 0;}
+  .result-sub{color:var(--dim); text-align:center; font-family:var(--mono); font-size:0.85rem; margin-bottom:8px;}
+  .step-title{font-size:0.95rem; font-weight:700; color:var(--accent2); margin:0 0 8px;}
+  .step-card{background:var(--panel2); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:10px;}
+  .step-head{font-family:var(--mono); font-size:0.92rem; color:var(--text); margin-bottom:8px;}
+  .step-head .lbl{color:var(--dim); display:block; font-size:0.78rem; margin-bottom:2px;}
+  .formula{color:var(--warn); font-family:var(--mono); font-size:0.9rem; margin-bottom:6px; padding:6px 8px; background:var(--panel3); border-radius:8px;}
+  .div-lines{font-family:var(--mono); font-size:0.88rem; line-height:1.6; white-space:pre-wrap;}
+  .chip-row{display:flex; flex-wrap:wrap; gap:8px; margin-top:4px;}
+  .chip{background:var(--panel3); border:1px solid var(--border); border-radius:8px; padding:5px 9px; font-family:var(--mono); font-size:0.82rem; color:var(--dim);}
+  .chip.hit{color:var(--accent); border-color:var(--accent); font-weight:700;}
+  table.iter{border-collapse:collapse; font-family:var(--mono); font-size:0.83rem; width:100%; margin-top:4px;}
+  table.iter th, table.iter td{border:1px solid var(--border); padding:5px 6px; text-align:center;}
+  table.iter th{color:var(--accent2); background:var(--panel3);}
+  footer{text-align:center; color:var(--dim); font-size:0.75rem; margin-top:22px; padding-bottom:20px;}
+
+  .site-nav{
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    max-width:740px; margin:0 auto 14px; padding:0 0 12px;
+    border-bottom:1px solid var(--border);
+  }
+  .site-nav a.site-nav-logo{ color:var(--accent2); text-decoration:none; font-weight:700; font-size:0.95rem; font-family:var(--mono); }
+  .site-nav .site-nav-current{ color:var(--dim); font-size:0.8rem; font-family:var(--mono); text-align:right; }
+</style>
+</head>
+<body>
+<header class="site-nav"><a href="index.html" class="site-nav-logo">🧮 Calculator Suite</a><span class="site-nav-current">Cubic Equation Calculator</span></header>
+<div class="wrap">
+  <h1>∿ Cubic Equation Calculator</h1>
+  <div class="sub">Enter A, B, C, D — finds a root, reduces to a quadratic, and solves the rest.</div>
+
+  <div class="card">
+    <div class="eq-preview" id="eqPreview">A x³ + B x² + C x + D = 0</div>
+    <div class="xy-row">
+      <div class="xy-field"><label>A</label><input id="aInput" type="text" placeholder="e.g. 1"></div>
+      <div class="xy-field"><label>B</label><input id="bInput" type="text" placeholder="e.g. -6"></div>
+      <div class="xy-field"><label>C</label><input id="cInput" type="text" placeholder="e.g. 11"></div>
+      <div class="xy-field"><label>D</label><input id="dInput" type="text" placeholder="e.g. -6"></div>
+    </div>
+    <div class="hint">A cannot be 0. Whole-number coefficients get exact roots where possible; decimals use a numerical method.</div>
+    <div class="error" id="errorBox"></div>
+    <button class="calc-btn" id="calcBtn">Solve &amp; Show Process</button>
+  </div>
+
+  <div class="card" id="resultCard">
+    <div class="result-expr" id="resultExpr"></div>
+    <div class="result-big" id="resultBig"></div>
+    <div class="result-sub" id="resultSub"></div>
+    <div id="stepsContainer"></div>
+  </div>
+
+  <footer>Interactive Math &amp; Physics Lab — Cubic Equation Calculator</footer>
+</div>
+
+<script>
+/* ===== helpers ===== */
+function parseNum(str){
+  str = (str||'').trim();
+  if(!/^-?\d+(\.\d+)?$/.test(str)) return null;
+  return Number(str);
+}
+function fmtNum(n, d=6){
+  if(Number.isInteger(n)) return String(n);
+  let s = n.toFixed(d);
+  s = s.replace(/0+$/,'').replace(/\.$/,'');
+  return s;
+}
+function sub(label, html){ return `<div class="step-card"><div class="step-head"><span class="lbl">${label}</span></div>${html}</div>`; }
+
+function gcdBig(a,b){ a=a<0n?-a:a; b=b<0n?-b:b; while(b){ [a,b]=[b, a%b]; } return a || 1n; }
+function isqrtBig(n){
+  if(n<0n) return null;
+  if(n<2n) return n;
+  let x0=n, x1=(x0+1n)/2n;
+  while(x1<x0){ x0=x1; x1=(x0+n/x0)/2n; }
+  return x0;
+}
+function primeFactorExponents(n){
+  const grouped = {};
+  let remaining = n, divisor = 2n;
+  if(remaining===1n) return grouped;
+  while(remaining>1n){
+    if(remaining % divisor === 0n){
+      grouped[divisor.toString()] = (grouped[divisor.toString()]||0)+1;
+      remaining /= divisor;
+    } else {
+      divisor += (divisor===2n?1n:2n);
+    }
+    if(divisor*divisor>remaining && remaining>1n){
+      grouped[remaining.toString()] = (grouped[remaining.toString()]||0)+1;
+      remaining = 1n;
+    }
+  }
+  return grouped;
+}
+function simplifyRadical(S){
+  if(S===0n) return {outside:0n, inside:1n};
+  const grouped = primeFactorExponents(S);
+  let outside=1n, inside=1n;
+  Object.entries(grouped).forEach(([p,e])=>{
+    const pb=BigInt(p); const pairs=Math.floor(e/2), remOdd=e%2;
+    for(let i=0;i<pairs;i++) outside*=pb;
+    if(remOdd) inside*=pb;
+  });
+  return {outside, inside};
+}
+function newtonSqrt(S, iterations=10){
+  if(S===0) return 0;
+  let x = S>1?S/2:1;
+  for(let i=0;i<iterations;i++) x = 0.5*(x+S/x);
+  return x;
+}
+function fracStr(num, den){
+  if(den<0n){ den=-den; num=-num; }
+  const g = gcdBig(num,den);
+  num/=g; den/=g;
+  return den===1n ? `${num}` : `${num}/${den}`;
+}
+function divisorsOf(n){ // positive BigInt divisors of positive BigInt n
+  const divs = [];
+  for(let i=1n;i*i<=n;i++){
+    if(n%i===0n){ divs.push(i); if(i!==n/i) divs.push(n/i); }
+  }
+  return divs.sort((a,b)=> a<b?-1:a>b?1:0);
+}
+
+/* solve a quadratic Ax^2+Bx+C=0 exactly (BigInt) or via decimals; returns {steps, resultText, subText} */
+function solveQuadraticExact(Ab,Bb,Cb){
+  const steps = [];
+  const D = Bb*Bb - 4n*Ab*Cb;
+  const twoA = 2n*Ab;
+  let resultText, subText='';
+  steps.push({label:'Discriminant of the quotient quadratic', html:`<div class="div-lines">D = B² − 4AC = (${Bb})² − 4(${Ab})(${Cb}) = ${D}</div>`});
+  if(D<0n){
+    const absD=-D;
+    const root = isqrtBig(absD);
+    const realPart = fracStr(-Bb, twoA);
+    if(root*root===absD){
+      const imagPart = fracStr(root, twoA);
+      resultText = `x = ${realPart} ± ${imagPart}i`;
+      steps.push({label:'D < 0 → complex roots', html:`<div class="div-lines">√${absD} = ${root}\nx = ${realPart} ± ${imagPart}i</div>`});
+    } else {
+      const {outside, inside} = simplifyRadical(absD);
+      const imagCoeff = fracStr(outside, twoA);
+      resultText = `x = ${realPart} ± ${imagCoeff}√${inside} i`;
+      steps.push({label:'D < 0 → complex roots (radical simplified)', html:`<div class="div-lines">√${absD} = ${outside}√${inside}\nx = ${realPart} ± ${imagCoeff}√${inside} i</div>`});
+      subText = `≈ ${fmtNum(Number(-Bb)/Number(twoA),4)} ± ${fmtNum(newtonSqrt(Number(absD))/Number(twoA),4)}i`;
+    }
+  } else if(D===0n){
+    const r = fracStr(-Bb, twoA);
+    resultText = `x = ${r}  (repeated)`;
+    steps.push({label:'D = 0 → repeated real root', html:`<div class="div-lines">x = −B/2A = ${r}</div>`});
+  } else {
+    const root = isqrtBig(D);
+    if(root*root===D){
+      const x1 = fracStr(-Bb+root, twoA), x2 = fracStr(-Bb-root, twoA);
+      resultText = `x = ${x1}  or  x = ${x2}`;
+      steps.push({label:'D > 0, perfect square → rational roots', html:`<div class="div-lines">√${D} = ${root}\nx = (${-Bb} ± ${root}) / ${twoA} = ${x1}  or  ${x2}</div>`});
+    } else {
+      const {outside, inside} = simplifyRadical(D);
+      resultText = `x = (${-Bb} + ${outside}√${inside})/${twoA}  or  (${-Bb} − ${outside}√${inside})/${twoA}`;
+      steps.push({label:'D > 0, irrational roots', html:`<div class="div-lines">√${D} = ${outside}√${inside}\nx = (${-Bb} ± ${outside}√${inside}) / ${twoA}</div>`});
+      const decRoot = newtonSqrt(Number(D));
+      const x1v=(Number(-Bb)+decRoot)/Number(twoA), x2v=(Number(-Bb)-decRoot)/Number(twoA);
+      subText = `≈ ${fmtNum(x1v,4)}  or  ≈ ${fmtNum(x2v,4)}`;
+    }
+  }
+  return {steps, resultText, subText};
+}
+
+function solveQuadraticDecimal(A,B,C){
+  const steps = [];
+  const D = B*B-4*A*C;
+  let resultText, subText='';
+  steps.push({label:'Discriminant of the quotient quadratic', html:`<div class="div-lines">D = B² − 4AC = ${fmtNum(D,6)}</div>`});
+  if(D<0){
+    const re=-B/(2*A), im=newtonSqrt(-D)/(2*A);
+    resultText = `x ≈ ${fmtNum(re,6)} ± ${fmtNum(Math.abs(im),6)}i`;
+    steps.push({label:'D < 0 → complex roots', html:`<div class="div-lines">x = (${fmtNum(-B,6)} ± i√${fmtNum(-D,6)}) / ${fmtNum(2*A,6)}</div>`});
+  } else {
+    const sq = newtonSqrt(D);
+    const x1=(-B+sq)/(2*A), x2=(-B-sq)/(2*A);
+    resultText = `x ≈ ${fmtNum(x1,6)}  or  x ≈ ${fmtNum(x2,6)}`;
+    steps.push({label: D===0?'D = 0 → repeated root':'D > 0 → two real roots', html:`<div class="div-lines">√D ≈ ${fmtNum(sq,6)}\nx = (${fmtNum(-B,6)} ± ${fmtNum(sq,6)}) / ${fmtNum(2*A,6)}</div>`});
+  }
+  return {steps, resultText, subText};
+}
+
+/* ===== equation preview ===== */
+function updatePreview(){
+  const a=document.getElementById('aInput').value.trim()||'A';
+  const b=document.getElementById('bInput').value.trim()||'B';
+  const c=document.getElementById('cInput').value.trim()||'C';
+  const d=document.getElementById('dInput').value.trim()||'D';
+  document.getElementById('eqPreview').textContent = `${a}x³ + ${b}x² + ${c}x + ${d} = 0`;
+}
+['aInput','bInput','cInput','dInput'].forEach(id=>document.getElementById(id).addEventListener('input', updatePreview));
+
+/* ===== main ===== */
+function showError(msg){
+  const box=document.getElementById('errorBox');
+  box.textContent=msg; box.style.display='block';
+  document.getElementById('resultCard').style.display='none';
+}
+
+function calculate(){
+  document.getElementById('errorBox').style.display='none';
+  const A=parseNum(document.getElementById('aInput').value);
+  const B=parseNum(document.getElementById('bInput').value);
+  const C=parseNum(document.getElementById('cInput').value);
+  const D=parseNum(document.getElementById('dInput').value);
+  if([A,B,C,D].some(v=>v===null)){ showError('Please enter valid numbers for A, B, C, D.'); return; }
+  if(A===0){ showError('A cannot be 0 — that would make this a quadratic, not a cubic.'); return; }
+
+  const stepsContainer = document.getElementById('stepsContainer');
+  stepsContainer.innerHTML='';
+  const title=document.createElement('div');
+  title.className='step-title'; title.textContent='Process';
+  stepsContainer.appendChild(title);
+
+  const eqStr = `${A}x³ + ${B}x² + ${C}x + ${D} = 0`;
+  stepsContainer.insertAdjacentHTML('beforeend', sub('Equation', `<div class="div-lines">${eqStr}</div>`));
+
+  const allInt = Number.isInteger(A)&&Number.isInteger(B)&&Number.isInteger(C)&&Number.isInteger(D);
+  let resultBigText='', resultSubText='';
+
+  if(allInt){
+    const Ab=BigInt(A), Bb=BigInt(B), Cb=BigInt(C), Db=BigInt(D);
+
+    if(Db===0n){
+      stepsContainer.insertAdjacentHTML('beforeend', sub('D = 0 → x is a common factor', `<div class="div-lines">${eqStr}\n= x(${A}x² + ${B}x + ${C}) = 0</div><div class="formula">One root: x = 0</div>`));
+      const q = solveQuadraticExact(Ab,Bb,Cb);
+      q.steps.forEach(s=> stepsContainer.insertAdjacentHTML('beforeend', sub(s.label, s.html)));
+      resultBigText = `x = 0,   ${q.resultText}`;
+      resultSubText = q.subText;
+    } else {
+      // Rational Root Theorem search
+      const pDivisors = divisorsOf(Db<0n?-Db:Db);
+      const qDivisors = divisorsOf(Ab<0n?-Ab:Ab);
+      const seen = new Set();
+      const candidates = [];
+      pDivisors.forEach(p=> qDivisors.forEach(q=>{
+        const g = gcdBig(p,q); const pr=p/g, qr=q/g;
+        [1n,-1n].forEach(sign=>{
+          const key = `${sign*pr}/${qr}`;
+          if(!seen.has(key)){ seen.add(key); candidates.push({p:sign*pr, q:qr}); }
+        });
+      }));
+      candidates.sort((x,y)=>{
+        const ax = x.p<0n?-x.p:x.p, ay = y.p<0n?-y.p:y.p;
+        if(ax!==ay) return ax<ay?-1:1;
+        return x.q<y.q?-1:x.q>y.q?1:0;
+      });
+
+      let found = null;
+      const tried = [];
+      for(const cand of candidates){
+        const {p,q} = cand;
+        const testVal = Ab*p*p*p + Bb*p*p*q + Cb*p*q*q + Db*q*q*q;
+        tried.push({p,q,testVal});
+        if(testVal===0n){ found = cand; break; }
+        if(tried.length>=24) break; // keep the demo readable
+      }
+
+      let chipHtml = `<div class="chip-row">` + tried.map(t=>{
+        const label = t.q===1n ? `${t.p}` : `${t.p}/${t.q}`;
+        return `<div class="chip ${t.testVal===0n?'hit':''}">${label}</div>`;
+      }).join('') + `</div>`;
+      stepsContainer.insertAdjacentHTML('beforeend', sub('Rational Root Theorem — candidates are ±(factor of D)/(factor of A)', chipHtml));
+
+      if(found){
+        const {p,q} = found;
+        const rootStr = fracStr(p,q);
+        stepsContainer.insertAdjacentHTML('beforeend', sub(`Test x = ${rootStr}`, `<div class="div-lines">A·p³ + B·p²q + C·pq² + D·q³ = ${Ab}(${p})³ + ${Bb}(${p})²(${q}) + ${Cb}(${p})(${q})² + ${Db}(${q})³ = 0  ✓</div>`));
+
+        const Aprime = Ab/q; // guaranteed integer since q | A
+        const bCoef = (Bb + p*Aprime)/q;
+        const cCoef = (Cb + p*bCoef)/q;
+        stepsContainer.insertAdjacentHTML('beforeend', sub('Synthetic division — divide out the factor', `<div class="div-lines">${eqStr}\n= (${q}x − ${p})(${Aprime}x² + ${bCoef}x + ${cCoef})</div>`));
+
+        const q2 = solveQuadraticExact(Aprime, bCoef, cCoef);
+        q2.steps.forEach(s=> stepsContainer.insertAdjacentHTML('beforeend', sub(s.label, s.html)));
+
+        resultBigText = `x = ${rootStr},   ${q2.resultText}`;
+        resultSubText = q2.subText;
+      } else {
+        stepsContainer.insertAdjacentHTML('beforeend', sub('No rational root found', `<div class="div-lines">Checked ${tried.length} candidates — none are exact roots. Falling back to a numerical method for one real root.</div>`));
+        const numeric = numericCubicSolve(A,B,C,D, stepsContainer);
+        resultBigText = numeric.resultBigText;
+        resultSubText = numeric.resultSubText;
+      }
+    }
+  } else {
+    const numeric = numericCubicSolve(A,B,C,D, stepsContainer);
+    resultBigText = numeric.resultBigText;
+    resultSubText = numeric.resultSubText;
+  }
+
+  document.getElementById('resultExpr').textContent = `${eqStr}  →`;
+  document.getElementById('resultBig').textContent = resultBigText;
+  document.getElementById('resultSub').textContent = resultSubText;
+  document.getElementById('resultCard').style.display='block';
+  document.getElementById('resultCard').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+/* ===== numeric fallback: bracket search + safeguarded Newton's method, then deflate ===== */
+function numericCubicSolve(A,B,C,D, stepsContainer){
+  const f = x => A*x*x*x + B*x*x + C*x + D;
+  const fp = x => 3*A*x*x + 2*B*x + C;
+  const bound = 1 + Math.max(Math.abs(B),Math.abs(C),Math.abs(D))/Math.abs(A);
+
+  let lo=null, hi=null;
+  const N=400;
+  let prevX = -bound, prevF = f(prevX);
+  for(let i=1;i<=N;i++){
+    const x = -bound + (2*bound)*i/N;
+    const fx = f(x);
+    if(fx===0){ lo=x; hi=x; break; }
+    if((prevF<0 && fx>0) || (prevF>0 && fx<0)){ lo=prevX; hi=x; break; }
+    prevX=x; prevF=fx;
+  }
+  if(lo===null){ lo=-bound; hi=bound; } // fallback: shouldn't happen for a real cubic
+
+  let x = (lo+hi)/2;
+  const rows = [];
+  for(let i=0;i<12;i++){
+    const fx = f(x), dfx = fp(x);
+    let next = Math.abs(dfx)>1e-12 ? x - fx/dfx : (lo+hi)/2;
+    if(next<lo || next>hi || !isFinite(next)) next = (lo+hi)/2; // safeguard: bisection
+    if(f(lo)*f(next)<=0) hi=next; else lo=next;
+    rows.push({i:i+1, x, fx, next});
+    x = next;
+  }
+  let tbl = `<table class="iter"><tr><th>Iter</th><th>xₙ</th><th>f(xₙ)</th><th>xₙ₊₁</th></tr>`;
+  rows.forEach(r=> tbl += `<tr><td>${r.i}</td><td>${fmtNum(r.x,6)}</td><td>${fmtNum(r.fx,6)}</td><td>${fmtNum(r.next,6)}</td></tr>`);
+  tbl += `</table>`;
+  stepsContainer.insertAdjacentHTML('beforeend', sub(`Bracket [${fmtNum(lo,4)}, ${fmtNum(hi,4)}] found — safeguarded Newton's method`, tbl));
+
+  const root = x;
+  stepsContainer.insertAdjacentHTML('beforeend', sub('Real root (numeric)', `<div class="formula">x₁ ≈ ${fmtNum(root,6)}</div>`));
+
+  const b1 = B + root*A;
+  const b2 = C + root*b1;
+  stepsContainer.insertAdjacentHTML('beforeend', sub('Deflate — divide out (x − x₁)', `<div class="div-lines">${A}x³+${B}x²+${C}x+${D} ≈ (x − ${fmtNum(root,4)})(${fmtNum(A,4)}x² + ${fmtNum(b1,4)}x + ${fmtNum(b2,4)})</div>`));
+
+  const q = solveQuadraticDecimal(A, b1, b2);
+  q.steps.forEach(s=> stepsContainer.insertAdjacentHTML('beforeend', sub(s.label, s.html)));
+
+  return {
+    resultBigText: `x₁ ≈ ${fmtNum(root,6)},   ${q.resultText}`,
+    resultSubText: 'x₁ found numerically; the quadratic factor is approximate.'
+  };
+}
+
+document.getElementById('calcBtn').onclick = calculate;
+</script>
+</body>
+</html>

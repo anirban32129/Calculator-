@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Power (X^Y) Calculator — Step-by-Step Working</title>
+<meta name="description" content="Compute X raised to the power Y for any real base and exponent, including nth roots and negative exponents, with the full worked process shown.">
+<link rel="canonical" href="https://example.com/power_calculator.html">
+<style>
+  :root{
+    --bg:#0b0f1a; --panel:#131a2b; --panel2:#0f1524; --panel3:#0c1220; --border:#232c42;
+    --accent:#5ee1c8; --accent2:#7c9bff; --danger:#ff6b6b; --warn:#ffcf5c;
+    --text:#e8ecf7; --dim:#8b96b3; --mono:'SFMono-Regular',Consolas,'Roboto Mono',monospace;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    background:radial-gradient(1200px 600px at 50% -10%, #182238 0%, var(--bg) 60%);
+    color:var(--text); padding:16px; min-height:100vh;
+  }
+  .wrap{max-width:740px; margin:0 auto;}
+  h1{font-size:1.35rem; margin:4px 0 2px; text-align:center;}
+  .sub{color:var(--dim); text-align:center; font-size:0.85rem; margin-bottom:18px;}
+  .card{background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:14px; box-shadow:0 4px 20px rgba(0,0,0,0.25);}
+  .xy-row{display:flex; gap:10px; align-items:center; margin-bottom:6px;}
+  .xy-field{flex:1;}
+  .xy-field label{display:block; font-size:0.78rem; color:var(--dim); margin-bottom:4px; font-family:var(--mono);}
+  .xy-field input{
+    width:100%; background:var(--panel2); border:1px solid var(--border); border-radius:10px;
+    padding:11px 12px; color:var(--text); font-size:1.15rem; font-family:var(--mono); text-align:center;
+  }
+  .xy-field input:focus{outline:none; border-color:var(--accent);}
+  .caret{font-size:1.4rem; color:var(--accent2); margin-top:18px;}
+  .hint{color:var(--dim); font-size:0.78rem; margin:6px 0 4px;}
+  .calc-btn{
+    width:100%; padding:13px; margin-top:14px; border:none; border-radius:12px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#08101c;
+    font-size:1.05rem; font-weight:700; cursor:pointer;
+  }
+  .error{color:var(--danger); font-size:0.88rem; margin-top:8px; display:none;}
+  #resultCard{display:none;}
+  .result-expr{color:var(--dim); text-align:center; font-family:var(--mono); font-size:0.9rem; margin-bottom:6px;}
+  .result-big{font-family:var(--mono); font-size:2rem; text-align:center; color:var(--accent); word-break:break-all; padding:8px 0;}
+  .step-title{font-size:0.95rem; font-weight:700; color:var(--accent2); margin:0 0 8px;}
+  .step-card{background:var(--panel2); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:10px;}
+  .step-head{font-family:var(--mono); font-size:0.92rem; color:var(--text); margin-bottom:8px;}
+  .step-head .lbl{color:var(--dim); display:block; font-size:0.78rem; margin-bottom:2px;}
+  .formula{color:var(--warn); font-family:var(--mono); font-size:0.85rem; margin-bottom:10px; padding:6px 8px; background:var(--panel3); border-radius:8px;}
+  .note-box{color:var(--dim); font-family:var(--mono); font-size:0.82rem; padding:6px 8px; background:var(--panel3); border-radius:8px; margin-bottom:8px; font-style:italic;}
+  .div-lines{font-family:var(--mono); font-size:0.9rem; line-height:1.55; white-space:pre-wrap;}
+  .div-lines .qd{color:var(--accent); font-weight:700;}
+  .div-lines .note{color:var(--dim); font-style:italic;}
+  table.iter{border-collapse:collapse; font-family:var(--mono); font-size:0.85rem; width:100%; margin-top:4px;}
+  table.iter th, table.iter td{border:1px solid var(--border); padding:5px 8px; text-align:center;}
+  table.iter th{color:var(--accent2); background:var(--panel3);}
+  footer{text-align:center; color:var(--dim); font-size:0.75rem; margin-top:22px; padding-bottom:20px;}
+
+  .site-nav{
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    max-width:740px; margin:0 auto 14px; padding:0 0 12px;
+    border-bottom:1px solid var(--border);
+  }
+  .site-nav a.site-nav-logo{ color:var(--accent2); text-decoration:none; font-weight:700; font-size:0.95rem; font-family:var(--mono); }
+  .site-nav .site-nav-current{ color:var(--dim); font-size:0.8rem; font-family:var(--mono); text-align:right; }
+</style>
+</head>
+<body>
+<header class="site-nav"><a href="index.html" class="site-nav-logo">🧮 Calculator Suite</a><span class="site-nav-current">X^Y Power Calculator</span></header>
+<div class="wrap">
+  <h1>⚡ X^Y Power Calculator</h1>
+  <div class="sub">Shows how the power is actually built up — repeated multiplication, roots, reciprocals.</div>
+
+  <div class="card">
+    <div class="xy-row">
+      <div class="xy-field"><label>Base (X)</label><input id="xInput" type="text" placeholder="e.g. 2 or -3.5" value=""></div>
+      <div class="caret">^</div>
+      <div class="xy-field"><label>Exponent (Y)</label><input id="yInput" type="text" placeholder="e.g. 3, -2, 0.5" value=""></div>
+    </div>
+    <div class="hint">Integers, decimals, and negative numbers allowed for both. Exponent can be a fraction written as a decimal (e.g. 0.5 for square root, 0.333 for a cube-root-like value).</div>
+    <div class="error" id="errorBox"></div>
+    <button class="calc-btn" id="calcBtn">Calculate & Show Process</button>
+  </div>
+
+  <div class="card" id="resultCard">
+    <div class="result-expr" id="resultExpr"></div>
+    <div class="result-big" id="resultBig"></div>
+    <div id="stepsContainer"></div>
+  </div>
+
+  <footer>Interactive Math &amp; Physics Lab — X^Y Power Calculator</footer>
+</div>
+
+<script>
+/* ===== shared real-number engine ===== */
+function parseReal(str){
+  str = str.trim();
+  if(!/^-?\d+(\.\d+)?$/.test(str)) return null;
+  let sign=1;
+  if(str[0]==='-'){ sign=-1; str=str.slice(1); }
+  let [intPart, fracPart=''] = str.split('.');
+  intPart = intPart.replace(/^0+(?=\d)/,'');
+  fracPart = fracPart.replace(/0+$/,'');
+  if(intPart==='') intPart='0';
+  if(intPart==='0' && fracPart==='') sign=1;
+  return {sign, intPart, fracPart};
+}
+function stripLeadingZeros(s){ const t=s.replace(/^0+(?=\d)/,''); return t===''?'0':t; }
+function splitAtFrac(digits, fracLen){
+  digits = digits.padStart(fracLen+1,'0');
+  const intPart = digits.slice(0, digits.length-fracLen) || '0';
+  const fracPart = fracLen>0 ? digits.slice(digits.length-fracLen) : '';
+  return {intPart: stripLeadingZeros(intPart), fracPart: fracPart.replace(/0+$/,'')};
+}
+function fmt(sign, intPart, fracPart){
+  const neg = sign<0 && !(intPart==='0' && fracPart==='');
+  return (neg?'-':'') + intPart + (fracPart? '.'+fracPart : '');
+}
+function isZeroReal(x){ return x.intPart==='0' && x.fracPart===''; }
+function mulMag(aDigits,bDigits){
+  const a = BigInt(aDigits||'0'); const bStr=bDigits; const partials=[];
+  for(let i=bStr.length-1, shift=0; i>=0; i--, shift++){
+    const d=BigInt(bStr[i]); const p=a*d;
+    partials.push({digit:bStr[i], shift, value:(p*(10n**BigInt(shift))).toString(), raw:p.toString()});
+  }
+  let sum=0n; for(const p of partials) sum+=BigInt(p.value);
+  return {product: sum.toString(), partials};
+}
+function renderMultiplyStep(a,b){
+  const aMagInt=a.intPart+a.fracPart, bMagInt=b.intPart+b.fracPart;
+  const {product, partials} = mulMag(stripLeadingZeros(aMagInt)||'0', stripLeadingZeros(bMagInt)||'0');
+  const totalFrac = a.fracPart.length+b.fracPart.length;
+  const split = splitAtFrac(product, totalFrac);
+  const resultSign = (split.intPart==='0'&&split.fracPart==='')?1:a.sign*b.sign;
+  let html=`<div class="div-lines">`;
+  html+=`  ${aMagInt}\n×  ${bMagInt}\n${'-'.repeat(Math.max(aMagInt.length,bMagInt.length)+4)}\n`;
+  [...partials].reverse().forEach(p=>{
+    html+=`${' '.repeat(p.shift)}${p.raw}   <span class="note">(× ${p.digit}${p.shift>0?', shift '+p.shift:''})</span>\n`;
+  });
+  html+=`${'-'.repeat(Math.max(aMagInt.length,bMagInt.length)+4)}\n<span class="qd">${product}</span>\n`;
+  if(totalFrac>0) html+=`<span class="note">Decimal point ${totalFrac} place(s) from right:</span>\n`;
+  html+=`<span class="qd">${fmt(resultSign,split.intPart,split.fracPart)}</span></div>`;
+  return {sign:resultSign, intPart:split.intPart, fracPart:split.fracPart, html};
+}
+function divideStep(a,b,maxDecimals=8){
+  if(b.intPart==='0'&&b.fracPart==='') return {error:true};
+  const il=Math.max(a.intPart.length,b.intPart.length), fl=Math.max(a.fracPart.length,b.fracPart.length);
+  const aDigits=a.intPart.padStart(il,'0')+a.fracPart.padEnd(fl,'0');
+  const bDigits=b.intPart.padStart(il,'0')+b.fracPart.padEnd(fl,'0');
+  const divisor=BigInt(stripLeadingZeros(bDigits)||'0');
+  if(divisor===0n) return {error:true};
+  const dividendDigits=stripLeadingZeros(aDigits)||'0';
+  let lines=[]; let remainder=0n; let quotientDigits=''; let started=false;
+  for(let i=0;i<dividendDigits.length;i++){
+    remainder=remainder*10n+BigInt(dividendDigits[i]);
+    const qd=remainder/divisor; remainder=remainder%divisor;
+    quotientDigits+=qd.toString();
+    if(qd>0n||started||i===dividendDigits.length-1){ started=started||qd>0n; lines.push(`Bring down ${dividendDigits[i]} → ÷ ${divisor} = ${qd} rem ${remainder}`); }
+  }
+  quotientDigits = stripLeadingZeros(quotientDigits);
+  let fracDigits=''; let terminated = remainder===0n;
+  if(!terminated){
+    lines.push(`Remainder ${remainder} ≠ 0 → continue with decimals:`);
+    for(let k=0;k<maxDecimals && remainder!==0n;k++){
+      remainder=remainder*10n; const qd=remainder/divisor; remainder=remainder%divisor;
+      fracDigits+=qd.toString(); lines.push(`Bring down 0 → ÷ ${divisor} = ${qd} rem ${remainder}`);
+    }
+    terminated = remainder===0n;
+  }
+  const fracClean = fracDigits.replace(/0+$/,'');
+  const resultSign = (quotientDigits==='0'||quotientDigits==='') && fracClean==='' ? 1 : a.sign*b.sign;
+  let html=`<div class="div-lines">`;
+  html+=lines.join('\n');
+  if(!terminated) html+=`\n<span class="note">Stopped after ${maxDecimals} places (continues).</span>`;
+  html+=`\n<span class="qd">${fmt(resultSign, quotientDigits||'0', fracClean)}${!terminated?'…':''}</span></div>`;
+  return {sign:resultSign, intPart:quotientDigits||'0', fracPart:fracClean, html, error:false};
+}
+function floatToReal(x, decimals=8){
+  let sign = x<0?-1:1; x=Math.abs(x);
+  let s = x.toFixed(decimals);
+  let [ip,fp=''] = s.split('.');
+  ip = ip.replace(/^0+(?=\d)/,'')||'0';
+  fp = fp.replace(/0+$/,'');
+  if(ip==='0'&&fp==='') sign=1;
+  return {sign, intPart: ip, fracPart: fp};
+}
+
+/* ===== exponent-specific logic ===== */
+function bigGcd(a,b){ a=a<0n?-a:a; b=b<0n?-b:b; while(b){ [a,b]=[b, a%b]; } return a; }
+function decimalToFraction(real){
+  const numStr = (real.intPart+real.fracPart).replace(/^0+(?=\d)/,'') || '0';
+  let p = BigInt(numStr);
+  let q = 10n ** BigInt(real.fracPart.length);
+  if(p===0n) return {p:0n, q:1n};
+  const g = bigGcd(p,q);
+  return {p: p/g, q: q/g};
+}
+function nthRootNewton(N, q, maxIter=20, tol=1e-12){
+  if(N===0) return {root:0, iterations:[]};
+  let x = N>1 ? N : 1;
+  const iterations=[];
+  for(let i=0;i<maxIter;i++){
+    const xPrev=x;
+    const xPowQm1 = Math.pow(x, q-1);
+    const xNext = ((q-1)*x + N/xPowQm1)/q;
+    iterations.push({i:i+1, x:xNext});
+    if(Math.abs(xNext-xPrev) < tol){ x=xNext; break; }
+    x=xNext;
+  }
+  return {root:x, iterations};
+}
+function renderIterTable(iterations, label){
+  let html = `<table class="iter"><tr><th>Iteration</th><th>x</th></tr>`;
+  iterations.forEach(it=> html += `<tr><td>${it.i}</td><td>${it.x.toFixed(8)}</td></tr>`);
+  html += `</table>`;
+  return html;
+}
+
+function computePower(X, Y){
+  const steps = [];
+  const ySign = Y.sign;
+  const frac = decimalToFraction(Y);
+  let p = frac.p, q = frac.q; // BigInt, nonnegative
+
+  if(isZeroReal(X)){
+    if(p===0n){ steps.push({label:'X = 0, Y = 0', html:`<div class="note-box">0⁰ is conventionally taken as 1.</div>`}); return {result:{sign:1,intPart:'1',fracPart:''}, steps}; }
+    if(ySign>0){ steps.push({label:'X = 0, Y > 0', html:`<div class="note-box">0 raised to any positive power is 0.</div>`}); return {result:{sign:1,intPart:'0',fracPart:''}, steps}; }
+    return {error: '0 raised to a negative power is undefined (would require dividing by zero).'};
+  }
+  if(p===0n){
+    steps.push({label:'Any nonzero number to the power 0', html:`<div class="formula">X⁰ = 1</div>`});
+    return {result:{sign:1,intPart:'1',fracPart:''}, steps};
+  }
+
+  if(p>40n || q>12n){
+    const approx = Math.pow(Number(fmt(X.sign,X.intPart,X.fracPart)), Number(fmt(Y.sign,Y.intPart,Y.fracPart)));
+    if(!isFinite(approx)) return {error: 'That result is too large or undefined to compute.'};
+    steps.push({label:'Exponent too complex for a full digit-by-digit process', html:`<div class="note-box">With Y = ${fmt(ySign,frac.p===0n?'0':(p).toString(),'')}${q>1n? '/'+q.toString():''}, the numerator/denominator are large, so this is computed numerically using X^Y = exp(Y·ln X) instead of shown digit-by-digit.</div>`});
+    return {result: floatToReal(approx, 8), steps, approximate:true};
+  }
+
+  const pNum = Number(p);
+  const qNum = Number(q);
+  const Xmag = {sign:1, intPart:X.intPart, fracPart:X.fracPart};
+
+  // Step: repeated multiplication for X^p (magnitude)
+  let runningMag = Xmag;
+  if(pNum===1){
+    steps.push({label:`X¹ = X`, html:`<div class="formula">X¹ = ${fmt(1,X.intPart,X.fracPart)}</div>`});
+  } else {
+    for(let k=2;k<=pNum;k++){
+      const stepRes = renderMultiplyStep(runningMag, Xmag);
+      steps.push({label:`X^${k} = X^${k-1} × X`, html: stepRes.html});
+      runningMag = {sign:1, intPart:stepRes.intPart, fracPart:stepRes.fracPart};
+    }
+  }
+  const signP = (X.sign<0 && pNum%2===1) ? -1 : 1;
+  let intermediate = {sign: signP, intPart: runningMag.intPart, fracPart: runningMag.fracPart};
+
+  // Step: qth root if needed
+  if(qNum>1){
+    const valNum = parseFloat(fmt(intermediate.sign, intermediate.intPart, intermediate.fracPart));
+    if(valNum<0 && qNum%2===0){
+      return {error: `Not a real number: taking an even root (${qNum}) of a negative number (${fmt(intermediate.sign,intermediate.intPart,intermediate.fracPart)}) has no real result.`};
+    }
+    const isNeg = valNum<0;
+    const absVal = Math.abs(valNum);
+    steps.push({label:`Y has a fractional part → need the ${qNum===2?'square':qNum===3?'cube':qNum+'th'} root`, html:`<div class="formula">Y ≈ ${p.toString()}/${q.toString()} → X^Y = ${qNum}√(X^${pNum}) = ${qNum}√(${fmt(intermediate.sign,intermediate.intPart,intermediate.fracPart)})</div>`});
+    const {root, iterations} = nthRootNewton(absVal, qNum);
+    steps.push({label:`Newton's method: xₙ₊₁ = ((${qNum}-1)·xₙ + N/xₙ^${qNum-1}) / ${qNum}, N = ${absVal}`, html: renderIterTable(iterations)});
+    const rootSigned = isNeg ? -root : root;
+    intermediate = floatToReal(rootSigned, 8);
+    steps.push({label:'Root approximation', html:`<div class="note-box">Result is irrational/approximate beyond a few decimal places.</div>`});
+  }
+
+  // Step: negative exponent -> reciprocal
+  if(ySign<0){
+    if(isZeroReal(intermediate)) return {error:'Division by zero encountered while taking the reciprocal.'};
+    const recip = divideStep({sign:1,intPart:'1',fracPart:''}, intermediate, 8);
+    steps.push({label:'Negative exponent → take the reciprocal', html:`<div class="formula">X^(${fmt(ySign,p.toString(),'')}${qNum>1?'/'+q.toString():''}) = 1 / (${fmt(intermediate.sign,intermediate.intPart,intermediate.fracPart)})</div>` + recip.html});
+    intermediate = {sign: recip.sign, intPart: recip.intPart, fracPart: recip.fracPart};
+  }
+
+  return {result: intermediate, steps};
+}
+
+/* ===== UI ===== */
+function showError(msg){
+  const box = document.getElementById('errorBox');
+  box.textContent = msg; box.style.display='block';
+  document.getElementById('resultCard').style.display='none';
+}
+function calculate(){
+  document.getElementById('errorBox').style.display='none';
+  const xStr = document.getElementById('xInput').value.trim();
+  const yStr = document.getElementById('yInput').value.trim();
+  if(xStr===''||yStr===''){ showError('Please fill in both the base and the exponent.'); return; }
+  const X = parseReal(xStr), Y = parseReal(yStr);
+  if(!X || !Y){ showError('Enter valid real numbers (digits, optional leading "-", at most one decimal point).'); return; }
+
+  const outcome = computePower(X,Y);
+  if(outcome.error){ showError(outcome.error); return; }
+
+  const stepsContainer = document.getElementById('stepsContainer');
+  stepsContainer.innerHTML='';
+  const title = document.createElement('div');
+  title.className='step-title';
+  title.textContent = `Process`;
+  stepsContainer.appendChild(title);
+  outcome.steps.forEach(s=>{
+    const card = document.createElement('div'); card.className='step-card';
+    const head = document.createElement('div'); head.className='step-head';
+    head.innerHTML = `<span class="lbl">${s.label}</span>`;
+    card.appendChild(head);
+    const body = document.createElement('div');
+    body.innerHTML = s.html;
+    card.appendChild(body);
+    stepsContainer.appendChild(card);
+  });
+
+  document.getElementById('resultExpr').textContent = `${fmt(X.sign,X.intPart,X.fracPart)} ^ ${fmt(Y.sign,Y.intPart,Y.fracPart)} =${outcome.approximate?' ≈':''}`;
+  document.getElementById('resultBig').textContent = fmt(outcome.result.sign, outcome.result.intPart, outcome.result.fracPart);
+  document.getElementById('resultCard').style.display='block';
+  document.getElementById('resultCard').scrollIntoView({behavior:'smooth', block:'start'});
+}
+document.getElementById('calcBtn').onclick = calculate;
+</script>
+</body>
+</html>

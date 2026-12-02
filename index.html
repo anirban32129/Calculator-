@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculator Suite — Step-by-Step Math Calculators for JEE Prep</title>
+<meta name="description" content="A free collection of interactive step-by-step calculators for JEE physics and math prep: arithmetic, complex numbers, powers, logarithms, factors & multiples, fractions, distance, angles, percentages, and more.">
+<link rel="canonical" href="https://example.com/">
+<style>
+  :root{
+    --bg:#0b0f1a; --panel:#131a2b; --panel2:#0f1524; --border:#232c42;
+    --accent:#5ee1c8; --accent2:#7c9bff; --text:#e8ecf7; --dim:#8b96b3;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    background:radial-gradient(1200px 600px at 50% -10%, #182238 0%, var(--bg) 60%);
+    color:var(--text); padding:16px; min-height:100vh;
+  }
+  .wrap{max-width:740px; margin:0 auto;}
+  h1{font-size:1.4rem; margin:8px 0 2px; text-align:center;}
+  .sub{color:var(--dim); text-align:center; font-size:0.88rem; margin-bottom:24px;}
+  .grid{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+  @media(max-width:520px){ .grid{grid-template-columns:1fr;} }
+  a.card{
+    display:block; background:var(--panel); border:1px solid var(--border); border-radius:14px;
+    padding:20px 16px; text-decoration:none; color:var(--text);
+    box-shadow:0 4px 20px rgba(0,0,0,0.25); transition:border-color .15s, transform .15s;
+  }
+  a.card:hover{ border-color:var(--accent); transform:translateY(-2px); }
+  .emoji{font-size:1.8rem; display:block; margin-bottom:8px;}
+  .card h2{font-size:1.05rem; margin:0 0 6px;}
+  .card p{color:var(--dim); font-size:0.85rem; margin:0; line-height:1.4;}
+  footer{text-align:center; color:var(--dim); font-size:0.75rem; margin-top:26px; padding-bottom:20px;}
+
+  .site-nav{
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    max-width:740px; margin:0 auto 14px; padding:0 0 12px;
+    border-bottom:1px solid var(--border);
+  }
+  .site-nav a.site-nav-logo{ color:var(--accent2); text-decoration:none; font-weight:700; font-size:0.95rem; font-family:var(--mono); }
+  .site-nav .site-nav-current{ color:var(--dim); font-size:0.8rem; font-family:var(--mono); text-align:right; }
+</style>
+</head>
+<body>
+<header class="site-nav"><a href="index.html" class="site-nav-logo">🧮 Calculator Suite</a><span class="site-nav-current">Home</span></header>
+<div class="wrap">
+  <h1>🧮 Calculator Suite</h1>
+  <div class="sub">Process visualizers — each shows the full worked-out steps, not just the answer.</div>
+
+  <div class="grid">
+    <a class="card" href="step_by_step_calculator.html">
+      <span class="emoji">🧮</span>
+      <h2>Step-by-Step Calculator</h2>
+      <p>Real numbers: add, subtract, multiply, divide — full column-method working shown.</p>
+    </a>
+    <a class="card" href="complex_calculator.html">
+      <span class="emoji">🔢</span>
+      <h2>Complex Number Calculator</h2>
+      <p>a+bi arithmetic — FOIL expansion, conjugates, real/imaginary breakdown.</p>
+    </a>
+    <a class="card" href="power_calculator.html">
+      <span class="emoji">⚡</span>
+      <h2>X^Y Power Calculator</h2>
+      <p>Repeated multiplication, roots, reciprocals — for any real base and exponent.</p>
+    </a>
+    <a class="card" href="log_calculator.html">
+      <span class="emoji">📐</span>
+      <h2>Logarithm Calculator</h2>
+      <p>log base y of x — exact-match search, then Newton's method convergence.</p>
+    </a>
+    <a class="card" href="factors_multiples_calculator.html">
+      <span class="emoji">🧩</span>
+      <h2>Factors &amp; Multiples Calculator</h2>
+      <p>Factor pairs, prime factorization, n multiples, plus common factor (HCF) and common multiple (LCM) across several numbers.</p>
+    </a>
+    <a class="card" href="fraction_calculator.html">
+      <span class="emoji">🍰</span>
+      <h2>Fraction Calculator</h2>
+      <p>Add, subtract, multiply, divide fractions — LCD conversion, cross work, and simplifying shown step by step.</p>
+    </a>
+    <a class="card" href="distance_calculator.html">
+      <span class="emoji">📏</span>
+      <h2>Distance Between Two Points</h2>
+      <p>Enter two coordinates (2D or 3D) — substitution, differences, squares, radical simplification, and a plotted graph.</p>
+    </a>
+    <a class="card" href="radian_degree_calculator.html">
+      <span class="emoji">∠</span>
+      <h2>Radian ⇄ Degree Calculator</h2>
+      <p>Convert either direction — exact π-fraction simplification (e.g. 135° → 3π/4) plus decimal value.</p>
+    </a>
+    <a class="card" href="percentage_calculator.html">
+      <span class="emoji">%</span>
+      <h2>Percentage Calculator</h2>
+      <p>Five modes: P% of N, X is what % of Y, find the whole, % change, and increase/decrease by P%.</p>
+    </a>
+    <a class="card" href="decimal_fraction_calculator.html">
+      <span class="emoji">0.5⇄½</span>
+      <h2>Decimal ⇄ Fraction Calculator</h2>
+      <p>Convert either way — handles terminating decimals and repeating decimals like 0.1(6) or 1.2(45).</p>
+    </a>
+    <a class="card" href="equivalent_fraction_calculator.html">
+      <span class="emoji">≈</span>
+      <h2>Equivalent Fraction Calculator</h2>
+      <p>Generate a list of equivalents, check if two fractions match, or solve for a missing numerator/denominator.</p>
+    </a>
+    <a class="card" href="order_checker.html">
+      <span class="emoji">⇅</span>
+      <h2>Ascending / Descending Order Checker</h2>
+      <p>Real numbers compared directly; complex numbers ordered by modulus |z|, with a note on why ℂ has no true order.</p>
+    </a>
+    <a class="card" href="quadratic_calculator.html">
+      <span class="emoji">⌒</span>
+      <h2>Quadratic Equation Calculator</h2>
+      <p>Enter A, B, C — discriminant, exact roots (real, repeated, or complex), Vieta's checks, and a parabola graph.</p>
+    </a>
+    <a class="card" href="linear_equation_calculator.html">
+      <span class="emoji">═</span>
+      <h2>Linear Equation Calculator</h2>
+      <p>Solve for one unknown, or a 2×2 system in x and y via elimination or Cramer's rule — full working shown.</p>
+    </a>
+    <a class="card" href="cubic_calculator.html">
+      <span class="emoji">∿</span>
+      <h2>Cubic Equation Calculator</h2>
+      <p>Rational Root Theorem finds a root, synthetic division reduces to a quadratic — with Newton's method as a fallback.</p>
+    </a>
+    <a class="card" href="matrix_calculator.html">
+      <span class="emoji">▦</span>
+      <h2>Matrix Calculator</h2>
+      <p>Add, subtract, multiply, or divide matrices up to 4×4 — element-wise steps, dot-product multiplication, and Gauss-Jordan inversion shown in full.</p>
+    </a>
+    <a class="card" href="vector_calculator.html">
+      <span class="emoji">➤</span>
+      <h2>Vector Calculator</h2>
+      <p>Add, subtract, dot/cross multiply, or scale a vector by a factor — component-wise steps, magnitudes, and the angle between vectors.</p>
+    </a>
+    <a class="card" href="mean_median_mode_calculator.html">
+      <span class="emoji">📊</span>
+      <h2>Mean, Median &amp; Mode Calculator</h2>
+      <p>Enter any data set — sum/count for the mean, sorted ordering for the median, and a frequency table for the mode, all shown step by step.</p>
+    </a>
+    <a class="card" href="permutation_combination_calculator.html">
+      <span class="emoji">🔀</span>
+      <h2>Permutation &amp; Combination Calculator</h2>
+      <p>Enter n and r — P(n,r) and C(n,r) with full factorial working, plus optional with-repetition variants (stars and bars).</p>
+    </a>
+    <a class="card" href="ap_gp_calculator.html">
+      <span class="emoji">➗</span>
+      <h2>AP &amp; GP Calculator</h2>
+      <p>Arithmetic and Geometric Progressions — nth term, sum of n terms, infinite GP sum, and inserting arithmetic/geometric means, all shown step by step.</p>
+    </a>
+    <a class="card" href="polygon_angle_calculator.html">
+      <span class="emoji">⬡</span>
+      <h2>Polygon Angle Calculator</h2>
+      <p>Interior angle sum, each interior angle, and each exterior angle from the number of sides — or work backwards from a known angle to find n.</p>
+    </a>
+    <a class="card" href="mensuration_calculator.html">
+      <span class="emoji">📐</span>
+      <h2>Mensuration Calculator</h2>
+      <p>Area &amp; perimeter for square, rectangle, triangle, circle, parallelogram, rhombus, trapezium &amp; kite. Volume &amp; surface area for cube, cuboid, cylinder, cone, sphere &amp; hemisphere.</p>
+    </a>
+    <a class="card" href="determinant_calculator.html">
+      <span class="emoji">| A |</span>
+      <h2>Determinant Calculator</h2>
+      <p>Determinant of a 1×1 to 5×5 matrix via cofactor expansion — every minor, sign, and term shown, plus a Sarrus' Rule cross-check for 3×3.</p>
+    </a>
+    <a class="card" href="rotational_symmetry_calculator.html">
+      <span class="emoji">↻</span>
+      <h2>Rotational Symmetry Calculator</h2>
+      <p>Order of rotational symmetry &amp; minimum rotation angle for any regular polygon, or for common shapes like squares, triangles, kites, and stars — with the reasoning explained.</p>
+    </a>
+    <a class="card" href="std_deviation_calculator.html">
+      <span class="emoji">📈</span>
+      <h2>Standard Deviation &amp; Variance Calculator</h2>
+      <p>Population or sample — mean, deviation table, sum of squared deviations, and variance/standard deviation with exact fractions and simplified radicals, shown step by step.</p>
+    </a>
+    <a class="card" href="trig_ratios_calculator.html">
+      <span class="emoji">📐</span>
+      <h2>Trigonometric Ratios Calculator</h2>
+      <p>Enter any angle in degrees or radians (π expressions supported) — quadrant, reference angle, the ASTC sign rule, and all six ratios as exact surds for standard angles or decimals otherwise.</p>
+    </a>
+    <a class="card" href="circle_equation_calculator.html">
+      <span class="emoji">⭕</span>
+      <h2>Circle Equation Calculator</h2>
+      <p>Convert between center-radius form and general form — expand center/radius into x² + y² + Dx + Ey + F = 0, or complete the square on general-form coefficients to recover the center and radius (with point-circle and imaginary-circle cases handled).</p>
+    </a>
+    <a class="card" href="probability_calculator.html">
+      <span class="emoji">🎲</span>
+      <h2>Probability Calculator</h2>
+      <p>Single-event, combined-event (P(A∪B), P(A∩B), independent vs. mutually exclusive), and conditional probability P(A|B) — all with exact fractions, shown step by step.</p>
+    </a>
+    <a class="card" href="binomial_theorem_calculator.html">
+      <span class="emoji">Σ</span>
+      <h2>Binomial Theorem Calculator</h2>
+      <p>Expand (a + b)ⁿ term by term, find a specific term T_k, or find the middle term(s) — with exact binomial coefficients and full working, for numeric or single-variable expressions.</p>
+    </a>
+    <a class="card" href="set_theory_calculator.html">
+      <span class="emoji">🔗</span>
+      <h2>Set Theory Calculator</h2>
+      <p>Union, intersection, differences, symmetric difference, subset checks, and complements (with De Morgan's laws verified) for two sets — plus a Venn diagram, all shown step by step.</p>
+    </a>
+    <a class="card" href="partial_fractions_calculator.html">
+      <span class="emoji">➗</span>
+      <h2>Partial Fractions Calculator</h2>
+      <p>Decompose P(x)/Q(x) for a linear denominator (distinct or repeated factors) — handles improper fractions via polynomial long division first, shows the cover-up method for each factor, and solves repeated-factor constants exactly.</p>
+    </a>
+    <a class="card" href="interest_calculator.html">
+      <span class="emoji">💰</span>
+      <h2>Simple &amp; Compound Interest Calculator</h2>
+      <p>Simple interest, compound interest (annually/half-yearly/quarterly/monthly, with a period-by-period growth table and fractional-year handling), or a side-by-side SI vs CI comparison — all with exact fractions.</p>
+    </a>
+    <a class="card" href="profit_loss_calculator.html">
+      <span class="emoji">🏷️</span>
+      <h2>Profit &amp; Loss Calculator</h2>
+      <p>Profit/loss and percentage from CP &amp; SP, find the selling price or cost price from a profit/loss %, or apply successive discounts on a marked price — all with exact fractions, shown step by step.</p>
+    </a>
+    <a class="card" href="ratio_proportion_calculator.html">
+      <span class="emoji">⚖️</span>
+      <h2>Ratio &amp; Proportion Calculator</h2>
+      <p>Simplify a ratio to lowest terms (including fractional terms), solve a proportion a:b = c:d for an unknown term via cross multiplication, or divide a quantity in a given ratio — all with exact fractions.</p>
+    </a>
+    <a class="card" href="unit_conversion_calculator.html">
+      <span class="emoji">📏</span>
+      <h2>Unit Conversion Calculator</h2>
+      <p>Length, mass, time, area, volume, speed, or temperature — exact fraction-based conversions (derived from official defining constants) with full working, plus proper affine handling for temperature.</p>
+    </a>
+    <a class="card" href="base_converter_calculator.html">
+      <span class="emoji">🔢</span>
+      <h2>Number Base Converter</h2>
+      <p>Binary, octal, decimal, hexadecimal, or any base 2–36 — integer and fractional parts, with positional expansion, repeated division, and repeated multiplication shown step by step.</p>
+    </a>
+    <a class="card" href="prime_numbers_calculator.html">
+      <span class="emoji">🔑</span>
+      <h2>Prime Numbers Calculator</h2>
+      <p>Check whether a number is prime (trial division up to √n), run the Sieve of Eratosthenes with a colour-coded grid, or list all primes and twin primes in a range.</p>
+    </a>
+  </div>
+
+  <footer>Interactive Math &amp; Physics Lab — Calculator Suite</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Standard Deviation &amp; Variance Calculator</title>
+<meta name="description" content="Calculate the variance and standard deviation of a data set with full step-by-step working — mean, deviation table, sum of squared deviations, and both population and sample formulas, with exact fractions and simplified radicals.">
+<link rel="canonical" href="https://example.com/std_deviation_calculator.html">
+<style>
+  :root{
+    --bg:#0b0f1a; --panel:#131a2b; --panel2:#0f1524; --panel3:#0c1220; --border:#232c42;
+    --accent:#5ee1c8; --accent2:#7c9bff; --danger:#ff6b6b; --warn:#ffcf5c;
+    --text:#e8ecf7; --dim:#8b96b3; --mono:'SFMono-Regular',Consolas,'Roboto Mono',monospace;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    background:radial-gradient(1200px 600px at 50% -10%, #182238 0%, var(--bg) 60%);
+    color:var(--text); padding:16px; min-height:100vh;
+  }
+  .wrap{max-width:740px; margin:0 auto;}
+  h1{font-size:1.35rem; margin:4px 0 2px; text-align:center;}
+  .sub{color:var(--dim); text-align:center; font-size:0.85rem; margin-bottom:18px;}
+  .card{background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:14px; box-shadow:0 4px 20px rgba(0,0,0,0.25);}
+  .mode-toggle{display:flex; gap:8px; margin-bottom:14px;}
+  .mode-toggle button{
+    flex:1; padding:10px 8px; border-radius:10px; border:1px solid var(--border);
+    background:var(--panel2); color:var(--dim); font-size:0.85rem; cursor:pointer;
+  }
+  .mode-toggle button.active{background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#08101c; border-color:transparent; font-weight:700;}
+  #numList{display:flex; flex-direction:column; gap:8px; margin-bottom:10px;}
+  .num-row{display:flex; align-items:center; gap:8px;}
+  .num-row .idx{color:var(--dim); width:26px; font-family:var(--mono); font-size:0.85rem; text-align:right;}
+  .num-row input{
+    flex:1; background:var(--panel2); border:1px solid var(--border); border-radius:10px;
+    padding:11px 12px; color:var(--text); font-size:1rem; font-family:var(--mono);
+  }
+  .num-row input:focus{outline:none; border-color:var(--accent);}
+  .rm-btn{background:none; border:none; color:var(--dim); font-size:1.3rem; cursor:pointer; padding:0 6px; line-height:1;}
+  .rm-btn:hover{color:var(--danger);}
+  .hint{color:var(--dim); font-size:0.78rem; margin:2px 0 10px;}
+  .note-box{color:var(--dim); font-family:var(--mono); font-size:0.82rem; padding:8px 10px; background:var(--panel3); border-radius:8px; margin-bottom:10px; font-style:italic;}
+  .add-row-btn{
+    background:var(--panel2); border:1px dashed var(--border); color:var(--accent);
+    border-radius:10px; padding:9px; cursor:pointer; font-size:0.9rem; margin-top:2px; width:100%;
+  }
+  .calc-btn{
+    width:100%; padding:13px; margin-top:14px; border:none; border-radius:12px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#08101c;
+    font-size:1.05rem; font-weight:700; cursor:pointer;
+  }
+  .error{color:var(--danger); font-size:0.88rem; margin-top:8px; display:none;}
+  #resultCard{display:none;}
+  .summary-row{display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-bottom:16px;}
+  .summary-stat{
+    flex:1; min-width:110px; background:var(--panel2); border:1px solid var(--border); border-radius:12px;
+    padding:12px 8px; text-align:center;
+  }
+  .summary-stat .lbl{color:var(--dim); font-size:0.75rem; font-family:var(--mono); margin-bottom:4px;}
+  .summary-stat .val{color:var(--accent); font-family:var(--mono); font-size:1.15rem; font-weight:700; word-break:break-word;}
+  .summary-stat .approx{color:var(--dim); font-family:var(--mono); font-size:0.72rem; margin-top:2px;}
+  .step-title{font-size:0.95rem; font-weight:700; color:var(--accent2); margin:16px 0 8px;}
+  .step-card{background:var(--panel2); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:10px;}
+  .formula{color:var(--warn); font-family:var(--mono); font-size:0.85rem; margin-bottom:10px; padding:6px 8px; background:var(--panel3); border-radius:8px;}
+  .substep{background:var(--panel3); border:1px solid var(--border); border-radius:10px; padding:9px 10px; margin-bottom:8px;}
+  .sub-label{color:var(--accent2); font-family:var(--mono); font-size:0.82rem; margin-bottom:6px;}
+  .div-lines{font-family:var(--mono); font-size:0.86rem; line-height:1.6; white-space:pre-wrap; word-break:break-word;}
+  .freq-table{width:100%; border-collapse:separate; border-spacing:0 4px; font-family:var(--mono); font-size:0.85rem;}
+  .freq-table td,.freq-table th{padding:5px 8px; background:var(--panel3); border-radius:6px;}
+  .freq-table th{color:var(--dim); font-weight:400; text-align:left; background:none; padding:0 8px 4px;}
+  .freq-table td.numval{color:var(--accent2); text-align:right;}
+  footer{text-align:center; color:var(--dim); font-size:0.75rem; margin-top:22px; padding-bottom:20px;}
+  footer a{color:var(--accent2); text-decoration:none;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>📈 Standard Deviation &amp; Variance Calculator</h1>
+  <div class="sub">Enter a data set — get the variance and standard deviation with the deviation table shown step by step.</div>
+
+  <div class="card">
+    <div class="mode-toggle">
+      <button type="button" id="popModeBtn" class="active">Population (σ)</button>
+      <button type="button" id="sampleModeBtn">Sample (s)</button>
+    </div>
+    <div class="note-box" id="modeNote">Population: divide by n. Use this when your data IS the entire group you care about.</div>
+
+    <div id="numList"></div>
+    <div class="hint">Enter as whole numbers, decimals, or fractions (e.g. 7, -2.5, 3/4). Add as many values as you need.</div>
+    <button class="add-row-btn" id="addRowBtn" type="button">+ Add another value</button>
+
+    <div class="error" id="errorBox"></div>
+    <button class="calc-btn" id="calcBtn">Calculate</button>
+  </div>
+
+  <div class="card" id="resultCard">
+    <div class="summary-row" id="summaryRow"></div>
+    <div id="stepsContainer"></div>
+  </div>
+
+  <footer>Part of the Calculator Suite — <a href="index.html">← back to all calculators</a></footer>
+</div>
+
+<script>
+/* ========== fraction engine (exact, BigInt-based) ========== */
+function gcdBig(a,b){ a=a<0n?-a:a; b=b<0n?-b:b; while(b){ [a,b]=[b, a%b]; } return a; }
+function reduceF(f){
+  if(f.n===0n) return {n:0n, d:1n};
+  let {n,d}=f;
+  if(d<0n){ n=-n; d=-d; }
+  const g = gcdBig(n,d) || 1n;
+  return {n:n/g, d:d/g};
+}
+function parseFrac(str){
+  str = str.trim();
+  if(str==='') return null;
+  let neg=false;
+  if(str[0]==='-'){ neg=true; str=str.slice(1); }
+  else if(str[0]==='+'){ str=str.slice(1); }
+  if(str==='') return null;
+  let n,d;
+  if(str.includes('/')){
+    const parts = str.split('/');
+    if(parts.length!==2) return null;
+    if(!/^\d+$/.test(parts[0]) || !/^\d+$/.test(parts[1])) return null;
+    n = BigInt(parts[0]); d = BigInt(parts[1]);
+    if(d===0n) return null;
+  } else if(/^\d+\.\d+$/.test(str)){
+    const [ip,fp] = str.split('.');
+    d = 10n ** BigInt(fp.length);
+    n = BigInt(ip)*d + BigInt(fp);
+  } else if(/^\d+$/.test(str)){
+    n = BigInt(str); d = 1n;
+  } else return null;
+  if(neg) n = -n;
+  return reduceF({n,d});
+}
+function fAdd(a,b){ return reduceF({n:a.n*b.d+b.n*a.d, d:a.d*b.d}); }
+function fSub(a,b){ return reduceF({n:a.n*b.d-b.n*a.d, d:a.d*b.d}); }
+function fMul(a,b){ return reduceF({n:a.n*b.n, d:a.d*b.d}); }
+function fDiv(a,b){ if(b.n===0n) return null; return reduceF({n:a.n*b.d, d:a.d*b.n}); }
+function fCmp(a,b){ const l=a.n*b.d, r=b.n*a.d; return l<r?-1:(l>r?1:0); }
+function fmtF(f){ return f.d===1n ? f.n.toString() : `${f.n}/${f.d}`; }
+function decimalApprox(f, maxDecimals=6){
+  if(f.d===1n) return f.n.toString();
+  const neg = f.n<0n;
+  let num = neg ? -f.n : f.n;
+  const den = f.d;
+  let intPart = num/den;
+  let remainder = num%den;
+  let frac=''; let terminated=false;
+  for(let i=0;i<maxDecimals;i++){
+    if(remainder===0n){ terminated=true; break; }
+    remainder*=10n;
+    frac += (remainder/den).toString();
+    remainder%=den;
+  }
+  terminated = terminated || remainder===0n;
+  return `${neg?'-':''}${intPart}${frac?'.'+frac:''}${terminated?'':'…'}`;
+}
+function sub(label, html){ return `<div class="substep"><div class="sub-label">${label}</div>${html}</div>`; }
+
+/* ========== radical helpers (exact sqrt of a non-negative fraction) ========== */
+function isqrtBig(n){
+  if(n<0n) return null;
+  if(n<2n) return n;
+  let x0=n, x1=(x0+1n)/2n;
+  while(x1<x0){ x0=x1; x1=(x0+n/x0)/2n; }
+  return x0;
+}
+function primeFactorExponents(n){
+  const grouped = {};
+  let remaining = n, divisor = 2n;
+  if(remaining===1n) return grouped;
+  while(remaining>1n){
+    if(remaining % divisor === 0n){
+      grouped[divisor.toString()] = (grouped[divisor.toString()]||0)+1;
+      remaining /= divisor;
+    } else {
+      divisor += (divisor===2n?1n:2n);
+    }
+    if(divisor*divisor>remaining && remaining>1n){
+      grouped[remaining.toString()] = (grouped[remaining.toString()]||0)+1;
+      remaining = 1n;
+    }
+  }
+  return grouped;
+}
+function simplifyRadical(S){ // S: BigInt >= 0 -> outside*sqrt(inside)
+  if(S===0n) return {outside:0n, inside:1n};
+  const grouped = primeFactorExponents(S);
+  let outside=1n, inside=1n;
+  Object.entries(grouped).forEach(([p,e])=>{
+    const pb=BigInt(p); const pairs=Math.floor(e/2), remOdd=e%2;
+    for(let i=0;i<pairs;i++) outside*=pb;
+    if(remOdd) inside*=pb;
+  });
+  return {outside, inside};
+}
+function newtonSqrt(S, iterations=12){
+  if(S<=0) return 0;
+  let x = S>1?S/2:1;
+  for(let i=0;i<iterations;i++) x = 0.5*(x+S/x);
+  return x;
+}
+function sqrtFrac(f){
+  // f: reduced BigInt fraction {n,d}, n>=0, d>0. sqrt(n/d) = sqrt(n*d)/d
+  if(f.n===0n) return {outsideFrac:{n:0n,d:1n}, inside:1n, decimal:0};
+  const S = f.n * f.d;
+  const {outside, inside} = simplifyRadical(S);
+  const outsideFrac = reduceF({n:outside, d:f.d});
+  const decimal = newtonSqrt(Number(f.n)/Number(f.d));
+  return {outsideFrac, inside, decimal};
+}
+function fmtSqrtResult(sq){
+  if(sq.inside===1n) return fmtF(sq.outsideFrac); // exact rational
+  const coeff = sq.outsideFrac;
+  const coeffStr = (coeff.n===1n && coeff.d===1n) ? '' : `${fmtF(coeff)}·`;
+  return `${coeffStr}√${sq.inside}`;
+}
+
+/* ========== standard deviation ========== */
+function computeStdDev(values, isSample){
+  const n = values.length;
+  const nB = BigInt(n);
+  let sum = {n:0n,d:1n};
+  for(const v of values) sum = fAdd(sum, v);
+  const mean = fDiv(sum, {n:nB, d:1n});
+
+  let html = `<div class="formula">x̄ = (Σx) ÷ n</div>`;
+  html += sub('Sum the values', `<div class="div-lines">${values.map(fmtF).join(' + ')} = ${fmtF(sum)}</div>`);
+  html += sub('Divide by the count (mean)', `<div class="div-lines">${fmtF(sum)} ÷ ${n} = ${fmtF(mean)}</div>`);
+
+  let table = `<table class="freq-table"><tr><th>x</th><th>x − x̄</th><th>(x − x̄)²</th></tr>`;
+  let sumSq = {n:0n,d:1n};
+  const rows = [];
+  for(const v of values){
+    const dev = fSub(v, mean);
+    const sq = fMul(dev, dev);
+    sumSq = fAdd(sumSq, sq);
+    rows.push({v, dev, sq});
+  }
+  table += rows.map(r=>`<tr><td class="numval">${fmtF(r.v)}</td><td class="numval">${fmtF(r.dev)}</td><td class="numval">${fmtF(r.sq)}</td></tr>`).join('');
+  table += `<tr><td colspan="2"><b>Sum of (x − x̄)²</b></td><td class="numval"><b>${fmtF(sumSq)}</b></td></tr></table>`;
+  html += sub('Deviation table', table);
+
+  const denomInt = isSample ? n-1 : n;
+  const denomLabel = isSample ? 'n − 1' : 'n';
+  html += `<div class="formula">${isSample ? 's²' : 'σ²'} = Σ(x − x̄)² ÷ ${denomLabel}</div>`;
+
+  const variance = fDiv(sumSq, {n:BigInt(denomInt), d:1n});
+  html += sub(`Divide by ${denomLabel} = ${denomInt}`, `<div class="div-lines">${fmtF(sumSq)} ÷ ${denomInt} = ${fmtF(variance)}</div>`);
+
+  const sq = sqrtFrac(variance);
+  const sdExact = fmtSqrtResult(sq);
+  const sdIsExact = sq.inside===1n;
+  html += `<div class="formula">${isSample?'s':'σ'} = √(${isSample?'s²':'σ²'})</div>`;
+  if(sdIsExact){
+    html += sub('Square root (exact)', `<div class="div-lines">√(${fmtF(variance)}) = ${sdExact}</div>`);
+  } else {
+    html += sub('Square root (simplified radical)', `<div class="div-lines">√(${fmtF(variance)}) = ${sdExact} ≈ ${sq.decimal.toFixed(6)}</div>`);
+  }
+
+  return {mean, variance, sdExact, sdIsExact, sdDecimal: sq.decimal, html};
+}
+
+/* ========== UI ========== */
+let sampleMode = false;
+const popBtn = document.getElementById('popModeBtn');
+const sampleBtn = document.getElementById('sampleModeBtn');
+const modeNote = document.getElementById('modeNote');
+popBtn.onclick = ()=>{
+  sampleMode=false; popBtn.classList.add('active'); sampleBtn.classList.remove('active');
+  modeNote.textContent = 'Population: divide by n. Use this when your data IS the entire group you care about.';
+  document.getElementById('resultCard').style.display='none';
+};
+sampleBtn.onclick = ()=>{
+  sampleMode=true; sampleBtn.classList.add('active'); popBtn.classList.remove('active');
+  modeNote.textContent = 'Sample: divide by n − 1 (Bessel\'s correction). Use this when your data is a sample used to estimate a larger population.';
+  document.getElementById('resultCard').style.display='none';
+};
+
+const numList = document.getElementById('numList');
+function addRow(value=''){
+  const row = document.createElement('div');
+  row.className='num-row';
+  row.innerHTML = `<span class="idx">${numList.children.length+1}.</span>
+    <input type="text" placeholder="e.g. 12 or 3/4" value="${value}">
+    <button class="rm-btn" type="button" title="remove">×</button>`;
+  row.querySelector('.rm-btn').onclick = ()=>{ row.remove(); reindex(); };
+  numList.appendChild(row);
+}
+function reindex(){
+  [...numList.children].forEach((r,i)=> r.querySelector('.idx').textContent=(i+1)+'.');
+  if(numList.children.length<2) addRow();
+}
+document.getElementById('addRowBtn').onclick = ()=> addRow();
+addRow(); addRow(); addRow(); addRow();
+
+function showError(msg){
+  const box = document.getElementById('errorBox');
+  box.textContent = msg; box.style.display='block';
+  document.getElementById('resultCard').style.display='none';
+}
+
+function calculate(){
+  document.getElementById('errorBox').style.display='none';
+  const inputs = [...numList.querySelectorAll('input')].map(i=>i.value.trim());
+  if(inputs.some(v=>v==='')){ showError('Please fill in every field (or remove empty rows).'); return; }
+  const parsed = inputs.map(parseFrac);
+  if(parsed.some(p=>p===null)){ showError("One entry isn't a valid number. Use whole numbers, decimals, or fractions like 3/4 or -5/6."); return; }
+  if(sampleMode && parsed.length<2){ showError('Sample standard deviation needs at least 2 values (division by n − 1).'); return; }
+
+  const res = computeStdDev(parsed, sampleMode);
+
+  const summaryRow = document.getElementById('summaryRow');
+  summaryRow.innerHTML = `
+    <div class="summary-stat"><div class="lbl">MEAN (x̄)</div><div class="val">${fmtF(res.mean)}</div>${res.mean.d!==1n?`<div class="approx">≈ ${decimalApprox(res.mean)}</div>`:''}</div>
+    <div class="summary-stat"><div class="lbl">${sampleMode?'VARIANCE (s²)':'VARIANCE (σ²)'}</div><div class="val">${fmtF(res.variance)}</div>${res.variance.d!==1n?`<div class="approx">≈ ${decimalApprox(res.variance)}</div>`:''}</div>
+    <div class="summary-stat"><div class="lbl">${sampleMode?'STD DEV (s)':'STD DEV (σ)'}</div><div class="val">${res.sdExact}</div>${!res.sdIsExact?`<div class="approx">≈ ${res.sdDecimal.toFixed(6)}</div>`:''}</div>
+  `;
+
+  const stepsContainer = document.getElementById('stepsContainer');
+  stepsContainer.innerHTML='';
+  const title = document.createElement('div');
+  title.className='step-title';
+  title.textContent = `${sampleMode?'Sample':'Population'} standard deviation (n = ${parsed.length})`;
+  stepsContainer.appendChild(title);
+  const card = document.createElement('div');
+  card.className='step-card';
+  card.innerHTML = res.html;
+  stepsContainer.appendChild(card);
+
+  document.getElementById('resultCard').style.display='block';
+  document.getElementById('resultCard').scrollIntoView({behavior:'smooth', block:'start'});
+}
+document.getElementById('calcBtn').onclick = calculate;
+</script>
+</body>
+</html>

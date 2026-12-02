@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Partial Fractions Calculator</title>
+<meta name="description" content="Decompose a rational expression with linear denominator factors (distinct or repeated) into partial fractions, including polynomial long division for improper fractions, with full step-by-step working.">
+<link rel="canonical" href="https://example.com/partial_fractions_calculator.html">
+<style>
+  :root{
+    --bg:#0b0f1a; --panel:#131a2b; --panel2:#0f1524; --panel3:#0c1220; --border:#232c42;
+    --accent:#5ee1c8; --accent2:#7c9bff; --danger:#ff6b6b; --warn:#ffcf5c;
+    --text:#e8ecf7; --dim:#8b96b3; --mono:'SFMono-Regular',Consolas,'Roboto Mono',monospace;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    background:radial-gradient(1200px 600px at 50% -10%, #182238 0%, var(--bg) 60%);
+    color:var(--text); padding:16px; min-height:100vh;
+  }
+  .wrap{max-width:760px; margin:0 auto;}
+  h1{font-size:1.35rem; margin:4px 0 2px; text-align:center;}
+  .sub{color:var(--dim); text-align:center; font-size:0.85rem; margin-bottom:18px;}
+  .card{background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:14px; box-shadow:0 4px 20px rgba(0,0,0,0.25);}
+  .eq-preview{text-align:center; font-family:var(--mono); color:var(--accent2); font-size:0.95rem; margin-bottom:14px; padding:8px; background:var(--panel3); border-radius:10px;}
+  .field{margin-bottom:10px;}
+  .field label{display:block; color:var(--dim); font-size:0.78rem; font-family:var(--mono); margin-bottom:4px;}
+  .field input{
+    width:100%; background:var(--panel2); border:1px solid var(--border); border-radius:10px;
+    padding:11px 10px; color:var(--text); font-size:1rem; font-family:var(--mono);
+  }
+  .field input:focus{outline:none; border-color:var(--accent);}
+  #factorList{display:flex; flex-direction:column; gap:8px; margin-bottom:10px;}
+  .factor-row{display:flex; align-items:center; gap:6px; flex-wrap:wrap;}
+  .factor-row .lbl{color:var(--dim); font-family:var(--mono); font-size:0.85rem;}
+  .factor-row input{
+    background:var(--panel2); border:1px solid var(--border); border-radius:10px;
+    padding:10px 8px; color:var(--text); font-size:0.92rem; font-family:var(--mono); min-width:0;
+  }
+  .factor-row .fr-root{width:70px;}
+  .factor-row .fr-pow{width:52px;}
+  .factor-row .rm-btn{margin-left:auto; background:none; border:none; color:var(--dim); font-size:1.3rem; cursor:pointer; padding:0 6px; line-height:1;}
+  .factor-row .rm-btn:hover{color:var(--danger);}
+  .add-row-btn{
+    background:var(--panel2); border:1px dashed var(--border); color:var(--accent);
+    border-radius:10px; padding:9px; cursor:pointer; font-size:0.9rem; margin-top:2px; width:100%;
+  }
+  .hint{color:var(--dim); font-size:0.78rem; margin:6px 0 10px;}
+  .calc-btn{
+    width:100%; padding:13px; margin-top:8px; border:none; border-radius:12px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#08101c;
+    font-size:1.05rem; font-weight:700; cursor:pointer;
+  }
+  .error{color:var(--danger); font-size:0.88rem; margin-top:8px; display:none;}
+  #resultCard{display:none;}
+  .summary-row{display:flex; justify-content:center; margin-bottom:16px;}
+  .summary-stat{
+    background:var(--panel2); border:1px solid var(--border); border-radius:12px;
+    padding:12px 14px; text-align:center; max-width:100%;
+  }
+  .summary-stat .lbl{color:var(--dim); font-size:0.75rem; font-family:var(--mono); margin-bottom:4px;}
+  .summary-stat .val{color:var(--accent); font-family:var(--mono); font-size:1rem; font-weight:700; word-break:break-word;}
+  .step-title{font-size:0.95rem; font-weight:700; color:var(--accent2); margin:16px 0 8px;}
+  .step-card{background:var(--panel2); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:10px;}
+  .formula{color:var(--warn); font-family:var(--mono); font-size:0.85rem; margin-bottom:10px; padding:6px 8px; background:var(--panel3); border-radius:8px;}
+  .substep{background:var(--panel3); border:1px solid var(--border); border-radius:10px; padding:9px 10px; margin-bottom:8px;}
+  .sub-label{color:var(--accent2); font-family:var(--mono); font-size:0.82rem; margin-bottom:6px;}
+  .div-lines{font-family:var(--mono); font-size:0.86rem; line-height:1.6; white-space:pre-wrap; word-break:break-word;}
+  footer{text-align:center; color:var(--dim); font-size:0.75rem; margin-top:22px; padding-bottom:20px;}
+  footer a{color:var(--accent2); text-decoration:none;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>➗ Partial Fractions Calculator</h1>
+  <div class="sub">Decompose P(x) / Q(x) — linear denominator factors, distinct or repeated — with full working.</div>
+
+  <div class="card">
+    <div class="eq-preview">P(x) / [(x − r₁)^k₁ (x − r₂)^k₂ ⋯]</div>
+    <div class="field">
+      <label>Numerator P(x)</label>
+      <input type="text" id="numInput" placeholder="e.g. 3x + 5, or 2x^2 - x + 1">
+    </div>
+    <div class="hint">Use x, x^2, x^3, etc. Coefficients can be whole numbers, decimals, or fractions (e.g. 3/4 x).</div>
+
+    <div id="factorList"></div>
+    <div class="hint">Each row is one linear factor (x − root). Set power &gt; 1 for a repeated factor, e.g. root 2, power 2 → (x − 2)². Roots must be distinct.</div>
+    <button class="add-row-btn" id="addFactorBtn" type="button">+ Add another factor</button>
+
+    <div class="error" id="errorBox"></div>
+    <button class="calc-btn" id="calcBtn">Calculate</button>
+  </div>
+
+  <div class="card" id="resultCard">
+    <div class="summary-row" id="summaryRow"></div>
+    <div id="stepsContainer"></div>
+  </div>
+
+  <footer>Part of the Calculator Suite — <a href="index.html">← back to all calculators</a></footer>
+</div>
+
+<script>
+/* ========== fraction engine (exact, BigInt-based) ========== */
+function gcdBig(a,b){ a=a<0n?-a:a; b=b<0n?-b:b; while(b){ [a,b]=[b, a%b]; } return a; }
+function reduceF(f){
+  if(f.n===0n) return {n:0n, d:1n};
+  let {n,d}=f;
+  if(d<0n){ n=-n; d=-d; }
+  const g = gcdBig(n,d) || 1n;
+  return {n:n/g, d:d/g};
+}
+function parseFrac(str){
+  str = str.trim();
+  if(str==='') return null;
+  let neg=false;
+  if(str[0]==='-'){ neg=true; str=str.slice(1); }
+  else if(str[0]==='+'){ str=str.slice(1); }
+  if(str==='') return null;
+  let n,d;
+  if(str.includes('/')){
+    const parts = str.split('/');
+    if(parts.length!==2) return null;
+    if(!/^\d+$/.test(parts[0]) || !/^\d+$/.test(parts[1])) return null;
+    n = BigInt(parts[0]); d = BigInt(parts[1]);
+    if(d===0n) return null;
+  } else if(/^\d+\.\d+$/.test(str)){
+    const [ip,fp] = str.split('.');
+    d = 10n ** BigInt(fp.length);
+    n = BigInt(ip)*d + BigInt(fp);
+  } else if(/^\d+$/.test(str)){
+    n = BigInt(str); d = 1n;
+  } else return null;
+  if(neg) n = -n;
+  return reduceF({n,d});
+}
+function fAdd(a,b){ return reduceF({n:a.n*b.d+b.n*a.d, d:a.d*b.d}); }
+function fSub(a,b){ return reduceF({n:a.n*b.d-b.n*a.d, d:a.d*b.d}); }
+function fMul(a,b){ return reduceF({n:a.n*b.n, d:a.d*b.d}); }
+function fDiv(a,b){ if(b.n===0n) return null; return reduceF({n:a.n*b.d, d:a.d*b.n}); }
+function fCmp(a,b){ const l=a.n*b.d, r=b.n*a.d; return l<r?-1:(l>r?1:0); }
+function fNeg(a){ return {n:-a.n, d:a.d}; }
+function fmtF(f){ return f.d===1n ? f.n.toString() : `${f.n}/${f.d}`; }
+function sub(label, html){ return `<div class="substep"><div class="sub-label">${label}</div>${html}</div>`; }
+const ZERO={n:0n,d:1n}, ONE={n:1n,d:1n};
+
+/* ========== polynomial engine (ascending fraction-coefficient arrays) ========== */
+function polyMul(A,B){
+  const r = new Array(A.length+B.length-1).fill(null).map(()=>ZERO);
+  for(let i=0;i<A.length;i++) for(let j=0;j<B.length;j++) r[i+j] = fAdd(r[i+j], fMul(A[i],B[j]));
+  return r;
+}
+function polyFromRootPower(r, power){
+  let result = [ONE];
+  const factor = [fNeg(r), ONE]; // (x - r): const=-r, x-coeff=1
+  for(let i=0;i<power;i++) result = polyMul(result, factor);
+  return result;
+}
+function polyEval(A, xVal){
+  let result = ZERO, xp = ONE;
+  for(let i=0;i<A.length;i++){ result = fAdd(result, fMul(A[i], xp)); xp = fMul(xp, xVal); }
+  return result;
+}
+function polyDegree(A){ // last nonzero index, or -1 for zero poly
+  for(let i=A.length-1;i>=0;i--) if(fCmp(A[i],ZERO)!==0) return i;
+  return -1;
+}
+function polyDivide(num, den){
+  const denDeg = polyDegree(den);
+  const numDeg = polyDegree(num);
+  if(numDeg < denDeg) return {quotient:[ZERO], remainder: num.slice()};
+  const quotient = new Array(numDeg-denDeg+1).fill(ZERO);
+  const remainder = num.slice();
+  while(remainder.length < numDeg+1) remainder.push(ZERO);
+  for(let i=numDeg-denDeg; i>=0; i--){
+    const lead = remainder[i+denDeg] || ZERO;
+    if(fCmp(lead,ZERO)!==0){
+      const q = fDiv(lead, den[denDeg]);
+      quotient[i] = q;
+      for(let j=0;j<=denDeg;j++) remainder[i+j] = fSub(remainder[i+j]||ZERO, fMul(q, den[j]));
+    }
+  }
+  return {quotient, remainder: remainder.slice(0, denDeg)};
+}
+
+/* ========== polynomial parsing (e.g. "3x^2 - 2x + 5") ========== */
+function parsePolynomial(str){
+  str = str.trim().replace(/\s+/g,'');
+  if(str==='') return null;
+  const terms = str.match(/[+-]?[^+-]+/g);
+  if(!terms) return null;
+  const degMap = {};
+  let maxDeg = 0;
+  for(const term of terms){
+    let sign = ONE, t = term;
+    if(t[0]==='+'){ t=t.slice(1); }
+    else if(t[0]==='-'){ sign = {n:-1n,d:1n}; t=t.slice(1); }
+    if(t==='') return null;
+    const m = t.match(/^(\d+(\/\d+)?(\.\d+)?)?(x(\^(\d+))?)?$/i);
+    if(!m) return null;
+    let coeffStr = m[1];
+    const hasX = !!m[4];
+    const expStr = m[6];
+    let coeff;
+    if(coeffStr===undefined){
+      coeff = hasX ? ONE : null;
+      if(coeff===null) return null;
+    } else {
+      coeff = parseFrac(coeffStr);
+      if(coeff===null) return null;
+    }
+    coeff = fMul(sign, coeff);
+    const deg = hasX ? (expStr!==undefined ? parseInt(expStr,10) : 1) : 0;
+    if(deg>maxDeg) maxDeg = deg;
+    degMap[deg] = fAdd(degMap[deg]||ZERO, coeff);
+  }
+  const arr = [];
+  for(let i=0;i<=maxDeg;i++) arr.push(degMap[i]||ZERO);
+  return arr;
+}
+
+/* ========== display helpers ========== */
+function fmtPolyDisplay(A){
+  const deg = polyDegree(A);
+  if(deg<0) return '0';
+  let parts = [];
+  for(let i=deg;i>=0;i--){
+    const c = A[i];
+    if(fCmp(c,ZERO)===0) continue;
+    const neg = fCmp(c,ZERO)<0;
+    const abs = neg ? fNeg(c) : c;
+    const sign = parts.length===0 ? (neg?'-':'') : (neg?' - ':' + ');
+    let coeffPart = (abs.n===1n && abs.d===1n && i>0) ? '' : fmtF(abs);
+    let xPart = i===0 ? '' : (i===1 ? 'x' : `x^${i}`);
+    parts.push(sign + coeffPart + xPart);
+  }
+  return parts.join('') || '0';
+}
+function fmtRootSign(r){ return fCmp(r,ZERO)>=0 ? `- ${fmtF(r)}` : `+ ${fmtF(fNeg(r))}`; }
+function factorStr(r, power){
+  const base = `(x ${fmtRootSign(r)})`;
+  return power===1 ? base : `${base}^${power}`;
+}
+
+/* ========== linear system solve (Gaussian elimination, exact fractions) ========== */
+function solveLinearSystem(matrix, rhs){
+  const n = rhs.length;
+  const M = matrix.map((row,i)=>[...row, rhs[i]]);
+  for(let col=0; col<n; col++){
+    let pivotRow = -1;
+    for(let r=col;r<n;r++){ if(fCmp(M[r][col],ZERO)!==0){ pivotRow=r; break; } }
+    if(pivotRow===-1) return null; // singular
+    [M[col],M[pivotRow]] = [M[pivotRow],M[col]];
+    const pivot = M[col][col];
+    for(let c=col;c<=n;c++) M[col][c] = fDiv(M[col][c], pivot);
+    for(let r=0;r<n;r++){
+      if(r===col) continue;
+      const factor = M[r][col];
+      if(fCmp(factor,ZERO)===0) continue;
+      for(let c=col;c<=n;c++) M[r][c] = fSub(M[r][c], fMul(factor, M[col][c]));
+    }
+  }
+  return M.map(row=>row[n]);
+}
+
+const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
+/* ========== UI: factor rows ========== */
+const factorList = document.getElementById('factorList');
+function addFactorRow(root='', power='1'){
+  const row = document.createElement('div');
+  row.className='factor-row';
+  row.innerHTML = `<span class="lbl">(x −</span>
+    <input type="text" class="fr-root" placeholder="root" value="${root}">
+    <span class="lbl">)^</span>
+    <input type="text" class="fr-pow" placeholder="pow" value="${power}">
+    <button class="rm-btn" type="button" title="remove">×</button>`;
+  row.querySelector('.rm-btn').onclick = ()=>{ row.remove(); if(factorList.children.length<1) addFactorRow(); };
+  factorList.appendChild(row);
+}
+document.getElementById('addFactorBtn').onclick = ()=> addFactorRow();
+addFactorRow('1','1'); addFactorRow('-2','1');
+
+function showError(msg){
+  const box = document.getElementById('errorBox');
+  box.textContent = msg; box.style.display='block';
+  document.getElementById('resultCard').style.display='none';
+}
+
+function calculate(){
+  document.getElementById('errorBox').style.display='none';
+  const stepsContainer = document.getElementById('stepsContainer');
+  stepsContainer.innerHTML='';
+
+  const numStr = document.getElementById('numInput').value.trim();
+  if(numStr===''){ showError('Please enter a numerator, e.g. 3x + 5.'); return; }
+  const numerator = parsePolynomial(numStr);
+  if(numerator===null){ showError("Couldn't parse the numerator. Use terms like 3x^2, -2x, or 5, separated by + or -."); return; }
+
+  const rows = [...factorList.children];
+  if(rows.length===0){ showError('Please add at least one linear factor.'); return; }
+  const factors = [];
+  for(const row of rows){
+    const rootStr = row.querySelector('.fr-root').value.trim();
+    const powStr = row.querySelector('.fr-pow').value.trim();
+    const root = parseFrac(rootStr);
+    if(root===null){ showError('Each factor needs a valid root (whole number, decimal, or fraction).'); return; }
+    if(!/^\d+$/.test(powStr) || parseInt(powStr,10)<1){ showError('Each factor\'s power must be a whole number of 1 or more.'); return; }
+    factors.push({root, power: parseInt(powStr,10)});
+  }
+  for(let i=0;i<factors.length;i++) for(let j=i+1;j<factors.length;j++){
+    if(fCmp(factors[i].root, factors[j].root)===0){ showError('All factor roots must be distinct — combine repeated roots into one factor with a higher power instead.'); return; }
+  }
+  const totalDegree = factors.reduce((s,f)=>s+f.power,0);
+  if(totalDegree>10){ showError('For readability, please keep the total denominator degree to 10 or less.'); return; }
+
+  let html = '';
+  const denomStr = factors.map(f=>factorStr(f.root,f.power)).join('');
+  html += sub('Expression', `<div class="div-lines">P(x) = ${fmtPolyDisplay(numerator)}\nQ(x) = ${denomStr}   (degree ${totalDegree})</div>`);
+
+  // improper fraction: long divide first
+  let workingNumerator = numerator;
+  let quotient = null;
+  const numDeg = polyDegree(numerator);
+  if(numDeg >= totalDegree){
+    const Q = factors.reduce((acc,f)=>polyMul(acc, polyFromRootPower(f.root,f.power)), [ONE]);
+    const {quotient:q, remainder:r} = polyDivide(numerator, Q);
+    quotient = q;
+    workingNumerator = r;
+    html += sub('Improper fraction — divide first', `<div class="div-lines">deg(P) = ${numDeg} ≥ deg(Q) = ${totalDegree}, so divide P(x) by Q(x) first:\n\nP(x) ÷ Q(x) = ${fmtPolyDisplay(quotient)}  remainder  ${fmtPolyDisplay(workingNumerator)}\n\nSo P(x)/Q(x) = ${fmtPolyDisplay(quotient)} + [${fmtPolyDisplay(workingNumerator)}] / Q(x), and we decompose the remainder fraction below.</div>`);
+  }
+
+  // build unknowns
+  const unknowns = [];
+  let letterIdx = 0;
+  factors.forEach((f,i)=>{
+    for(let j=1;j<=f.power;j++){
+      unknowns.push({label: LETTERS[letterIdx++] || `K${letterIdx}`, factorIdx:i, topPowerOffset: f.power-j});
+    }
+  });
+
+  // column polynomials
+  const columns = unknowns.map(u=>{
+    const f = factors[u.factorIdx];
+    let poly = [ONE];
+    factors.forEach((other,i)=>{ if(i!==u.factorIdx) poly = polyMul(poly, polyFromRootPower(other.root, other.power)); });
+    if(u.topPowerOffset>0) poly = polyMul(poly, polyFromRootPower(f.root, u.topPowerOffset));
+    return poly;
+  });
+
+  // factored "clear denominators" equation
+  const rhsTerms = unknowns.map((u)=>{
+    const f = factors[u.factorIdx];
+    const otherStr = factors.map((other,i)=> i!==u.factorIdx ? factorStr(other.root, other.power) : '').join('');
+    const selfStr = u.topPowerOffset>0 ? factorStr(f.root, u.topPowerOffset) : '';
+    return `${u.label}${otherStr}${selfStr}`;
+  });
+  html += `<div class="formula">Partial fraction form and clearing denominators</div>`;
+  const templateTerms = unknowns.map(u=>{
+    const f = factors[u.factorIdx];
+    const denomPow = f.power - u.topPowerOffset;
+    return `${u.label}/${factorStr(f.root, denomPow)}`;
+  });
+  html += sub('Set up the decomposition', `<div class="div-lines">${fmtPolyDisplay(workingNumerator)} / [${denomStr}]  =  ${templateTerms.join(' + ')}</div>`);
+  html += sub('Multiply both sides by Q(x)', `<div class="div-lines">${fmtPolyDisplay(workingNumerator)} = ${rhsTerms.join(' + ')}</div>`);
+
+  // cover-up for each factor's top unknown
+  let coverUpHtml = '';
+  factors.forEach((f,i)=>{
+    const topUnknown = unknowns.find(u=>u.factorIdx===i && u.topPowerOffset===0);
+    let otherProduct = [ONE];
+    factors.forEach((other,j)=>{ if(j!==i) otherProduct = polyMul(otherProduct, polyFromRootPower(other.root, other.power)); });
+    const pAtR = polyEval(workingNumerator, f.root);
+    const otherAtR = polyEval(otherProduct, f.root);
+    if(fCmp(otherAtR,ZERO)===0){ coverUpHtml += `<div class="div-lines">x = ${fmtF(f.root)}: degenerate (other factors vanish here too) — skipped.</div>`; return; }
+    const val = fDiv(pAtR, otherAtR);
+    coverUpHtml += `<div class="div-lines">Substitute x = ${fmtF(f.root)}:  ${fmtF(pAtR)} = ${topUnknown.label} × ${fmtF(otherAtR)}  →  ${topUnknown.label} = ${fmtF(val)}</div>`;
+  });
+  html += sub('Cover-up method (top coefficient of each factor)', coverUpHtml);
+
+  // solve full system
+  const rhsVec = [];
+  for(let i=0;i<totalDegree;i++) rhsVec.push(workingNumerator[i]||ZERO);
+  const matrix = [];
+  for(let row=0; row<totalDegree; row++){
+    matrix.push(columns.map(col=>col[row]||ZERO));
+  }
+  const solution = solveLinearSystem(matrix, rhsVec);
+  if(solution===null){ showError('The system could not be solved — please check the factors entered.'); return; }
+
+  if(factors.some(f=>f.power>1)){
+    html += sub('Repeated factors — comparing coefficients for the remaining constants', `<div class="div-lines">Comparing coefficients of matching powers of x on both sides of the cleared-denominator equation gives the rest of the system, solved together with the values above.</div>`);
+  }
+
+  let solutionLines = unknowns.map((u,i)=>`${u.label} = ${fmtF(solution[i])}`).join('\n');
+  html += sub('Solved constants', `<div class="div-lines">${solutionLines}</div>`);
+
+  // final answer
+  const finalTerms = unknowns.map((u,i)=>{
+    const f = factors[u.factorIdx];
+    const denomPow = f.power - u.topPowerOffset;
+    const val = solution[i];
+    const denomStr2 = factorStr(f.root, denomPow);
+    return `${fmtF(val)}/${denomStr2}`;
+  });
+  let finalStr = finalTerms.map((t,i)=> i===0 ? t : (t.startsWith('-') ? ` - ${t.slice(1)}` : ` + ${t}`)).join('');
+  if(quotient && polyDegree(quotient)>=0){
+    const qStr = fmtPolyDisplay(quotient);
+    if(qStr!=='0') finalStr = qStr + ' + ' + finalStr;
+  }
+  html += `<div class="formula">Final decomposition</div>`;
+  html += sub('Result', `<div class="div-lines">${finalStr}</div>`);
+
+  const title = document.createElement('div'); title.className='step-title'; title.textContent='Partial Fraction Decomposition';
+  stepsContainer.appendChild(title);
+  const card = document.createElement('div'); card.className='step-card'; card.innerHTML=html;
+  stepsContainer.appendChild(card);
+
+  document.getElementById('summaryRow').innerHTML = `
+    <div class="summary-stat"><div class="lbl">RESULT</div><div class="val">${finalStr}</div></div>
+  `;
+
+  document.getElementById('resultCard').style.display='block';
+  document.getElementById('resultCard').scrollIntoView({behavior:'smooth', block:'start'});
+}
+document.getElementById('calcBtn').onclick = calculate;
+</script>
+</body>
+</html>

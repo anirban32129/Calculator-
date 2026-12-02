@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simple &amp; Compound Interest Calculator</title>
+<meta name="description" content="Calculate simple interest, compound interest (with a choice of compounding frequency and a period-by-period growth table), or compare the two for the same principal, rate, and time — with full step-by-step working using exact fractions.">
+<link rel="canonical" href="https://example.com/interest_calculator.html">
+<style>
+  :root{
+    --bg:#0b0f1a; --panel:#131a2b; --panel2:#0f1524; --panel3:#0c1220; --border:#232c42;
+    --accent:#5ee1c8; --accent2:#7c9bff; --danger:#ff6b6b; --warn:#ffcf5c;
+    --text:#e8ecf7; --dim:#8b96b3; --mono:'SFMono-Regular',Consolas,'Roboto Mono',monospace;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    background:radial-gradient(1200px 600px at 50% -10%, #182238 0%, var(--bg) 60%);
+    color:var(--text); padding:16px; min-height:100vh;
+  }
+  .wrap{max-width:760px; margin:0 auto;}
+  h1{font-size:1.35rem; margin:4px 0 2px; text-align:center;}
+  .sub{color:var(--dim); text-align:center; font-size:0.85rem; margin-bottom:18px;}
+  .card{background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:14px; box-shadow:0 4px 20px rgba(0,0,0,0.25);}
+  .mode-toggle{display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap;}
+  .mode-toggle button{
+    flex:1; min-width:100px; padding:10px 6px; border-radius:10px; border:1px solid var(--border);
+    background:var(--panel2); color:var(--dim); font-size:0.82rem; cursor:pointer;
+  }
+  .mode-toggle button.active{background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#08101c; border-color:transparent; font-weight:700;}
+  .freq-toggle{display:flex; gap:6px; margin-bottom:12px; flex-wrap:wrap;}
+  .freq-toggle button{
+    flex:1; min-width:80px; padding:8px 4px; border-radius:8px; border:1px solid var(--border);
+    background:var(--panel2); color:var(--dim); font-size:0.78rem; cursor:pointer;
+  }
+  .freq-toggle button.active{background:var(--accent2); color:#08101c; border-color:transparent; font-weight:700;}
+  .field-row{display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap;}
+  .field{flex:1; min-width:100px;}
+  .field label{display:block; color:var(--dim); font-size:0.78rem; font-family:var(--mono); margin-bottom:4px;}
+  .field input{
+    width:100%; background:var(--panel2); border:1px solid var(--border); border-radius:10px;
+    padding:11px 10px; color:var(--text); font-size:1rem; font-family:var(--mono);
+  }
+  .field input:focus{outline:none; border-color:var(--accent);}
+  .hint{color:var(--dim); font-size:0.78rem; margin:2px 0 10px;}
+  .calc-btn{
+    width:100%; padding:13px; margin-top:8px; border:none; border-radius:12px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#08101c;
+    font-size:1.05rem; font-weight:700; cursor:pointer;
+  }
+  .error{color:var(--danger); font-size:0.88rem; margin-top:8px; display:none;}
+  #resultCard{display:none;}
+  .summary-row{display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-bottom:16px;}
+  .summary-stat{
+    flex:1; min-width:110px; background:var(--panel2); border:1px solid var(--border); border-radius:12px;
+    padding:12px 8px; text-align:center;
+  }
+  .summary-stat .lbl{color:var(--dim); font-size:0.75rem; font-family:var(--mono); margin-bottom:4px;}
+  .summary-stat .val{color:var(--accent); font-family:var(--mono); font-size:1.05rem; font-weight:700; word-break:break-word;}
+  .summary-stat .approx{color:var(--dim); font-family:var(--mono); font-size:0.72rem; margin-top:2px;}
+  .step-title{font-size:0.95rem; font-weight:700; color:var(--accent2); margin:16px 0 8px;}
+  .step-card{background:var(--panel2); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:10px;}
+  .formula{color:var(--warn); font-family:var(--mono); font-size:0.85rem; margin-bottom:10px; padding:6px 8px; background:var(--panel3); border-radius:8px;}
+  .substep{background:var(--panel3); border:1px solid var(--border); border-radius:10px; padding:9px 10px; margin-bottom:8px;}
+  .sub-label{color:var(--accent2); font-family:var(--mono); font-size:0.82rem; margin-bottom:6px;}
+  .div-lines{font-family:var(--mono); font-size:0.86rem; line-height:1.6; white-space:pre-wrap; word-break:break-word;}
+  .freq-table{width:100%; border-collapse:separate; border-spacing:0 4px; font-family:var(--mono); font-size:0.85rem;}
+  .freq-table td,.freq-table th{padding:5px 8px; background:var(--panel3); border-radius:6px;}
+  .freq-table th{color:var(--dim); font-weight:400; text-align:left; background:none; padding:0 8px 4px;}
+  .freq-table td.numval{color:var(--accent2); text-align:right;}
+  footer{text-align:center; color:var(--dim); font-size:0.75rem; margin-top:22px; padding-bottom:20px;}
+  footer a{color:var(--accent2); text-decoration:none;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>💰 Simple &amp; Compound Interest Calculator</h1>
+  <div class="sub">Simple interest, compound interest, or a side-by-side comparison — full working shown either way.</div>
+
+  <div class="card">
+    <div class="mode-toggle">
+      <button type="button" id="siBtn" class="active">Simple Interest</button>
+      <button type="button" id="ciBtn">Compound Interest</button>
+      <button type="button" id="cmpBtn">Compare SI &amp; CI</button>
+    </div>
+
+    <div class="freq-toggle" id="freqToggle" style="display:none;">
+      <button type="button" class="freq-btn active" data-n="1">Annually</button>
+      <button type="button" class="freq-btn" data-n="2">Half-Yearly</button>
+      <button type="button" class="freq-btn" data-n="4">Quarterly</button>
+      <button type="button" class="freq-btn" data-n="12">Monthly</button>
+    </div>
+
+    <div class="field-row">
+      <div class="field"><label>Principal (P)</label><input type="text" id="pInput" placeholder="e.g. 10000"></div>
+      <div class="field"><label>Rate % per annum (R)</label><input type="text" id="rInput" placeholder="e.g. 10"></div>
+      <div class="field"><label>Time in years (T)</label><input type="text" id="tInput" placeholder="e.g. 2 or 2.5"></div>
+    </div>
+    <div class="hint" id="modeHint">Whole numbers, decimals, or fractions. Time can be fractional (e.g. 2.5 years).</div>
+
+    <div class="error" id="errorBox"></div>
+    <button class="calc-btn" id="calcBtn">Calculate</button>
+  </div>
+
+  <div class="card" id="resultCard">
+    <div class="summary-row" id="summaryRow"></div>
+    <div id="stepsContainer"></div>
+  </div>
+
+  <footer>Part of the Calculator Suite — <a href="index.html">← back to all calculators</a></footer>
+</div>
+
+<script>
+/* ========== fraction engine (exact, BigInt-based) ========== */
+function gcdBig(a,b){ a=a<0n?-a:a; b=b<0n?-b:b; while(b){ [a,b]=[b, a%b]; } return a; }
+function reduceF(f){
+  if(f.n===0n) return {n:0n, d:1n};
+  let {n,d}=f;
+  if(d<0n){ n=-n; d=-d; }
+  const g = gcdBig(n,d) || 1n;
+  return {n:n/g, d:d/g};
+}
+function parseFrac(str){
+  str = str.trim();
+  if(str==='') return null;
+  let neg=false;
+  if(str[0]==='-'){ neg=true; str=str.slice(1); }
+  else if(str[0]==='+'){ str=str.slice(1); }
+  if(str==='') return null;
+  let n,d;
+  if(str.includes('/')){
+    const parts = str.split('/');
+    if(parts.length!==2) return null;
+    if(!/^\d+$/.test(parts[0]) || !/^\d+$/.test(parts[1])) return null;
+    n = BigInt(parts[0]); d = BigInt(parts[1]);
+    if(d===0n) return null;
+  } else if(/^\d+\.\d+$/.test(str)){
+    const [ip,fp] = str.split('.');
+    d = 10n ** BigInt(fp.length);
+    n = BigInt(ip)*d + BigInt(fp);
+  } else if(/^\d+$/.test(str)){
+    n = BigInt(str); d = 1n;
+  } else return null;
+  if(neg) n = -n;
+  return reduceF({n,d});
+}
+function fAdd(a,b){ return reduceF({n:a.n*b.d+b.n*a.d, d:a.d*b.d}); }
+function fSub(a,b){ return reduceF({n:a.n*b.d-b.n*a.d, d:a.d*b.d}); }
+function fMul(a,b){ return reduceF({n:a.n*b.n, d:a.d*b.d}); }
+function fDiv(a,b){ if(b.n===0n) return null; return reduceF({n:a.n*b.d, d:a.d*b.n}); }
+function fCmp(a,b){ const l=a.n*b.d, r=b.n*a.d; return l<r?-1:(l>r?1:0); }
+function fmtF(f){ return f.d===1n ? f.n.toString() : `${f.n}/${f.d}`; }
+function fPow(base, exp){
+  let result = {n:1n,d:1n};
+  const e = typeof exp==='bigint' ? exp : BigInt(exp);
+  for(let i=0n;i<e;i++) result = fMul(result, base);
+  return result;
+}
+function decimalApprox(f, maxDecimals=4){
+  if(f.d===1n) return f.n.toString();
+  const neg = f.n<0n;
+  let num = neg ? -f.n : f.n;
+  const den = f.d;
+  let intPart = num/den;
+  let remainder = num%den;
+  let frac=''; let terminated=false;
+  for(let i=0;i<maxDecimals;i++){
+    if(remainder===0n){ terminated=true; break; }
+    remainder*=10n;
+    frac += (remainder/den).toString();
+    remainder%=den;
+  }
+  terminated = terminated || remainder===0n;
+  return `${neg?'-':''}${intPart}${frac?'.'+frac:''}${terminated?'':'…'}`;
+}
+function sub(label, html){ return `<div class="substep"><div class="sub-label">${label}</div>${html}</div>`; }
+const ZERO={n:0n,d:1n}, ONE={n:1n,d:1n}, HUNDRED={n:100n,d:1n};
+
+/* ========== simple interest ========== */
+function computeSI(P,R,T){
+  const si = fDiv(fMul(fMul(P,R),T), HUNDRED);
+  const amount = fAdd(P, si);
+  let html = `<div class="formula">SI = P × R × T ÷ 100</div>`;
+  html += sub('Substitute', `<div class="div-lines">SI = ${fmtF(P)} × ${fmtF(R)} × ${fmtF(T)} ÷ 100 = ${fmtF(si)}</div>`);
+  html += sub('Amount', `<div class="div-lines">A = P + SI = ${fmtF(P)} + ${fmtF(si)} = ${fmtF(amount)}</div>`);
+  return {si, amount, html};
+}
+
+/* ========== compound interest ========== */
+function computeCI(P,R,T,n){
+  const ratePerPeriod = fDiv(R, {n:n,d:1n});
+  const growthFactor = fAdd(ONE, fDiv(ratePerPeriod, HUNDRED));
+
+  // split T into whole periods + fractional-year remainder
+  const nT = fMul(T, {n:n,d:1n}); // total periods, may be fractional
+  const periodsInt = nT.n / nT.d; // floor, since positive
+  const TintYears = {n: periodsInt, d: n}; // years covered by whole periods
+  const Tfrac = fSub(T, TintYears);
+
+  let html = `<div class="formula">A = P × (1 + r/n) ^ (n×t),  r = rate per period = R/n</div>`;
+  html += sub('Rate per compounding period', `<div class="div-lines">n = ${n} period(s) per year\nrate per period = R/n = ${fmtF(R)}/${n} = ${fmtF(ratePerPeriod)}%\ngrowth factor = 1 + rate/100 = ${fmtF(growthFactor)}</div>`);
+
+  if(periodsInt>40n){
+    return {error:'Too many compounding periods to show step by step (over 40). Try a smaller time or less frequent compounding.'};
+  }
+
+  let amountAfterInt = fPow(growthFactor, periodsInt);
+  amountAfterInt = fMul(P, amountAfterInt);
+
+  let table = `<table class="freq-table"><tr><th>Period</th><th>Amount at end</th></tr>`;
+  let running = P;
+  table += `<tr><td>0 (start)</td><td class="numval">${fmtF(running)}</td></tr>`;
+  for(let k=1n;k<=periodsInt;k++){
+    running = fMul(running, growthFactor);
+    table += `<tr><td>${k}</td><td class="numval">${fmtF(running)}</td></tr>`;
+  }
+  table += `</table>`;
+  html += sub(`Growth over ${periodsInt} whole period(s)`, table);
+
+  let finalAmount = amountAfterInt;
+  if(fCmp(Tfrac,ZERO) > 0){
+    const extraSI = fDiv(fMul(fMul(amountAfterInt,R),Tfrac), HUNDRED);
+    finalAmount = fAdd(amountAfterInt, extraSI);
+    html += sub('Remaining fractional year — simple interest on the accrued amount', `<div class="div-lines">Remaining time = T − (whole periods in years) = ${fmtF(T)} − ${fmtF(TintYears)} = ${fmtF(Tfrac)} years\nExtra SI = ${fmtF(amountAfterInt)} × ${fmtF(R)} × ${fmtF(Tfrac)} ÷ 100 = ${fmtF(extraSI)}\nFinal amount = ${fmtF(amountAfterInt)} + ${fmtF(extraSI)} = ${fmtF(finalAmount)}</div>`);
+  }
+
+  const ci = fSub(finalAmount, P);
+  html += sub('Compound Interest', `<div class="div-lines">CI = A − P = ${fmtF(finalAmount)} − ${fmtF(P)} = ${fmtF(ci)}</div>`);
+
+  return {ci, amount: finalAmount, html};
+}
+
+/* ========== UI ========== */
+let mode = 'si';
+let freqN = 1n;
+const siBtn = document.getElementById('siBtn');
+const ciBtn = document.getElementById('ciBtn');
+const cmpBtn = document.getElementById('cmpBtn');
+const freqToggle = document.getElementById('freqToggle');
+const modeHint = document.getElementById('modeHint');
+
+function setMode(m){
+  mode = m;
+  [siBtn,ciBtn,cmpBtn].forEach(b=>b.classList.remove('active'));
+  if(m==='si'){ siBtn.classList.add('active'); freqToggle.style.display='none'; }
+  if(m==='ci'){ ciBtn.classList.add('active'); freqToggle.style.display='flex'; }
+  if(m==='cmp'){ cmpBtn.classList.add('active'); freqToggle.style.display='flex'; }
+  modeHint.textContent = 'Whole numbers, decimals, or fractions. Time can be fractional (e.g. 2.5 years).';
+  document.getElementById('resultCard').style.display='none';
+  document.getElementById('errorBox').style.display='none';
+}
+siBtn.onclick = ()=>setMode('si');
+ciBtn.onclick = ()=>setMode('ci');
+cmpBtn.onclick = ()=>setMode('cmp');
+
+document.querySelectorAll('.freq-btn').forEach(btn=>{
+  btn.onclick = ()=>{
+    document.querySelectorAll('.freq-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    freqN = BigInt(btn.dataset.n);
+  };
+});
+
+function showError(msg){
+  const box = document.getElementById('errorBox');
+  box.textContent = msg; box.style.display='block';
+  document.getElementById('resultCard').style.display='none';
+}
+
+function calculate(){
+  document.getElementById('errorBox').style.display='none';
+  const stepsContainer = document.getElementById('stepsContainer');
+  stepsContainer.innerHTML='';
+
+  const P = parseFrac(document.getElementById('pInput').value);
+  const R = parseFrac(document.getElementById('rInput').value);
+  const T = parseFrac(document.getElementById('tInput').value);
+  if(P===null || R===null || T===null){ showError('Please enter valid numbers for Principal, Rate, and Time.'); return; }
+  if(fCmp(P,ZERO)<=0){ showError('Principal must be greater than 0.'); return; }
+  if(fCmp(R,ZERO)<0){ showError('Rate cannot be negative.'); return; }
+  if(fCmp(T,ZERO)<=0){ showError('Time must be greater than 0.'); return; }
+
+  if(mode==='si'){
+    const res = computeSI(P,R,T);
+    document.getElementById('summaryRow').innerHTML = `
+      <div class="summary-stat"><div class="lbl">SIMPLE INTEREST</div><div class="val">${fmtF(res.si)}</div>${res.si.d!==1n?`<div class="approx">≈ ${decimalApprox(res.si,2)}</div>`:''}</div>
+      <div class="summary-stat"><div class="lbl">AMOUNT</div><div class="val">${fmtF(res.amount)}</div>${res.amount.d!==1n?`<div class="approx">≈ ${decimalApprox(res.amount,2)}</div>`:''}</div>
+    `;
+    const title=document.createElement('div'); title.className='step-title'; title.textContent='Simple Interest';
+    stepsContainer.appendChild(title);
+    const card=document.createElement('div'); card.className='step-card'; card.innerHTML=res.html;
+    stepsContainer.appendChild(card);
+
+  } else if(mode==='ci'){
+    const res = computeCI(P,R,T,freqN);
+    if(res.error){ showError(res.error); return; }
+    document.getElementById('summaryRow').innerHTML = `
+      <div class="summary-stat"><div class="lbl">COMPOUND INTEREST</div><div class="val">${fmtF(res.ci)}</div>${res.ci.d!==1n?`<div class="approx">≈ ${decimalApprox(res.ci,2)}</div>`:''}</div>
+      <div class="summary-stat"><div class="lbl">AMOUNT</div><div class="val">${fmtF(res.amount)}</div>${res.amount.d!==1n?`<div class="approx">≈ ${decimalApprox(res.amount,2)}</div>`:''}</div>
+    `;
+    const title=document.createElement('div'); title.className='step-title'; title.textContent='Compound Interest';
+    stepsContainer.appendChild(title);
+    const card=document.createElement('div'); card.className='step-card'; card.innerHTML=res.html;
+    stepsContainer.appendChild(card);
+
+  } else {
+    const siRes = computeSI(P,R,T);
+    const ciRes = computeCI(P,R,T,freqN);
+    if(ciRes.error){ showError(ciRes.error); return; }
+    const diff = fSub(ciRes.ci, siRes.si);
+
+    document.getElementById('summaryRow').innerHTML = `
+      <div class="summary-stat"><div class="lbl">SI</div><div class="val">${fmtF(siRes.si)}</div>${siRes.si.d!==1n?`<div class="approx">≈ ${decimalApprox(siRes.si,2)}</div>`:''}</div>
+      <div class="summary-stat"><div class="lbl">CI</div><div class="val">${fmtF(ciRes.ci)}</div>${ciRes.ci.d!==1n?`<div class="approx">≈ ${decimalApprox(ciRes.ci,2)}</div>`:''}</div>
+      <div class="summary-stat"><div class="lbl">CI − SI</div><div class="val">${fmtF(diff)}</div>${diff.d!==1n?`<div class="approx">≈ ${decimalApprox(diff,2)}</div>`:''}</div>
+    `;
+    const t1=document.createElement('div'); t1.className='step-title'; t1.textContent='Simple Interest';
+    stepsContainer.appendChild(t1);
+    const c1=document.createElement('div'); c1.className='step-card'; c1.innerHTML=siRes.html;
+    stepsContainer.appendChild(c1);
+
+    const t2=document.createElement('div'); t2.className='step-title'; t2.textContent='Compound Interest';
+    stepsContainer.appendChild(t2);
+    const c2=document.createElement('div'); c2.className='step-card'; c2.innerHTML=ciRes.html;
+    stepsContainer.appendChild(c2);
+
+    const t3=document.createElement('div'); t3.className='step-title'; t3.textContent='Difference';
+    stepsContainer.appendChild(t3);
+    const c3=document.createElement('div'); c3.className='step-card';
+    c3.innerHTML = sub('CI − SI', `<div class="div-lines">${fmtF(ciRes.ci)} − ${fmtF(siRes.si)} = ${fmtF(diff)}</div>`);
+    stepsContainer.appendChild(c3);
+  }
+
+  document.getElementById('resultCard').style.display='block';
+  document.getElementById('resultCard').scrollIntoView({behavior:'smooth', block:'start'});
+}
+document.getElementById('calcBtn').onclick = calculate;
+</script>
+</body>
+</html>

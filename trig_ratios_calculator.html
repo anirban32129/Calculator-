@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trigonometric Ratios Calculator</title>
+<meta name="description" content="Calculate sin, cos, tan, cosec, sec, and cot for any angle in degrees or radians, with quadrant, reference angle, sign (ASTC rule), and exact surd values for standard angles, all shown step by step.">
+<link rel="canonical" href="https://example.com/trig_ratios_calculator.html">
+<style>
+  :root{
+    --bg:#0b0f1a; --panel:#131a2b; --panel2:#0f1524; --panel3:#0c1220; --border:#232c42;
+    --accent:#5ee1c8; --accent2:#7c9bff; --danger:#ff6b6b; --warn:#ffcf5c;
+    --text:#e8ecf7; --dim:#8b96b3; --mono:'SFMono-Regular',Consolas,'Roboto Mono',monospace;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    background:radial-gradient(1200px 600px at 50% -10%, #182238 0%, var(--bg) 60%);
+    color:var(--text); padding:16px; min-height:100vh;
+  }
+  .wrap{max-width:740px; margin:0 auto;}
+  h1{font-size:1.35rem; margin:4px 0 2px; text-align:center;}
+  .sub{color:var(--dim); text-align:center; font-size:0.85rem; margin-bottom:18px;}
+  .card{background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:14px; box-shadow:0 4px 20px rgba(0,0,0,0.25);}
+  .mode-toggle{display:flex; gap:8px; margin-bottom:14px;}
+  .mode-toggle button{
+    flex:1; padding:10px 8px; border-radius:10px; border:1px solid var(--border);
+    background:var(--panel2); color:var(--dim); font-size:0.85rem; cursor:pointer;
+  }
+  .mode-toggle button.active{background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#08101c; border-color:transparent; font-weight:700;}
+  .angle-row{display:flex; gap:8px; align-items:center; margin-bottom:8px;}
+  .angle-row input{
+    flex:1; background:var(--panel2); border:1px solid var(--border); border-radius:10px;
+    padding:12px; color:var(--text); font-size:1.05rem; font-family:var(--mono);
+  }
+  .angle-row input:focus{outline:none; border-color:var(--accent);}
+  .angle-row .unit-lbl{color:var(--dim); font-family:var(--mono); font-size:0.95rem;}
+  .hint{color:var(--dim); font-size:0.78rem; margin:2px 0 10px;}
+  .calc-btn{
+    width:100%; padding:13px; margin-top:14px; border:none; border-radius:12px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#08101c;
+    font-size:1.05rem; font-weight:700; cursor:pointer;
+  }
+  .error{color:var(--danger); font-size:0.88rem; margin-top:8px; display:none;}
+  #resultCard{display:none;}
+  .summary-row{display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-bottom:16px;}
+  .summary-stat{
+    flex:1; min-width:88px; background:var(--panel2); border:1px solid var(--border); border-radius:12px;
+    padding:10px 6px; text-align:center;
+  }
+  .summary-stat .lbl{color:var(--dim); font-size:0.72rem; font-family:var(--mono); margin-bottom:4px;}
+  .summary-stat .val{color:var(--accent); font-family:var(--mono); font-size:1rem; font-weight:700; word-break:break-word;}
+  .summary-stat .approx{color:var(--dim); font-family:var(--mono); font-size:0.68rem; margin-top:2px;}
+  .step-title{font-size:0.95rem; font-weight:700; color:var(--accent2); margin:16px 0 8px;}
+  .step-card{background:var(--panel2); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:10px;}
+  .formula{color:var(--warn); font-family:var(--mono); font-size:0.85rem; margin-bottom:10px; padding:6px 8px; background:var(--panel3); border-radius:8px;}
+  .substep{background:var(--panel3); border:1px solid var(--border); border-radius:10px; padding:9px 10px; margin-bottom:8px;}
+  .sub-label{color:var(--accent2); font-family:var(--mono); font-size:0.82rem; margin-bottom:6px;}
+  .div-lines{font-family:var(--mono); font-size:0.86rem; line-height:1.6; white-space:pre-wrap; word-break:break-word;}
+  .freq-table{width:100%; border-collapse:separate; border-spacing:0 4px; font-family:var(--mono); font-size:0.85rem;}
+  .freq-table td,.freq-table th{padding:5px 8px; background:var(--panel3); border-radius:6px;}
+  .freq-table th{color:var(--dim); font-weight:400; text-align:left; background:none; padding:0 8px 4px;}
+  .freq-table td.numval{color:var(--accent2); text-align:right;}
+  footer{text-align:center; color:var(--dim); font-size:0.75rem; margin-top:22px; padding-bottom:20px;}
+  footer a{color:var(--accent2); text-decoration:none;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>📐 Trigonometric Ratios Calculator</h1>
+  <div class="sub">Enter any angle — get all six ratios with quadrant, reference angle, and exact values where possible.</div>
+
+  <div class="card">
+    <div class="mode-toggle">
+      <button type="button" id="degBtn" class="active">Degrees</button>
+      <button type="button" id="radBtn">Radians</button>
+    </div>
+    <div class="angle-row">
+      <input type="text" id="angleInput" placeholder="e.g. 150, -45, or pi/6, 3*pi/4">
+      <span class="unit-lbl" id="unitLbl">°</span>
+    </div>
+    <div class="hint" id="inputHint">Whole numbers, decimals, or negative angles (any magnitude — it'll be reduced automatically).</div>
+
+    <div class="error" id="errorBox"></div>
+    <button class="calc-btn" id="calcBtn">Calculate</button>
+  </div>
+
+  <div class="card" id="resultCard">
+    <div class="summary-row" id="summaryRow"></div>
+    <div id="stepsContainer"></div>
+  </div>
+
+  <footer>Part of the Calculator Suite — <a href="index.html">← back to all calculators</a></footer>
+</div>
+
+<script>
+function sub(label, html){ return `<div class="substep"><div class="sub-label">${label}</div>${html}</div>`; }
+function fmtNum(n, d=6){
+  if(!isFinite(n)) return 'undefined';
+  if(Math.abs(n) < 1e-9) n = 0;
+  if(Number.isInteger(n)) return String(n);
+  let s = n.toFixed(d);
+  s = s.replace(/0+$/,'').replace(/\.$/,'');
+  return s;
+}
+
+/* ========== exact value table for standard angles ========== */
+const EXACT = {
+  0:   {sin:'0', cos:'1', tan:'0', cosec:'undefined', sec:'1', cot:'undefined'},
+  30:  {sin:'1/2', cos:'√3/2', tan:'√3/3', cosec:'2', sec:'2√3/3', cot:'√3'},
+  45:  {sin:'√2/2', cos:'√2/2', tan:'1', cosec:'√2', sec:'√2', cot:'1'},
+  60:  {sin:'√3/2', cos:'1/2', tan:'√3', cosec:'2√3/3', sec:'2', cot:'√3/3'},
+  90:  {sin:'1', cos:'0', tan:'undefined', cosec:'1', sec:'undefined', cot:'0'},
+  120: {sin:'√3/2', cos:'-1/2', tan:'-√3', cosec:'2√3/3', sec:'-2', cot:'-√3/3'},
+  135: {sin:'√2/2', cos:'-√2/2', tan:'-1', cosec:'√2', sec:'-√2', cot:'-1'},
+  150: {sin:'1/2', cos:'-√3/2', tan:'-√3/3', cosec:'2', sec:'-2√3/3', cot:'-√3'},
+  180: {sin:'0', cos:'-1', tan:'0', cosec:'undefined', sec:'-1', cot:'undefined'},
+  210: {sin:'-1/2', cos:'-√3/2', tan:'√3/3', cosec:'-2', sec:'-2√3/3', cot:'√3'},
+  225: {sin:'-√2/2', cos:'-√2/2', tan:'1', cosec:'-√2', sec:'-√2', cot:'1'},
+  240: {sin:'-√3/2', cos:'-1/2', tan:'√3', cosec:'-2√3/3', sec:'-2', cot:'√3/3'},
+  270: {sin:'-1', cos:'0', tan:'undefined', cosec:'-1', sec:'undefined', cot:'0'},
+  300: {sin:'-√3/2', cos:'1/2', tan:'-√3', cosec:'-2√3/3', sec:'2', cot:'-√3/3'},
+  315: {sin:'-√2/2', cos:'√2/2', tan:'-1', cosec:'-√2', sec:'√2', cot:'-1'},
+  330: {sin:'-1/2', cos:'√3/2', tan:'-√3/3', cosec:'-2', sec:'2√3/3', cot:'-√3'}
+};
+
+function normalizeDeg(d){ return ((d % 360) + 360) % 360; }
+
+function referenceInfo(normDeg){
+  let quadrant, ref, quadrantal=false;
+  if(normDeg % 90 < 1e-7 || normDeg % 90 > 90-1e-7){
+    quadrantal = true;
+  }
+  if(normDeg <= 90) { quadrant=1; ref = normDeg; }
+  else if(normDeg <= 180) { quadrant=2; ref = 180-normDeg; }
+  else if(normDeg <= 270) { quadrant=3; ref = normDeg-180; }
+  else { quadrant=4; ref = 360-normDeg; }
+  return {quadrant, ref, quadrantal};
+}
+
+/* ========== parsing ========== */
+function parseDegInput(str){
+  str = str.trim();
+  if(!/^-?\d+(\.\d+)?$/.test(str)) return null;
+  return parseFloat(str);
+}
+function parseRadInput(str){
+  str = str.trim().replace(/π/g,'pi');
+  if(!/^[0-9.+\-*/() pi]+$/.test(str)) return null;
+  if(!/pi/.test(str) && !/^[0-9.+\-*/() ]+$/.test(str)) return null;
+  try{
+    const expr = str.replace(/pi/g, `(${Math.PI})`);
+    if(!/^[0-9.+\-*/() ]+$/.test(expr)) return null;
+    // eslint-disable-next-line no-new-func
+    const val = Function(`"use strict"; return (${expr});`)();
+    if(typeof val !== 'number' || !isFinite(val)) return null;
+    return val;
+  }catch(e){ return null; }
+}
+
+/* ========== UI ========== */
+let unit = 'deg';
+const degBtn = document.getElementById('degBtn');
+const radBtn = document.getElementById('radBtn');
+const unitLbl = document.getElementById('unitLbl');
+const inputHint = document.getElementById('inputHint');
+const angleInput = document.getElementById('angleInput');
+
+degBtn.onclick = ()=>{
+  unit='deg'; degBtn.classList.add('active'); radBtn.classList.remove('active');
+  unitLbl.textContent = '°';
+  inputHint.textContent = 'Whole numbers, decimals, or negative angles (any magnitude — it\'ll be reduced automatically).';
+  document.getElementById('resultCard').style.display='none';
+};
+radBtn.onclick = ()=>{
+  unit='rad'; radBtn.classList.add('active'); degBtn.classList.remove('active');
+  unitLbl.textContent = 'rad';
+  inputHint.textContent = 'Decimals, or π expressions like pi/6, 3*pi/4, -pi/2, 2*pi.';
+  document.getElementById('resultCard').style.display='none';
+};
+
+function showError(msg){
+  const box = document.getElementById('errorBox');
+  box.textContent = msg; box.style.display='block';
+  document.getElementById('resultCard').style.display='none';
+}
+
+function calculate(){
+  document.getElementById('errorBox').style.display='none';
+  const raw = angleInput.value.trim();
+  if(raw===''){ showError('Please enter an angle.'); return; }
+
+  let degrees;
+  let inputEcho;
+  if(unit==='deg'){
+    degrees = parseDegInput(raw);
+    if(degrees===null){ showError('Please enter a valid number of degrees (e.g. 150 or -45).'); return; }
+    inputEcho = `${raw}°`;
+  } else {
+    const radVal = parseRadInput(raw);
+    if(radVal===null){ showError('Please enter a valid radian value or π expression (e.g. pi/6, 3*pi/4, -pi/2).'); return; }
+    degrees = radVal * 180 / Math.PI;
+    inputEcho = `${raw} rad ≈ ${fmtNum(radVal,6)} rad`;
+  }
+
+  const normDeg = normalizeDeg(degrees);
+  const { quadrant, ref, quadrantal } = referenceInfo(normDeg);
+  const rad = normDeg * Math.PI / 180;
+
+  const sinD = Math.sin(rad), cosD = Math.cos(rad), tanD = Math.abs(cosD) < 1e-9 ? NaN : Math.tan(rad);
+  const cosecD = Math.abs(sinD) < 1e-9 ? NaN : 1/sinD;
+  const secD   = Math.abs(cosD) < 1e-9 ? NaN : 1/cosD;
+  const cotD   = Math.abs(sinD) < 1e-9 ? NaN : cosD/sinD;
+
+  const roundedKey = Math.round(normDeg);
+  const isStandard = Math.abs(normDeg - roundedKey) < 1e-6 && EXACT.hasOwnProperty(roundedKey % 360);
+  const exact = isStandard ? EXACT[roundedKey % 360] : null;
+
+  let html = '';
+  html += sub('Angle reduction', `<div class="div-lines">Input: ${inputEcho}\nReduced to [0°, 360°): ${fmtNum(normDeg,4)}°</div>`);
+
+  const quadNames = {1:'I (0°–90°)', 2:'II (90°–180°)', 3:'III (180°–270°)', 4:'IV (270°–360°)'};
+  html += sub('Quadrant and reference angle', `<div class="div-lines">${quadrantal ? `${fmtNum(normDeg,4)}° is a quadrantal angle (lies on an axis).` : `Quadrant ${quadNames[quadrant]}\nReference angle = ${fmtNum(ref,4)}°`}</div>`);
+
+  html += `<div class="formula">ASTC rule — All positive in QI · Sin(&amp;cosec) positive in QII · Tan(&amp;cot) positive in QIII · Cos(&amp;sec) positive in QIV</div>`;
+
+  let valueTable = `<table class="freq-table"><tr><th>Ratio</th><th>Exact</th><th>Decimal</th></tr>`;
+  const rows = [
+    ['sin', exact?exact.sin:null, sinD],
+    ['cos', exact?exact.cos:null, cosD],
+    ['tan', exact?exact.tan:null, tanD],
+    ['cosec', exact?exact.cosec:null, cosecD],
+    ['sec', exact?exact.sec:null, secD],
+    ['cot', exact?exact.cot:null, cotD],
+  ];
+  rows.forEach(([name, ex, dec])=>{
+    const decStr = isNaN(dec) ? 'undefined' : fmtNum(dec,6);
+    valueTable += `<tr><td>${name}</td><td class="numval">${ex ?? '—'}</td><td class="numval">${decStr}</td></tr>`;
+  });
+  valueTable += `</table>`;
+
+  if(isStandard){
+    html += sub(`${roundedKey % 360}° is a standard angle — exact values`, valueTable);
+  } else {
+    html += sub('Not a standard angle — decimal values only', valueTable);
+  }
+
+  document.getElementById('summaryRow').innerHTML = rows.map(([name,ex,dec])=>{
+    const decStr = isNaN(dec) ? 'undef' : fmtNum(dec,4);
+    return `<div class="summary-stat"><div class="lbl">${name.toUpperCase()}</div><div class="val">${ex ?? decStr}</div>${ex && !isNaN(dec) ? `<div class="approx">≈ ${fmtNum(dec,4)}</div>` : ''}</div>`;
+  }).join('');
+
+  const stepsContainer = document.getElementById('stepsContainer');
+  stepsContainer.innerHTML='';
+  const title = document.createElement('div');
+  title.className='step-title';
+  title.textContent = 'Process';
+  stepsContainer.appendChild(title);
+  const card = document.createElement('div');
+  card.className='step-card';
+  card.innerHTML = html;
+  stepsContainer.appendChild(card);
+
+  document.getElementById('resultCard').style.display='block';
+  document.getElementById('resultCard').scrollIntoView({behavior:'smooth', block:'start'});
+}
+document.getElementById('calcBtn').onclick = calculate;
+</script>
+</body>
+</html>

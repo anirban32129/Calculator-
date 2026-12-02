@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vector Calculator — Add, Subtract, Multiply, Scalar Divide</title>
+<meta name="description" content="Add, subtract, and multiply vectors (dot and cross product), plus scale a vector by a factor — full step-by-step working, magnitudes, and angle between vectors.">
+<link rel="canonical" href="https://example.com/vector_calculator.html">
+<style>
+  :root{
+    --bg:#0b0f1a; --panel:#131a2b; --panel2:#0f1524; --panel3:#0c1220; --border:#232c42;
+    --accent:#5ee1c8; --accent2:#7c9bff; --danger:#ff6b6b; --warn:#ffcf5c;
+    --text:#e8ecf7; --dim:#8b96b3; --mono:'SFMono-Regular',Consolas,'Roboto Mono',monospace;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    background:radial-gradient(1200px 600px at 50% -10%, #182238 0%, var(--bg) 60%);
+    color:var(--text); padding:16px; min-height:100vh;
+  }
+  .wrap{max-width:780px; margin:0 auto;}
+  h1{font-size:1.35rem; margin:4px 0 2px; text-align:center;}
+  .sub{color:var(--dim); text-align:center; font-size:0.85rem; margin-bottom:18px;}
+  .card{background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:14px; box-shadow:0 4px 20px rgba(0,0,0,0.25);}
+  .op-row{display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;}
+  .op-btn{
+    flex:1; min-width:56px; padding:10px 4px; border-radius:10px; border:1px solid var(--border);
+    background:var(--panel2); color:var(--text); font-size:0.95rem; text-align:center; cursor:pointer;
+  }
+  .op-btn.active{background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#08101c; font-weight:700; border-color:transparent;}
+  .dim-row{display:flex; align-items:center; gap:8px; margin-bottom:16px; font-size:0.85rem; color:var(--dim);}
+  .dim-row select{
+    background:var(--panel2); border:1px solid var(--border); border-radius:8px; color:var(--text);
+    font-family:var(--mono); padding:6px 8px; font-size:0.88rem;
+  }
+  .vec-block{margin-bottom:14px;}
+  .vec-head{font-family:var(--mono); font-weight:700; color:var(--accent2); font-size:0.95rem; margin-bottom:8px;}
+  .vec-row{display:flex; gap:8px; flex-wrap:wrap;}
+  .vec-comp{display:flex; flex-direction:column; align-items:center; gap:4px;}
+  .vec-comp label{color:var(--dim); font-family:var(--mono); font-size:0.75rem;}
+  .vec-comp input{
+    width:64px; background:var(--panel2); border:1px solid var(--border); border-radius:8px;
+    padding:9px 6px; color:var(--text); font-size:0.92rem; font-family:var(--mono); text-align:center;
+  }
+  .vec-comp input:focus{outline:none; border-color:var(--accent);}
+  .scalar-row{display:flex; align-items:center; gap:10px; margin-bottom:6px;}
+  .scalar-row label{color:var(--dim); font-family:var(--mono); font-size:0.85rem;}
+  .scalar-row input{
+    width:100px; background:var(--panel2); border:1px solid var(--border); border-radius:8px;
+    padding:9px 8px; color:var(--text); font-size:0.95rem; font-family:var(--mono); text-align:center;
+  }
+  .hint{color:var(--dim); font-size:0.78rem; margin:6px 0 0;}
+  .calc-btn{
+    width:100%; padding:13px; margin-top:10px; border:none; border-radius:12px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#08101c;
+    font-size:1.05rem; font-weight:700; cursor:pointer;
+  }
+  .error{color:var(--danger); font-size:0.88rem; margin-top:10px; display:none; white-space:pre-wrap;}
+  #resultCard{display:none;}
+  .result-expr{color:var(--dim); text-align:center; font-family:var(--mono); font-size:0.88rem; margin-bottom:8px;}
+  .result-big{font-family:var(--mono); font-size:1.5rem; text-align:center; color:var(--accent); word-break:break-word; padding:6px 0;}
+  .result-sub{color:var(--dim); text-align:center; font-family:var(--mono); font-size:0.85rem; margin-bottom:4px;}
+  .stat-row{display:flex; justify-content:center; gap:22px; flex-wrap:wrap; margin:10px 0 4px; font-family:var(--mono); font-size:0.85rem;}
+  .stat-row .stat{text-align:center;}
+  .stat-row .stat .lbl{color:var(--dim); font-size:0.72rem; display:block;}
+  .stat-row .stat .val{color:var(--accent2); font-size:0.98rem;}
+  .step-title{font-size:0.95rem; font-weight:700; color:var(--accent2); margin:14px 0 8px;}
+  .step-card{background:var(--panel2); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:10px;}
+  .formula{color:var(--warn); font-family:var(--mono); font-size:0.85rem; margin-bottom:10px; padding:6px 8px; background:var(--panel3); border-radius:8px;}
+  .note-box{color:var(--dim); font-family:var(--mono); font-size:0.82rem; padding:6px 8px; background:var(--panel3); border-radius:8px; margin-bottom:8px; font-style:italic;}
+  .substep{background:var(--panel3); border:1px solid var(--border); border-radius:10px; padding:9px 10px; margin-bottom:8px;}
+  .sub-label{color:var(--accent2); font-family:var(--mono); font-size:0.82rem; margin-bottom:6px;}
+  .div-lines{font-family:var(--mono); font-size:0.86rem; line-height:1.6; white-space:pre-wrap; word-break:break-word;}
+  footer{text-align:center; color:var(--dim); font-size:0.75rem; margin-top:22px; padding-bottom:20px;}
+
+  .site-nav{
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    max-width:780px; margin:0 auto 14px; padding:0 0 12px;
+    border-bottom:1px solid var(--border);
+  }
+  .site-nav a.site-nav-logo{ color:var(--accent2); text-decoration:none; font-weight:700; font-size:0.95rem; font-family:var(--mono); }
+  .site-nav .site-nav-current{ color:var(--dim); font-size:0.8rem; font-family:var(--mono); text-align:right; }
+</style>
+</head>
+<body>
+<header class="site-nav"><a href="index.html" class="site-nav-logo">🧮 Calculator Suite</a><span class="site-nav-current">Vector Calculator</span></header>
+<div class="wrap">
+  <h1>➤ Vector Calculator</h1>
+  <div class="sub">Add, subtract, and multiply vectors (dot &amp; cross product), or scale one by a factor — full working, magnitudes, and angle shown.</div>
+
+  <div class="card">
+    <div class="op-row" id="opRow">
+      <div class="op-btn active" data-op="add">A+B</div>
+      <div class="op-btn" data-op="sub">A−B</div>
+      <div class="op-btn" data-op="dot">A·B</div>
+      <div class="op-btn" data-op="cross">A×B</div>
+      <div class="op-btn" data-op="smul">A×k</div>
+      <div class="op-btn" data-op="sdiv">A÷k</div>
+    </div>
+
+    <div class="dim-row">Dimension <select id="dimSel"></select> <span id="dimNote"></span></div>
+
+    <div class="vec-block">
+      <div class="vec-head">Vector A</div>
+      <div class="vec-row" id="rowA"></div>
+    </div>
+
+    <div class="vec-block" id="blockB">
+      <div class="vec-head">Vector B</div>
+      <div class="vec-row" id="rowB"></div>
+    </div>
+
+    <div class="vec-block" id="blockK" style="display:none;">
+      <div class="scalar-row"><label for="kInput">Factor k =</label><input type="text" id="kInput" placeholder="e.g. 3 or -1/2"></div>
+    </div>
+
+    <div class="hint" id="opHint">Components can be whole numbers, decimals, or fractions like 3/4 or -5/6.</div>
+    <div class="error" id="errorBox"></div>
+    <button class="calc-btn" id="calcBtn">Calculate &amp; Show Process</button>
+  </div>
+
+  <div class="card" id="resultCard">
+    <div class="result-expr" id="resultExpr"></div>
+    <div class="result-big" id="resultBig"></div>
+    <div class="result-sub" id="resultSub"></div>
+    <div class="stat-row" id="statRow"></div>
+    <div id="stepsContainer"></div>
+  </div>
+
+  <footer>Interactive Math &amp; Physics Lab — Vector Calculator</footer>
+</div>
+
+<script>
+/* ========== fraction engine (exact, BigInt-based) ========== */
+function gcdBig(a,b){ a=a<0n?-a:a; b=b<0n?-b:b; while(b){ [a,b]=[b, a%b]; } return a; }
+function reduceF(f){
+  if(f.n===0n) return {n:0n, d:1n};
+  let {n,d}=f;
+  if(d<0n){ n=-n; d=-d; }
+  const g = gcdBig(n,d) || 1n;
+  return {n:n/g, d:d/g};
+}
+function parseFrac(str){
+  str = str.trim();
+  if(str==='') return null;
+  let neg=false;
+  if(str[0]==='-'){ neg=true; str=str.slice(1); }
+  else if(str[0]==='+'){ str=str.slice(1); }
+  if(str==='') return null;
+  let n,d;
+  if(str.includes('/')){
+    const parts = str.split('/');
+    if(parts.length!==2) return null;
+    if(!/^\d+$/.test(parts[0]) || !/^\d+$/.test(parts[1])) return null;
+    n = BigInt(parts[0]); d = BigInt(parts[1]);
+    if(d===0n) return null;
+  } else if(/^\d+\.\d+$/.test(str)){
+    const [ip,fp] = str.split('.');
+    d = 10n ** BigInt(fp.length);
+    n = BigInt(ip)*d + BigInt(fp);
+  } else if(/^\d+$/.test(str)){
+    n = BigInt(str); d = 1n;
+  } else return null;
+  if(neg) n = -n;
+  return reduceF({n,d});
+}
+function fAdd(a,b){ return reduceF({n:a.n*b.d+b.n*a.d, d:a.d*b.d}); }
+function fSub(a,b){ return reduceF({n:a.n*b.d-b.n*a.d, d:a.d*b.d}); }
+function fMul(a,b){ return reduceF({n:a.n*b.n, d:a.d*b.d}); }
+function fDiv(a,b){ if(b.n===0n) return null; return reduceF({n:a.n*b.d, d:a.d*b.n}); }
+function fIsZero(a){ return a.n===0n; }
+const fZero = {n:0n,d:1n};
+function fmtF(f){ return f.d===1n ? f.n.toString() : `${f.n}/${f.d}`; }
+function fToNum(f){ return Number(f.n)/Number(f.d); }
+
+function sub(label, html){ return `<div class="substep"><div class="sub-label">${label}</div>${html}</div>`; }
+const AXES = ['x','y','z','w'];
+
+function vecFmt(V){ return `⟨${V.map(fmtF).join(', ')}⟩`; }
+
+function magnitude(V){
+  let sumSq = fZero;
+  for(const c of V) sumSq = fAdd(sumSq, fMul(c,c));
+  const val = Math.sqrt(fToNum(sumSq));
+  return { sumSq, val };
+}
+
+/* ========== operations ========== */
+function vecAddSub(A,B,subtract){
+  const n=A.length;
+  const result=[]; const lines=[];
+  for(let i=0;i<n;i++){
+    const val = subtract ? fSub(A[i],B[i]) : fAdd(A[i],B[i]);
+    result.push(val);
+    lines.push(`${AXES[i]||('c'+(i+1))}:  ${fmtF(A[i])} ${subtract?'−':'+'} ${fmtF(B[i])} = ${fmtF(val)}`);
+  }
+  let html = `<div class="formula">${subtract?'Subtract':'Add'} matching components: result[i] = A[i] ${subtract?'−':'+'} B[i]</div>`;
+  html += sub('Component-wise', `<div class="div-lines">${lines.join('\n')}</div>`);
+  return {result, html};
+}
+
+function vecDot(A,B){
+  const n=A.length;
+  let sum=fZero; const terms=[]; const prods=[];
+  for(let i=0;i<n;i++){
+    const p = fMul(A[i],B[i]);
+    terms.push(`${fmtF(A[i])}×${fmtF(B[i])}`);
+    prods.push(fmtF(p));
+    sum = fAdd(sum,p);
+  }
+  let html = `<div class="formula">A · B = A₁B₁ + A₂B₂ + ... + AₙBₙ  (a scalar)</div>`;
+  html += sub('Multiply matching components, then sum', `<div class="div-lines">${terms.join(' + ')}\n= ${prods.join(' + ')}\n= ${fmtF(sum)}</div>`);
+
+  const magA = magnitude(A), magB = magnitude(B);
+  const dotVal = fToNum(sum);
+  const denom = magA.val*magB.val;
+  let angleHtml = '';
+  if(denom>0){
+    let cosT = dotVal/denom;
+    cosT = Math.max(-1, Math.min(1, cosT));
+    const angleDeg = Math.acos(cosT) * 180/Math.PI;
+    angleHtml = sub('Angle between A and B', `<div class="div-lines">cosθ = (A·B) / (|A||B|) = ${dotVal.toFixed(4)} / (${magA.val.toFixed(4)} × ${magB.val.toFixed(4)})\ncosθ ≈ ${cosT.toFixed(4)}\nθ ≈ ${angleDeg.toFixed(2)}°</div>`);
+  }
+  html += sub('Magnitudes', `<div class="div-lines">|A| = √(${fmtF(magA.sumSq)}) ≈ ${magA.val.toFixed(4)}\n|B| = √(${fmtF(magB.sumSq)}) ≈ ${magB.val.toFixed(4)}</div>`);
+  html += angleHtml;
+  return {result: sum, html, isScalar:true, magA, magB};
+}
+
+function vecCross(A,B){
+  // 3D only
+  const r0 = fSub(fMul(A[1],B[2]), fMul(A[2],B[1]));
+  const r1 = fSub(fMul(A[2],B[0]), fMul(A[0],B[2]));
+  const r2 = fSub(fMul(A[0],B[1]), fMul(A[1],B[0]));
+  const result = [r0,r1,r2];
+  let html = `<div class="formula">A × B = ⟨ A_yB_z−A_zB_y,  A_zB_x−A_xB_z,  A_xB_y−A_yB_x ⟩   (right-hand rule; result ⟂ both A and B)</div>`;
+  html += sub('x-component', `<div class="div-lines">(${fmtF(A[1])})(${fmtF(B[2])}) − (${fmtF(A[2])})(${fmtF(B[1])}) = ${fmtF(fMul(A[1],B[2]))} − ${fmtF(fMul(A[2],B[1]))} = ${fmtF(r0)}</div>`);
+  html += sub('y-component', `<div class="div-lines">(${fmtF(A[2])})(${fmtF(B[0])}) − (${fmtF(A[0])})(${fmtF(B[2])}) = ${fmtF(fMul(A[2],B[0]))} − ${fmtF(fMul(A[0],B[2]))} = ${fmtF(r1)}</div>`);
+  html += sub('z-component', `<div class="div-lines">(${fmtF(A[0])})(${fmtF(B[1])}) − (${fmtF(A[1])})(${fmtF(B[0])}) = ${fmtF(fMul(A[0],B[1]))} − ${fmtF(fMul(A[1],B[0]))} = ${fmtF(r2)}</div>`);
+  const mag = magnitude(result);
+  html += sub('Magnitude of the result', `<div class="div-lines">|A×B| = √(${fmtF(mag.sumSq)}) ≈ ${mag.val.toFixed(4)}</div>`);
+  return {result, html, mag};
+}
+
+function vecScale(A, k, divide){
+  const n=A.length; const result=[]; const lines=[];
+  for(let i=0;i<n;i++){
+    const val = divide ? fDiv(A[i],k) : fMul(A[i],k);
+    if(val===null) return {error:true};
+    result.push(val);
+    lines.push(`${AXES[i]||('c'+(i+1))}:  ${fmtF(A[i])} ${divide?'÷':'×'} ${fmtF(k)} = ${fmtF(val)}`);
+  }
+  let html = `<div class="formula">${divide?'Divide':'Multiply'} every component by the factor k = ${fmtF(k)}</div>`;
+  html += sub('Component-wise', `<div class="div-lines">${lines.join('\n')}</div>`);
+  const mag = magnitude(result);
+  html += sub('Magnitude of the result', `<div class="div-lines">|result| = √(${fmtF(mag.sumSq)}) ≈ ${mag.val.toFixed(4)}</div>`);
+  return {result, html, mag};
+}
+
+/* ========== UI ========== */
+const dimSel = document.getElementById('dimSel');
+for(let i=2;i<=4;i++){ const o=document.createElement('option'); o.value=i; o.textContent=i; if(i===3) o.selected=true; dimSel.appendChild(o); }
+
+function buildVecRow(rowId, prefix, dim){
+  const row = document.getElementById(rowId);
+  row.innerHTML='';
+  for(let i=0;i<dim;i++){
+    const wrap=document.createElement('div'); wrap.className='vec-comp';
+    const lbl=document.createElement('label'); lbl.textContent=AXES[i]||('c'+(i+1));
+    const inp=document.createElement('input'); inp.type='text'; inp.placeholder='0'; inp.id=`${prefix}_${i}`;
+    wrap.appendChild(lbl); wrap.appendChild(inp);
+    row.appendChild(wrap);
+  }
+}
+function rebuildVectors(){
+  const dim = +dimSel.value;
+  buildVecRow('rowA','A',dim);
+  buildVecRow('rowB','B',dim);
+  const note = document.getElementById('dimNote');
+  note.textContent = dim===3 ? '' : '(cross product needs dimension 3)';
+  note.style.color = 'var(--dim)'; note.style.fontSize='0.78rem';
+}
+dimSel.addEventListener('change', rebuildVectors);
+rebuildVectors();
+
+let currentOp='add';
+function updateOpUI(){
+  const needsB = ['add','sub','dot','cross'].includes(currentOp);
+  document.getElementById('blockB').style.display = needsB ? 'block' : 'none';
+  document.getElementById('blockK').style.display = needsB ? 'none' : 'block';
+  const hint = document.getElementById('opHint');
+  if(currentOp==='add'||currentOp==='sub') hint.textContent='A and B must have the same dimension. Components can be whole numbers, decimals, or fractions like 3/4.';
+  else if(currentOp==='dot') hint.textContent='The dot product gives a scalar. Also shows |A|, |B|, and the angle between them.';
+  else if(currentOp==='cross') hint.textContent='The cross product is only defined in 3 dimensions and returns a vector perpendicular to both A and B.';
+  else hint.textContent='Enter Vector A and a scalar factor k (whole number, decimal, or fraction like 3/4).';
+}
+document.getElementById('opRow').addEventListener('click', e=>{
+  const btn = e.target.closest('.op-btn'); if(!btn) return;
+  document.querySelectorAll('.op-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active'); currentOp = btn.dataset.op;
+  updateOpUI();
+});
+updateOpUI();
+
+function readVec(prefix, dim){
+  const V=[];
+  for(let i=0;i<dim;i++){
+    const raw = document.getElementById(`${prefix}_${i}`).value.trim() || '0';
+    const f = parseFrac(raw);
+    if(f===null) return null;
+    V.push(f);
+  }
+  return V;
+}
+
+function showError(msg){
+  const box = document.getElementById('errorBox');
+  box.textContent = msg; box.style.display='block';
+  document.getElementById('resultCard').style.display='none';
+}
+
+function calculate(){
+  document.getElementById('errorBox').style.display='none';
+  const dim = +dimSel.value;
+  const A = readVec('A', dim);
+  if(A===null){ showError("One entry in Vector A isn't a valid number. Use whole numbers, decimals, or fractions like 3/4 or -5/6."); return; }
+
+  const stepsContainer = document.getElementById('stepsContainer');
+  stepsContainer.innerHTML='';
+  const statRow = document.getElementById('statRow');
+  statRow.innerHTML='';
+  let outcome, exprText, isScalarResult=false, resultVec=null;
+
+  if(currentOp==='add' || currentOp==='sub'){
+    const B = readVec('B', dim);
+    if(B===null){ showError("One entry in Vector B isn't a valid number."); return; }
+    outcome = vecAddSub(A,B,currentOp==='sub');
+    exprText = `A ${currentOp==='sub'?'−':'+'} B =`;
+    resultVec = outcome.result;
+  } else if(currentOp==='dot'){
+    const B = readVec('B', dim);
+    if(B===null){ showError("One entry in Vector B isn't a valid number."); return; }
+    outcome = vecDot(A,B);
+    exprText = 'A · B =';
+    isScalarResult = true;
+  } else if(currentOp==='cross'){
+    if(dim!==3){ showError('The cross product is only defined for 3-dimensional vectors. Set Dimension to 3.'); return; }
+    const B = readVec('B', dim);
+    if(B===null){ showError("One entry in Vector B isn't a valid number."); return; }
+    outcome = vecCross(A,B);
+    exprText = 'A × B =';
+    resultVec = outcome.result;
+  } else {
+    const kRaw = document.getElementById('kInput').value.trim();
+    const k = parseFrac(kRaw);
+    if(k===null){ showError("Factor k isn't a valid number. Use a whole number, decimal, or fraction like 3/4."); return; }
+    if(currentOp==='sdiv' && fIsZero(k)){ showError('Cannot divide by a factor of 0.'); return; }
+    outcome = vecScale(A, k, currentOp==='sdiv');
+    if(outcome.error){ showError('Cannot divide by a factor of 0.'); return; }
+    exprText = `A ${currentOp==='sdiv'?'÷':'×'} k =`;
+    resultVec = outcome.result;
+  }
+
+  const title = document.createElement('div');
+  title.className='step-title';
+  title.textContent = 'Process';
+  stepsContainer.appendChild(title);
+  const body = document.createElement('div');
+  body.innerHTML = outcome.html;
+  stepsContainer.appendChild(body);
+
+  document.getElementById('resultExpr').textContent = exprText;
+  if(isScalarResult){
+    document.getElementById('resultBig').textContent = fmtF(outcome.result);
+    document.getElementById('resultSub').textContent = '(a scalar — the dot product has no direction)';
+  } else {
+    document.getElementById('resultBig').textContent = vecFmt(resultVec);
+    const mag = magnitude(resultVec);
+    document.getElementById('resultSub').textContent = `|result| ≈ ${mag.val.toFixed(4)}`;
+  }
+  document.getElementById('resultCard').style.display='block';
+  document.getElementById('resultCard').scrollIntoView({behavior:'smooth', block:'start'});
+}
+document.getElementById('calcBtn').onclick = calculate;
+</script>
+</body>
+</html>

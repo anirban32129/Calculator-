@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unit Conversion Calculator</title>
+<meta name="description" content="Convert between units of length, mass, time, area, volume, speed, and temperature, with exact fraction arithmetic and full step-by-step working.">
+<link rel="canonical" href="https://example.com/unit_conversion_calculator.html">
+<style>
+  :root{
+    --bg:#0b0f1a; --panel:#131a2b; --panel2:#0f1524; --panel3:#0c1220; --border:#232c42;
+    --accent:#5ee1c8; --accent2:#7c9bff; --danger:#ff6b6b; --warn:#ffcf5c;
+    --text:#e8ecf7; --dim:#8b96b3; --mono:'SFMono-Regular',Consolas,'Roboto Mono',monospace;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    background:radial-gradient(1200px 600px at 50% -10%, #182238 0%, var(--bg) 60%);
+    color:var(--text); padding:16px; min-height:100vh;
+  }
+  .wrap{max-width:760px; margin:0 auto;}
+  h1{font-size:1.35rem; margin:4px 0 2px; text-align:center;}
+  .sub{color:var(--dim); text-align:center; font-size:0.85rem; margin-bottom:18px;}
+  .card{background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:14px; box-shadow:0 4px 20px rgba(0,0,0,0.25);}
+  .mode-toggle{display:flex; gap:6px; margin-bottom:14px; flex-wrap:wrap;}
+  .mode-toggle button{
+    flex:1; min-width:80px; padding:9px 4px; border-radius:10px; border:1px solid var(--border);
+    background:var(--panel2); color:var(--dim); font-size:0.78rem; cursor:pointer;
+  }
+  .mode-toggle button.active{background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#08101c; border-color:transparent; font-weight:700;}
+  .field-row{display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap; align-items:flex-end;}
+  .field{flex:1; min-width:120px;}
+  .field label{display:block; color:var(--dim); font-size:0.78rem; font-family:var(--mono); margin-bottom:4px;}
+  .field input, .field select{
+    width:100%; background:var(--panel2); border:1px solid var(--border); border-radius:10px;
+    padding:11px 10px; color:var(--text); font-size:1rem; font-family:var(--mono);
+  }
+  .field input:focus, .field select:focus{outline:none; border-color:var(--accent);}
+  .hint{color:var(--dim); font-size:0.78rem; margin:2px 0 10px;}
+  .calc-btn{
+    width:100%; padding:13px; margin-top:8px; border:none; border-radius:12px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#08101c;
+    font-size:1.05rem; font-weight:700; cursor:pointer;
+  }
+  .error{color:var(--danger); font-size:0.88rem; margin-top:8px; display:none;}
+  #resultCard{display:none;}
+  .summary-row{display:flex; justify-content:center; margin-bottom:16px;}
+  .summary-stat{
+    background:var(--panel2); border:1px solid var(--border); border-radius:12px;
+    padding:12px 16px; text-align:center; max-width:100%;
+  }
+  .summary-stat .lbl{color:var(--dim); font-size:0.75rem; font-family:var(--mono); margin-bottom:4px;}
+  .summary-stat .val{color:var(--accent); font-family:var(--mono); font-size:1.15rem; font-weight:700; word-break:break-word;}
+  .summary-stat .approx{color:var(--dim); font-family:var(--mono); font-size:0.75rem; margin-top:2px;}
+  .step-title{font-size:0.95rem; font-weight:700; color:var(--accent2); margin:16px 0 8px;}
+  .step-card{background:var(--panel2); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:10px;}
+  .formula{color:var(--warn); font-family:var(--mono); font-size:0.85rem; margin-bottom:10px; padding:6px 8px; background:var(--panel3); border-radius:8px;}
+  .substep{background:var(--panel3); border:1px solid var(--border); border-radius:10px; padding:9px 10px; margin-bottom:8px;}
+  .sub-label{color:var(--accent2); font-family:var(--mono); font-size:0.82rem; margin-bottom:6px;}
+  .div-lines{font-family:var(--mono); font-size:0.86rem; line-height:1.6; white-space:pre-wrap; word-break:break-word;}
+  footer{text-align:center; color:var(--dim); font-size:0.75rem; margin-top:22px; padding-bottom:20px;}
+  footer a{color:var(--accent2); text-decoration:none;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>📏 Unit Conversion Calculator</h1>
+  <div class="sub">Length, mass, time, area, volume, speed, or temperature — exact conversions with working shown.</div>
+
+  <div class="card">
+    <div class="mode-toggle" id="catToggle">
+      <button type="button" class="cat-btn active" data-cat="length">Length</button>
+      <button type="button" class="cat-btn" data-cat="mass">Mass</button>
+      <button type="button" class="cat-btn" data-cat="time">Time</button>
+      <button type="button" class="cat-btn" data-cat="area">Area</button>
+      <button type="button" class="cat-btn" data-cat="volume">Volume</button>
+      <button type="button" class="cat-btn" data-cat="speed">Speed</button>
+      <button type="button" class="cat-btn" data-cat="temp">Temperature</button>
+    </div>
+
+    <div class="field-row">
+      <div class="field"><label>Value</label><input type="text" id="valueInput" placeholder="e.g. 5"></div>
+      <div class="field"><label>From</label><select id="fromSelect"></select></div>
+      <div class="field"><label>To</label><select id="toSelect"></select></div>
+    </div>
+    <div class="hint">Whole numbers, decimals, or fractions.</div>
+
+    <div class="error" id="errorBox"></div>
+    <button class="calc-btn" id="calcBtn">Convert</button>
+  </div>
+
+  <div class="card" id="resultCard">
+    <div class="summary-row" id="summaryRow"></div>
+    <div id="stepsContainer"></div>
+  </div>
+
+  <footer>Part of the Calculator Suite — <a href="index.html">← back to all calculators</a></footer>
+</div>
+
+<script>
+/* ========== fraction engine (exact, BigInt-based) ========== */
+function gcdBig(a,b){ a=a<0n?-a:a; b=b<0n?-b:b; while(b){ [a,b]=[b, a%b]; } return a; }
+function reduceF(f){
+  if(f.n===0n) return {n:0n, d:1n};
+  let {n,d}=f;
+  if(d<0n){ n=-n; d=-d; }
+  const g = gcdBig(n,d) || 1n;
+  return {n:n/g, d:d/g};
+}
+function parseFrac(str){
+  str = String(str).trim();
+  if(str==='') return null;
+  let neg=false;
+  if(str[0]==='-'){ neg=true; str=str.slice(1); }
+  else if(str[0]==='+'){ str=str.slice(1); }
+  if(str==='') return null;
+  let n,d;
+  if(str.includes('/')){
+    const parts = str.split('/');
+    if(parts.length!==2) return null;
+    if(!/^\d+$/.test(parts[0]) || !/^\d+$/.test(parts[1])) return null;
+    n = BigInt(parts[0]); d = BigInt(parts[1]);
+    if(d===0n) return null;
+  } else if(/^\d+\.\d+$/.test(str)){
+    const [ip,fp] = str.split('.');
+    d = 10n ** BigInt(fp.length);
+    n = BigInt(ip)*d + BigInt(fp);
+  } else if(/^\d+$/.test(str)){
+    n = BigInt(str); d = 1n;
+  } else return null;
+  if(neg) n = -n;
+  return reduceF({n,d});
+}
+function fAdd(a,b){ return reduceF({n:a.n*b.d+b.n*a.d, d:a.d*b.d}); }
+function fSub(a,b){ return reduceF({n:a.n*b.d-b.n*a.d, d:a.d*b.d}); }
+function fMul(a,b){ return reduceF({n:a.n*b.n, d:a.d*b.d}); }
+function fDiv(a,b){ if(b.n===0n) return null; return reduceF({n:a.n*b.d, d:a.d*b.n}); }
+function fCmp(a,b){ const l=a.n*b.d, r=b.n*a.d; return l<r?-1:(l>r?1:0); }
+function fmtF(f){ return f.d===1n ? f.n.toString() : `${f.n}/${f.d}`; }
+function decimalApprox(f, maxDecimals=6){
+  if(f.d===1n) return f.n.toString();
+  const neg = f.n<0n;
+  let num = neg ? -f.n : f.n;
+  const den = f.d;
+  let intPart = num/den;
+  let remainder = num%den;
+  let frac=''; let terminated=false;
+  for(let i=0;i<maxDecimals;i++){
+    if(remainder===0n){ terminated=true; break; }
+    remainder*=10n;
+    frac += (remainder/den).toString();
+    remainder%=den;
+  }
+  terminated = terminated || remainder===0n;
+  return `${neg?'-':''}${intPart}${frac?'.'+frac:''}${terminated?'':'…'}`;
+}
+function sub(label, html){ return `<div class="substep"><div class="sub-label">${label}</div>${html}</div>`; }
+const ONE={n:1n,d:1n};
+
+/* ========== unit tables (all derived exactly from defining constants) ========== */
+const LEN = {};
+LEN.mm = parseFrac('0.001');
+LEN.cm = parseFrac('0.01');
+LEN.m  = ONE;
+LEN.km = parseFrac('1000');
+LEN.in = parseFrac('0.0254');       // exact international inch
+LEN.ft = fMul(parseFrac('12'), LEN.in);
+LEN.yd = fMul(parseFrac('3'), LEN.ft);
+LEN.mi = fMul(parseFrac('1760'), LEN.yd);
+LEN.nmi = parseFrac('1852');        // exact nautical mile
+
+const MASS = {};
+MASS.mg = parseFrac('0.000001');
+MASS.g  = parseFrac('0.001');
+MASS.kg = ONE;
+MASS.t  = parseFrac('1000');
+MASS.lb = parseFrac('0.45359237');  // exact international pound
+MASS.oz = fDiv(MASS.lb, parseFrac('16'));
+MASS.st = fMul(parseFrac('14'), MASS.lb);
+
+const TIME = {};
+TIME.s   = ONE;
+TIME.min = parseFrac('60');
+TIME.hr  = parseFrac('3600');
+TIME.day = parseFrac('86400');
+TIME.week= parseFrac('604800');
+
+const AREA = {};
+AREA.mm2 = fMul(LEN.mm, LEN.mm);
+AREA.cm2 = fMul(LEN.cm, LEN.cm);
+AREA.m2  = ONE;
+AREA.km2 = fMul(LEN.km, LEN.km);
+AREA.ha  = parseFrac('10000');
+AREA.in2 = fMul(LEN.in, LEN.in);
+AREA.ft2 = fMul(LEN.ft, LEN.ft);
+AREA.yd2 = fMul(LEN.yd, LEN.yd);
+AREA.acre= fMul(parseFrac('4840'), AREA.yd2);
+AREA.mi2 = fMul(LEN.mi, LEN.mi);
+
+const VOL = {};
+VOL.ml  = parseFrac('0.001');
+VOL.l   = ONE;
+VOL.m3  = parseFrac('1000');
+VOL.cm3 = VOL.ml;
+VOL.in3 = fMul(fMul(fMul(LEN.in,LEN.in),LEN.in), parseFrac('1000'));
+VOL.usgal = parseFrac('3.785411784');
+VOL.usqt  = fDiv(VOL.usgal, parseFrac('4'));
+VOL.uspt  = fDiv(VOL.usgal, parseFrac('8'));
+VOL.usfloz= fDiv(VOL.usgal, parseFrac('128'));
+VOL.ukgal = parseFrac('4.54609');
+
+const SPEED = {};
+SPEED.mps  = ONE;
+SPEED.kph  = fDiv(parseFrac('1000'), TIME.hr);
+SPEED.mph  = fDiv(LEN.mi, TIME.hr);
+SPEED.knot = fDiv(LEN.nmi, TIME.hr);
+SPEED.fps  = fDiv(LEN.ft, TIME.s);
+
+const CATEGORIES = {
+  length: {table:LEN, base:'m', units:[['mm','millimeter'],['cm','centimeter'],['m','meter'],['km','kilometer'],['in','inch'],['ft','foot'],['yd','yard'],['mi','mile'],['nmi','nautical mile']]},
+  mass:   {table:MASS, base:'kg', units:[['mg','milligram'],['g','gram'],['kg','kilogram'],['t','tonne (metric ton)'],['lb','pound'],['oz','ounce'],['st','stone']]},
+  time:   {table:TIME, base:'s', units:[['s','second'],['min','minute'],['hr','hour'],['day','day'],['week','week']]},
+  area:   {table:AREA, base:'m²', units:[['mm2','mm²'],['cm2','cm²'],['m2','m²'],['km2','km²'],['ha','hectare'],['in2','in²'],['ft2','ft²'],['yd2','yd²'],['acre','acre'],['mi2','mi²']]},
+  volume: {table:VOL, base:'L', units:[['ml','milliliter'],['l','liter'],['m3','cubic meter'],['cm3','cm³'],['in3','in³'],['usgal','US gallon'],['usqt','US quart'],['uspt','US pint'],['usfloz','US fl oz'],['ukgal','Imperial gallon']]},
+  speed:  {table:SPEED, base:'m/s', units:[['mps','m/s'],['kph','km/h'],['mph','mph'],['knot','knot'],['fps','ft/s']]},
+  temp:   {table:null, base:null, units:[['c','°Celsius'],['f','°Fahrenheit'],['k','Kelvin']]}
+};
+
+/* ========== temperature (affine, handled specially) ========== */
+function toCelsius(value, unit){
+  if(unit==='c') return value;
+  if(unit==='f') return fMul(fSub(value, parseFrac('32')), fDiv(parseFrac('5'), parseFrac('9')));
+  if(unit==='k') return fSub(value, parseFrac('273.15'));
+}
+function fromCelsius(c, unit){
+  if(unit==='c') return c;
+  if(unit==='f') return fAdd(fMul(c, fDiv(parseFrac('9'), parseFrac('5'))), parseFrac('32'));
+  if(unit==='k') return fAdd(c, parseFrac('273.15'));
+}
+const TEMP_NAME = {c:'°C', f:'°F', k:'K'};
+
+/* ========== UI ========== */
+let currentCat = 'length';
+const fromSelect = document.getElementById('fromSelect');
+const toSelect = document.getElementById('toSelect');
+
+function populateSelects(cat){
+  const units = CATEGORIES[cat].units;
+  fromSelect.innerHTML = units.map(([k,label])=>`<option value="${k}">${label}</option>`).join('');
+  toSelect.innerHTML = units.map(([k,label])=>`<option value="${k}">${label}</option>`).join('');
+  if(units.length>1) toSelect.selectedIndex = 1;
+}
+document.querySelectorAll('.cat-btn').forEach(btn=>{
+  btn.onclick = ()=>{
+    document.querySelectorAll('.cat-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    currentCat = btn.dataset.cat;
+    populateSelects(currentCat);
+    document.getElementById('resultCard').style.display='none';
+    document.getElementById('errorBox').style.display='none';
+  };
+});
+populateSelects('length');
+
+function showError(msg){
+  const box = document.getElementById('errorBox');
+  box.textContent = msg; box.style.display='block';
+  document.getElementById('resultCard').style.display='none';
+}
+
+function unitLabel(cat, key){
+  const found = CATEGORIES[cat].units.find(u=>u[0]===key);
+  return found ? found[1] : key;
+}
+
+function calculate(){
+  document.getElementById('errorBox').style.display='none';
+  const stepsContainer = document.getElementById('stepsContainer');
+  stepsContainer.innerHTML='';
+
+  const value = parseFrac(document.getElementById('valueInput').value);
+  if(value===null){ showError('Please enter a valid number (whole number, decimal, or fraction).'); return; }
+  const fromU = fromSelect.value, toU = toSelect.value;
+
+  let html='', result;
+
+  if(currentCat==='temp'){
+    const fromLabel = TEMP_NAME[fromU], toLabel = TEMP_NAME[toU];
+    if(fromU===toU){
+      result = value;
+      html += sub('Same unit', `<div class="div-lines">${fmtF(value)} ${fromLabel} = ${fmtF(value)} ${toLabel}</div>`);
+    } else {
+      const c = toCelsius(value, fromU);
+      if(fromU!=='c'){
+        const formula = fromU==='f' ? '°C = (°F − 32) × 5/9' : '°C = K − 273.15';
+        html += `<div class="formula">${formula}</div>`;
+        html += sub(`Convert to Celsius`, `<div class="div-lines">${fmtF(value)} ${fromLabel}  →  ${fmtF(c)} °C</div>`);
+      }
+      result = fromCelsius(c, toU);
+      if(toU!=='c'){
+        const formula2 = toU==='f' ? '°F = °C × 9/5 + 32' : 'K = °C + 273.15';
+        html += `<div class="formula">${formula2}</div>`;
+        html += sub(`Convert from Celsius`, `<div class="div-lines">${fmtF(c)} °C  →  ${fmtF(result)} ${toLabel}</div>`);
+      }
+    }
+    document.getElementById('summaryRow').innerHTML = `
+      <div class="summary-stat"><div class="lbl">RESULT</div><div class="val">${fmtF(value)} ${fromLabel} = ${fmtF(result)} ${toLabel}</div>${result.d!==1n?`<div class="approx">≈ ${decimalApprox(result,4)} ${toLabel}</div>`:''}</div>
+    `;
+  } else {
+    const table = CATEGORIES[currentCat].table;
+    const factorFrom = table[fromU], factorTo = table[toU];
+    const baseValue = fMul(value, factorFrom);
+    result = fDiv(baseValue, factorTo);
+    const baseLabel = CATEGORIES[currentCat].base;
+
+    html += `<div class="formula">value in base unit = value × (from-unit factor);  result = (value in base) ÷ (to-unit factor)</div>`;
+    html += sub(`Convert to base unit (${baseLabel})`, `<div class="div-lines">1 ${unitLabel(currentCat,fromU)} = ${fmtF(factorFrom)} ${baseLabel}\n${fmtF(value)} × ${fmtF(factorFrom)} = ${fmtF(baseValue)} ${baseLabel}</div>`);
+    html += sub(`Convert from base unit to ${unitLabel(currentCat,toU)}`, `<div class="div-lines">1 ${unitLabel(currentCat,toU)} = ${fmtF(factorTo)} ${baseLabel}\n${fmtF(baseValue)} ÷ ${fmtF(factorTo)} = ${fmtF(result)}</div>`);
+
+    document.getElementById('summaryRow').innerHTML = `
+      <div class="summary-stat"><div class="lbl">RESULT</div><div class="val">${fmtF(value)} ${unitLabel(currentCat,fromU)} = ${fmtF(result)} ${unitLabel(currentCat,toU)}</div>${result.d!==1n?`<div class="approx">≈ ${decimalApprox(result,6)}</div>`:''}</div>
+    `;
+  }
+
+  const title=document.createElement('div'); title.className='step-title'; title.textContent='Conversion';
+  stepsContainer.appendChild(title);
+  const card=document.createElement('div'); card.className='step-card'; card.innerHTML=html;
+  stepsContainer.appendChild(card);
+
+  document.getElementById('resultCard').style.display='block';
+  document.getElementById('resultCard').scrollIntoView({behavior:'smooth', block:'start'});
+}
+document.getElementById('calcBtn').onclick = calculate;
+</script>
+</body>
+</html>

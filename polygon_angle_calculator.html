@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Polygon Angle Calculator — Interior &amp; Exterior Angles</title>
+<meta name="description" content="Find the interior angle sum, each interior angle, and each exterior angle of a polygon from the number of sides — or work backwards from a known angle to find the number of sides, with full step-by-step working.">
+<link rel="canonical" href="https://example.com/polygon_angle_calculator.html">
+<style>
+  :root{
+    --bg:#0b0f1a; --panel:#131a2b; --panel2:#0f1524; --panel3:#0c1220; --border:#232c42;
+    --accent:#5ee1c8; --accent2:#7c9bff; --danger:#ff6b6b; --warn:#ffcf5c;
+    --text:#e8ecf7; --dim:#8b96b3; --mono:'SFMono-Regular',Consolas,'Roboto Mono',monospace;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    background:radial-gradient(1200px 600px at 50% -10%, #182238 0%, var(--bg) 60%);
+    color:var(--text); padding:16px; min-height:100vh;
+  }
+  .wrap{max-width:740px; margin:0 auto;}
+  h1{font-size:1.35rem; margin:4px 0 2px; text-align:center;}
+  .sub{color:var(--dim); text-align:center; font-size:0.85rem; margin-bottom:18px;}
+  .card{background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:14px; box-shadow:0 4px 20px rgba(0,0,0,0.25);}
+  .mode-row{display:flex; flex-direction:column; gap:8px; margin-bottom:14px;}
+  .mode-btn{
+    padding:11px 10px; border-radius:10px; border:1px solid var(--border);
+    background:var(--panel2); color:var(--text); font-size:0.92rem; cursor:pointer;
+  }
+  .mode-btn.active{background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#08101c; font-weight:700; border-color:transparent;}
+  .xy-row{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:6px;}
+  .xy-field{flex:1; min-width:130px;}
+  .xy-field label{display:block; font-size:0.78rem; color:var(--dim); margin-bottom:4px; font-family:var(--mono);}
+  .xy-field input{
+    width:100%; background:var(--panel2); border:1px solid var(--border); border-radius:10px;
+    padding:11px 12px; color:var(--text); font-size:1.05rem; font-family:var(--mono); text-align:center;
+  }
+  .xy-field input:focus{outline:none; border-color:var(--accent);}
+  .toggle-row{display:flex; gap:8px; margin:10px 0 4px;}
+  .toggle-btn{
+    flex:1; padding:9px 6px; border-radius:10px; border:1px solid var(--border);
+    background:var(--panel2); color:var(--dim); font-size:0.88rem; text-align:center; cursor:pointer;
+  }
+  .toggle-btn.active{background:var(--panel3); color:var(--accent); border-color:var(--accent); font-weight:700;}
+  .hint{color:var(--dim); font-size:0.78rem; margin:6px 0 4px;}
+  .calc-btn{
+    width:100%; padding:13px; margin-top:14px; border:none; border-radius:12px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#08101c;
+    font-size:1.05rem; font-weight:700; cursor:pointer;
+  }
+  .error{color:var(--danger); font-size:0.88rem; margin-top:8px; display:none;}
+  .warn-box{color:var(--warn); font-size:0.82rem; margin-top:6px; padding:8px 10px; background:var(--panel3); border-radius:8px; display:none;}
+  #resultCard{display:none;}
+  .result-expr{color:var(--dim); text-align:center; font-family:var(--mono); font-size:0.88rem; margin-bottom:6px;}
+  .result-big{font-family:var(--mono); font-size:1.9rem; text-align:center; color:var(--accent); word-break:break-word; padding:6px 0;}
+  .result-sub{color:var(--dim); text-align:center; font-family:var(--mono); font-size:0.85rem; margin-bottom:8px;}
+  .step-title{font-size:0.95rem; font-weight:700; color:var(--accent2); margin:0 0 8px;}
+  .step-card{background:var(--panel2); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:10px;}
+  .step-head{font-family:var(--mono); font-size:0.92rem; color:var(--text); margin-bottom:8px;}
+  .step-head .lbl{color:var(--dim); display:block; font-size:0.78rem; margin-bottom:2px;}
+  .formula{color:var(--warn); font-family:var(--mono); font-size:0.9rem; margin-bottom:6px; padding:6px 8px; background:var(--panel3); border-radius:8px;}
+  .div-lines{font-family:var(--mono); font-size:0.9rem; line-height:1.6; white-space:pre-wrap;}
+  .poly-svg-wrap{display:flex; justify-content:center; margin:4px 0 12px;}
+  footer{text-align:center; color:var(--dim); font-size:0.75rem; margin-top:22px; padding-bottom:20px;}
+  a.back{color:var(--accent2); text-decoration:none; font-size:0.82rem;}
+
+  .site-nav{
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    max-width:740px; margin:0 auto 14px; padding:0 0 12px;
+    border-bottom:1px solid var(--border);
+  }
+  .site-nav a.site-nav-logo{ color:var(--accent2); text-decoration:none; font-weight:700; font-size:0.95rem; font-family:var(--mono); }
+  .site-nav .site-nav-current{ color:var(--dim); font-size:0.8rem; font-family:var(--mono); text-align:right; }
+</style>
+</head>
+<body>
+<header class="site-nav"><a href="index.html" class="site-nav-logo">🧮 Calculator Suite</a><span class="site-nav-current">Polygon Angle Calculator</span></header>
+<div class="wrap">
+  <h1>⬡ Polygon Angle Calculator</h1>
+  <div class="sub">Interior &amp; exterior angles of any polygon, with the full worked process.</div>
+
+  <div class="card">
+    <div class="mode-row" id="modeRow">
+      <div class="mode-btn active" data-mode="fromSides">I know the number of sides (n)</div>
+      <div class="mode-btn" data-mode="fromInterior">I know one interior angle</div>
+      <div class="mode-btn" data-mode="fromExterior">I know one exterior angle</div>
+    </div>
+
+    <!-- mode: fromSides -->
+    <div id="fields-fromSides" class="fields">
+      <div class="xy-row">
+        <div class="xy-field"><label>Number of sides (n)</label><input type="text" id="fs_n" placeholder="e.g. 6"></div>
+      </div>
+      <div class="hint">Assumes a <b>regular</b> polygon (all sides &amp; angles equal) for the per-angle values — the interior angle sum holds for any simple polygon.</div>
+    </div>
+
+    <!-- mode: fromInterior -->
+    <div id="fields-fromInterior" class="fields" style="display:none;">
+      <div class="xy-row">
+        <div class="xy-field"><label>Interior angle (°)</label><input type="text" id="fi_a" placeholder="e.g. 150"></div>
+      </div>
+      <div class="hint">Assumes a <b>regular</b> polygon (every interior angle equal to this value).</div>
+    </div>
+
+    <!-- mode: fromExterior -->
+    <div id="fields-fromExterior" class="fields" style="display:none;">
+      <div class="xy-row">
+        <div class="xy-field"><label>Exterior angle (°)</label><input type="text" id="fe_a" placeholder="e.g. 30"></div>
+      </div>
+      <div class="hint">Assumes a <b>regular</b> polygon (every exterior angle equal to this value).</div>
+    </div>
+
+    <div class="error" id="errorBox"></div>
+    <button class="calc-btn" id="calcBtn">Calculate &amp; Show Process</button>
+  </div>
+
+  <div class="card" id="resultCard">
+    <div class="result-expr" id="resultExpr"></div>
+    <div class="result-big" id="resultBig"></div>
+    <div class="result-sub" id="resultSub"></div>
+    <div class="poly-svg-wrap" id="svgWrap"></div>
+    <div id="stepsContainer"></div>
+  </div>
+
+  <footer>Interactive Math &amp; Physics Lab — Polygon Angle Calculator</footer>
+</div>
+
+<script>
+/* ===== helpers ===== */
+function parseNum(str){
+  str = (str||'').trim();
+  if(!/^-?\d+(\.\d+)?$/.test(str)) return null;
+  return Number(str);
+}
+function fmtNum(n, d=6){
+  if(Number.isInteger(n)) return String(n);
+  let s = n.toFixed(d);
+  s = s.replace(/0+$/,'').replace(/\.$/,'');
+  return s;
+}
+function sub(label, html){ return `<div class="step-card"><div class="step-head"><span class="lbl">${label}</span></div>${html}</div>`; }
+
+const POLY_NAMES = {3:'Triangle',4:'Quadrilateral',5:'Pentagon',6:'Hexagon',7:'Heptagon',8:'Octagon',
+  9:'Nonagon',10:'Decagon',11:'Hendecagon',12:'Dodecagon',15:'Pentadecagon',20:'Icosagon'};
+function polyName(n){
+  if(POLY_NAMES[n]) return POLY_NAMES[n];
+  return `${n}-gon`;
+}
+
+function drawRegularPolygon(n){
+  n = Math.max(3, Math.min(20, Math.round(n)));
+  const size=180, cx=size/2, cy=size/2, r=size/2-14;
+  let pts=[];
+  for(let i=0;i<n;i++){
+    const ang = -Math.PI/2 + i*2*Math.PI/n;
+    pts.push([cx+r*Math.cos(ang), cy+r*Math.sin(ang)]);
+  }
+  const pointsAttr = pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+    <polygon points="${pointsAttr}" fill="rgba(94,225,200,0.12)" stroke="var(--accent)" stroke-width="2"/>
+  </svg>`;
+}
+
+/* ===== mode toggle ===== */
+let currentMode = 'fromSides';
+document.getElementById('modeRow').addEventListener('click', e=>{
+  const btn = e.target.closest('.mode-btn'); if(!btn) return;
+  document.querySelectorAll('.mode-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active'); currentMode = btn.dataset.mode;
+  document.querySelectorAll('.fields').forEach(f=> f.style.display='none');
+  document.getElementById('fields-'+currentMode).style.display='';
+  document.getElementById('errorBox').style.display='none';
+});
+
+function showError(msg){
+  const box = document.getElementById('errorBox');
+  box.textContent = msg; box.style.display='block';
+  document.getElementById('resultCard').style.display='none';
+}
+
+function calculate(){
+  document.getElementById('errorBox').style.display='none';
+  const stepsContainer = document.getElementById('stepsContainer');
+  stepsContainer.innerHTML='';
+  document.getElementById('svgWrap').innerHTML='';
+  const title = document.createElement('div');
+  title.className='step-title';
+  title.textContent = 'Process';
+  stepsContainer.appendChild(title);
+
+  let resultBigText, resultSubText='', resultExprText, nForDrawing=null;
+
+  if(currentMode==='fromSides'){
+    const n = parseNum(document.getElementById('fs_n').value);
+    if(n===null){ showError('Please enter a valid number of sides.'); return; }
+    if(!Number.isInteger(n) || n<3){ showError('Number of sides must be a whole number, 3 or greater.'); return; }
+
+    stepsContainer.insertAdjacentHTML('beforeend', sub('Formula — sum of interior angles', `<div class="formula">S = (n − 2) × 180°</div>`));
+    const S = (n-2)*180;
+    stepsContainer.insertAdjacentHTML('beforeend', sub('Substitute n', `<div class="div-lines">S = (${n} − 2) × 180 = ${n-2} × 180 = ${fmtNum(S,6)}°</div>`));
+
+    const each = S/n;
+    stepsContainer.insertAdjacentHTML('beforeend', sub('Each interior angle (regular polygon)', `<div class="formula">interior = S / n</div><div class="div-lines">interior = ${fmtNum(S,6)} / ${n} = ${fmtNum(each,6)}°</div>`));
+
+    const eachExt = 360/n;
+    stepsContainer.insertAdjacentHTML('beforeend', sub('Each exterior angle (regular polygon)', `<div class="formula">exterior = 360° / n  =  180° − interior</div><div class="div-lines">exterior = 360 / ${n} = ${fmtNum(eachExt,6)}°
+check: 180 − ${fmtNum(each,6)} = ${fmtNum(180-each,6)}°</div>`));
+
+    stepsContainer.insertAdjacentHTML('beforeend', sub('Sum of exterior angles (any convex polygon)', `<div class="div-lines">n × exterior = ${n} × ${fmtNum(eachExt,6)} = ${fmtNum(n*eachExt,6)}° — always 360°, for every convex polygon regardless of n.</div>`));
+
+    resultBigText = `S = ${fmtNum(S,6)}°`;
+    resultSubText = `${polyName(n)} (n=${n}) — each interior ${fmtNum(each,6)}°, each exterior ${fmtNum(eachExt,6)}°`;
+    resultExprText = `Interior angle sum for n = ${n} sides =`;
+    nForDrawing = n;
+
+  } else if(currentMode==='fromInterior'){
+    const a = parseNum(document.getElementById('fi_a').value);
+    if(a===null){ showError('Please enter a valid interior angle.'); return; }
+    if(a<=0 || a>=180){ showError('An interior angle of a convex polygon must be strictly between 0° and 180°.'); return; }
+
+    const ext = 180-a;
+    stepsContainer.insertAdjacentHTML('beforeend', sub('Find the exterior angle', `<div class="formula">exterior = 180° − interior</div><div class="div-lines">exterior = 180 − ${a} = ${fmtNum(ext,6)}°</div>`));
+
+    const n = 360/ext;
+    stepsContainer.insertAdjacentHTML('beforeend', sub('Solve for n (exterior angles sum to 360°)', `<div class="formula">n = 360° / exterior</div><div class="div-lines">n = 360 / ${fmtNum(ext,6)} = ${fmtNum(n,6)}</div>`));
+
+    const nRound = Math.round(n);
+    const isValid = Math.abs(n-nRound) < 1e-6 && nRound>=3;
+    let warnHtml='';
+    if(!isValid){
+      warnHtml = `<div class="warn-box" style="display:block;">n = ${fmtNum(n,6)} is not a whole number ≥ 3, so no regular polygon has exactly this interior angle. Showing the nearest whole n = ${Math.max(3,nRound)} for reference.</div>`;
+    }
+    stepsContainer.insertAdjacentHTML('beforeend', warnHtml);
+
+    const nUse = Math.max(3, nRound);
+    const S = (nUse-2)*180;
+    stepsContainer.insertAdjacentHTML('beforeend', sub('Check with the interior-sum formula', `<div class="div-lines">S = (n − 2) × 180 = (${nUse} − 2) × 180 = ${fmtNum(S,6)}°
+S / n = ${fmtNum(S,6)} / ${nUse} = ${fmtNum(S/nUse,6)}°</div>`));
+
+    resultBigText = isValid ? `n = ${nUse}` : `n ≈ ${fmtNum(n,6)}`;
+    resultSubText = isValid ? `${polyName(nUse)} — exterior angle ${fmtNum(ext,6)}°, interior sum ${fmtNum(S,6)}°` : `not an exact regular polygon`;
+    resultExprText = `Number of sides for interior angle ${a}° =`;
+    if(isValid) nForDrawing = nUse;
+
+  } else if(currentMode==='fromExterior'){
+    const a = parseNum(document.getElementById('fe_a').value);
+    if(a===null){ showError('Please enter a valid exterior angle.'); return; }
+    if(a<=0 || a>=180){ showError('An exterior angle of a convex polygon must be strictly between 0° and 180°.'); return; }
+
+    const n = 360/a;
+    stepsContainer.insertAdjacentHTML('beforeend', sub('Solve for n', `<div class="formula">n = 360° / exterior</div><div class="div-lines">n = 360 / ${a} = ${fmtNum(n,6)}</div>`));
+
+    const nRound = Math.round(n);
+    const isValid = Math.abs(n-nRound) < 1e-6 && nRound>=3;
+    let warnHtml='';
+    if(!isValid){
+      warnHtml = `<div class="warn-box" style="display:block;">n = ${fmtNum(n,6)} is not a whole number ≥ 3, so no regular polygon has exactly this exterior angle. Showing the nearest whole n = ${Math.max(3,nRound)} for reference.</div>`;
+    }
+    stepsContainer.insertAdjacentHTML('beforeend', warnHtml);
+
+    const nUse = Math.max(3, nRound);
+    const interior = 180-a;
+    const S = (nUse-2)*180;
+    stepsContainer.insertAdjacentHTML('beforeend', sub('Corresponding interior angle', `<div class="formula">interior = 180° − exterior</div><div class="div-lines">interior = 180 − ${a} = ${fmtNum(interior,6)}°</div>`));
+    stepsContainer.insertAdjacentHTML('beforeend', sub('Check with the interior-sum formula', `<div class="div-lines">S = (n − 2) × 180 = (${nUse} − 2) × 180 = ${fmtNum(S,6)}°
+n × interior = ${nUse} × ${fmtNum(interior,6)} = ${fmtNum(nUse*interior,6)}°</div>`));
+
+    resultBigText = isValid ? `n = ${nUse}` : `n ≈ ${fmtNum(n,6)}`;
+    resultSubText = isValid ? `${polyName(nUse)} — interior angle ${fmtNum(interior,6)}°, interior sum ${fmtNum(S,6)}°` : `not an exact regular polygon`;
+    resultExprText = `Number of sides for exterior angle ${a}° =`;
+    if(isValid) nForDrawing = nUse;
+  }
+
+  document.getElementById('resultExpr').textContent = resultExprText;
+  document.getElementById('resultBig').textContent = resultBigText;
+  document.getElementById('resultSub').textContent = resultSubText;
+  if(nForDrawing){
+    document.getElementById('svgWrap').innerHTML = drawRegularPolygon(nForDrawing);
+  }
+  document.getElementById('resultCard').style.display='block';
+  document.getElementById('resultCard').scrollIntoView({behavior:'smooth', block:'start'});
+}
+document.getElementById('calcBtn').onclick = calculate;
+</script>
+</body>
+</html>

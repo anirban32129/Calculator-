@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coordinate Geometry Calculator — Distance & Angle (2D & 3D)</title>
+<meta name="description" content="Find the distance between two coordinates, or the angle at a vertex formed by three points, in 2D or 3D — with full step-by-step working and a plotted graph.">
+<link rel="canonical" href="https://example.com/distance_calculator.html">
+<style>
+  :root{
+    --bg:#0b0f1a; --panel:#131a2b; --panel2:#0f1524; --panel3:#0c1220; --border:#232c42;
+    --accent:#5ee1c8; --accent2:#7c9bff; --danger:#ff6b6b; --warn:#ffcf5c;
+    --text:#e8ecf7; --dim:#8b96b3; --mono:'SFMono-Regular',Consolas,'Roboto Mono',monospace;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    background:radial-gradient(1200px 600px at 50% -10%, #182238 0%, var(--bg) 60%);
+    color:var(--text); padding:16px; min-height:100vh;
+  }
+  .wrap{max-width:740px; margin:0 auto;}
+  h1{font-size:1.35rem; margin:4px 0 2px; text-align:center;}
+  .sub{color:var(--dim); text-align:center; font-size:0.85rem; margin-bottom:18px;}
+  .card{background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:14px; box-shadow:0 4px 20px rgba(0,0,0,0.25);}
+  .mode-tabs{display:flex; gap:8px; margin-bottom:14px;}
+  .mode-tab{
+    flex:1; padding:11px 6px; border-radius:10px; border:1px solid var(--border);
+    background:var(--panel2); color:var(--dim); font-family:var(--mono); font-size:0.82rem;
+    font-weight:700; cursor:pointer; transition:background .15s,color .15s;
+  }
+  .mode-tab.active{background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#08101c; border-color:transparent;}
+  .point-row{display:flex; gap:14px; flex-wrap:wrap; margin-bottom:6px;}
+  .point-box{flex:1; min-width:170px; background:var(--panel2); border:1px solid var(--border); border-radius:12px; padding:12px;}
+  .point-box.vertex{border-color:var(--warn);}
+  .point-title{font-family:var(--mono); font-size:0.85rem; color:var(--accent2); margin-bottom:8px; font-weight:700;}
+  .point-box.vertex .point-title{color:var(--warn);}
+  .xy-row{display:flex; gap:8px;}
+  .xy-field{flex:1;}
+  .xy-field label{display:block; font-size:0.78rem; color:var(--dim); margin-bottom:4px; font-family:var(--mono);}
+  .xy-field input{
+    width:100%; background:var(--panel3); border:1px solid var(--border); border-radius:10px;
+    padding:10px 6px; color:var(--text); font-size:1rem; font-family:var(--mono); text-align:center;
+  }
+  .xy-field input:focus{outline:none; border-color:var(--accent);}
+  .toggle-row{display:flex; align-items:center; gap:8px; margin:12px 0 4px; font-size:0.88rem; color:var(--dim);}
+  .toggle-row input{width:16px; height:16px; accent-color:var(--accent);}
+  .hint{color:var(--dim); font-size:0.78rem; margin:6px 0 4px;}
+  .calc-btn{
+    width:100%; padding:13px; margin-top:14px; border:none; border-radius:12px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#08101c;
+    font-size:1.05rem; font-weight:700; cursor:pointer;
+  }
+  .error{color:var(--danger); font-size:0.88rem; margin-top:8px; display:none;}
+  #resultCard{display:none;}
+  .result-expr{color:var(--dim); text-align:center; font-family:var(--mono); font-size:0.88rem; margin-bottom:6px;}
+  .result-big{font-family:var(--mono); font-size:1.7rem; text-align:center; color:var(--accent); word-break:break-word; padding:4px 0;}
+  .result-sub{color:var(--dim); text-align:center; font-family:var(--mono); font-size:0.85rem; margin-bottom:10px;}
+  .step-title{font-size:0.95rem; font-weight:700; color:var(--accent2); margin:0 0 8px;}
+  .step-card{background:var(--panel2); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:10px;}
+  .step-head{font-family:var(--mono); font-size:0.92rem; color:var(--text); margin-bottom:8px;}
+  .step-head .lbl{color:var(--dim); display:block; font-size:0.78rem; margin-bottom:2px;}
+  .formula{color:var(--warn); font-family:var(--mono); font-size:0.9rem; margin-bottom:6px; padding:6px 8px; background:var(--panel3); border-radius:8px;}
+  .div-lines{font-family:var(--mono); font-size:0.9rem; line-height:1.6; white-space:pre-wrap;}
+  table.iter{border-collapse:collapse; font-family:var(--mono); font-size:0.85rem; width:100%; margin-top:4px;}
+  table.iter th, table.iter td{border:1px solid var(--border); padding:5px 8px; text-align:center;}
+  table.iter th{color:var(--accent2); background:var(--panel3);}
+  .svg-wrap{background:var(--panel2); border:1px solid var(--border); border-radius:12px; padding:8px; margin-bottom:10px;}
+  footer{text-align:center; color:var(--dim); font-size:0.75rem; margin-top:22px; padding-bottom:20px;}
+  a.back{color:var(--accent2); text-decoration:none; font-size:0.82rem;}
+
+  .site-nav{
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    max-width:740px; margin:0 auto 14px; padding:0 0 12px;
+    border-bottom:1px solid var(--border);
+  }
+  .site-nav a.site-nav-logo{ color:var(--accent2); text-decoration:none; font-weight:700; font-size:0.95rem; font-family:var(--mono); }
+  .site-nav .site-nav-current{ color:var(--dim); font-size:0.8rem; font-family:var(--mono); text-align:right; }
+</style>
+</head>
+<body>
+<header class="site-nav"><a href="index.html" class="site-nav-logo">🧮 Calculator Suite</a><span class="site-nav-current">Coordinate Geometry</span></header>
+<div class="wrap">
+  <h1>📐 Coordinate Geometry Calculator</h1>
+  <div class="sub">Distance between two points, or the angle at a vertex formed by three points — 2D or 3D, every step shown.</div>
+
+  <div class="card">
+    <div class="mode-tabs">
+      <button class="mode-tab active" id="tabDistance" type="button">📏 Distance (2 points)</button>
+      <button class="mode-tab" id="tabAngle" type="button">📐 Angle (3 points)</button>
+    </div>
+
+    <div id="distancePoints">
+      <div class="point-row">
+        <div class="point-box">
+          <div class="point-title">Point A</div>
+          <div class="xy-row">
+            <div class="xy-field"><label>x₁</label><input id="x1" type="text" inputmode="decimal" placeholder="0"></div>
+            <div class="xy-field"><label>y₁</label><input id="y1" type="text" inputmode="decimal" placeholder="0"></div>
+            <div class="xy-field" id="z1Field" style="display:none;"><label>z₁</label><input id="z1" type="text" inputmode="decimal" placeholder="0"></div>
+          </div>
+        </div>
+        <div class="point-box">
+          <div class="point-title">Point B</div>
+          <div class="xy-row">
+            <div class="xy-field"><label>x₂</label><input id="x2" type="text" inputmode="decimal" placeholder="0"></div>
+            <div class="xy-field"><label>y₂</label><input id="y2" type="text" inputmode="decimal" placeholder="0"></div>
+            <div class="xy-field" id="z2Field" style="display:none;"><label>z₂</label><input id="z2" type="text" inputmode="decimal" placeholder="0"></div>
+          </div>
+        </div>
+      </div>
+      <label class="toggle-row"><input type="checkbox" id="is3D"> Include a z-coordinate (3D distance)</label>
+      <div class="hint">Numbers may be negative or decimal, e.g. -3, 4.5.</div>
+    </div>
+
+    <div id="anglePoints" style="display:none;">
+      <div class="point-row">
+        <div class="point-box">
+          <div class="point-title">Point A</div>
+          <div class="xy-row">
+            <div class="xy-field"><label>x</label><input id="xA" type="text" inputmode="decimal" placeholder="0"></div>
+            <div class="xy-field"><label>y</label><input id="yA" type="text" inputmode="decimal" placeholder="0"></div>
+            <div class="xy-field" id="zAField" style="display:none;"><label>z</label><input id="zA" type="text" inputmode="decimal" placeholder="0"></div>
+          </div>
+        </div>
+        <div class="point-box vertex">
+          <div class="point-title">Point B — vertex</div>
+          <div class="xy-row">
+            <div class="xy-field"><label>x</label><input id="xB" type="text" inputmode="decimal" placeholder="0"></div>
+            <div class="xy-field"><label>y</label><input id="yB" type="text" inputmode="decimal" placeholder="0"></div>
+            <div class="xy-field" id="zBField" style="display:none;"><label>z</label><input id="zB" type="text" inputmode="decimal" placeholder="0"></div>
+          </div>
+        </div>
+        <div class="point-box">
+          <div class="point-title">Point C</div>
+          <div class="xy-row">
+            <div class="xy-field"><label>x</label><input id="xC" type="text" inputmode="decimal" placeholder="0"></div>
+            <div class="xy-field"><label>y</label><input id="yC" type="text" inputmode="decimal" placeholder="0"></div>
+            <div class="xy-field" id="zCField" style="display:none;"><label>z</label><input id="zC" type="text" inputmode="decimal" placeholder="0"></div>
+          </div>
+        </div>
+      </div>
+      <label class="toggle-row"><input type="checkbox" id="is3DAngle"> Include a z-coordinate (3D angle)</label>
+      <div class="hint">∠ABC is measured at vertex B, between rays BA and BC. Numbers may be negative or decimal.</div>
+    </div>
+
+    <div class="error" id="errorBox"></div>
+    <button class="calc-btn" id="calcBtn">Calculate &amp; Show Process</button>
+  </div>
+
+  <div class="card" id="resultCard">
+    <div class="result-expr" id="resultExpr"></div>
+    <div class="result-big" id="resultBig"></div>
+    <div class="result-sub" id="resultSub"></div>
+    <div id="plotContainer"></div>
+    <div id="stepsContainer"></div>
+  </div>
+
+  <footer>Interactive Math &amp; Physics Lab — Coordinate Geometry Calculator</footer>
+</div>
+
+<script>
+/* ===== parsing ===== */
+function parseNum(str){
+  str = str.trim();
+  if(str==='') return null;
+  if(!/^-?\d+(\.\d+)?$/.test(str)) return null;
+  return Number(str);
+}
+function isIntegerStr(str){ return /^-?\d+$/.test(str.trim()); }
+
+/* ===== BigInt helpers for exact integer case ===== */
+function isqrtBig(n){
+  if(n<0n) return null;
+  if(n<2n) return n;
+  let x0=n, x1=(x0+1n)/2n;
+  while(x1<x0){ x0=x1; x1=(x0+n/x0)/2n; }
+  return x0;
+}
+function primeFactorExponents(n){
+  const grouped = {};
+  let remaining = n, divisor = 2n;
+  if(remaining===1n) return grouped;
+  while(remaining>1n){
+    if(remaining % divisor === 0n){
+      grouped[divisor.toString()] = (grouped[divisor.toString()]||0)+1;
+      remaining /= divisor;
+    } else {
+      divisor += (divisor===2n?1n:2n);
+    }
+    if(divisor*divisor>remaining && remaining>1n){
+      grouped[remaining.toString()] = (grouped[remaining.toString()]||0)+1;
+      remaining = 1n;
+    }
+  }
+  return grouped;
+}
+function simplifyRadical(S){ // S: BigInt >= 0. returns {outside, inside}
+  if(S===0n) return {outside:0n, inside:1n};
+  const grouped = primeFactorExponents(S);
+  let outside = 1n, inside = 1n;
+  Object.entries(grouped).forEach(([p,e])=>{
+    const pb = BigInt(p);
+    const pairs = Math.floor(e/2), remOdd = e%2;
+    for(let i=0;i<pairs;i++) outside *= pb;
+    if(remOdd) inside *= pb;
+  });
+  return {outside, inside};
+}
+
+/* ===== decimal Newton's-method sqrt with visible iterations ===== */
+function newtonSqrtSteps(S, iterations=6){
+  if(S===0) return {steps:[], value:0};
+  let x = S>1 ? S/2 : 1;
+  if(x===0) x = 1;
+  const rows = [];
+  for(let i=0;i<iterations;i++){
+    const next = 0.5*(x + S/x);
+    rows.push({i:i+1, xPrev:x, xNext:next});
+    x = next;
+  }
+  return {steps:rows, value:x};
+}
+function fmtNum(n, d=6){
+  if(Number.isInteger(n)) return String(n);
+  let s = n.toFixed(d);
+  s = s.replace(/0+$/,'').replace(/\.$/,'');
+  return s;
+}
+
+/* ===== step builder ===== */
+function sub(label, html){ return `<div class="step-card"><div class="step-head"><span class="lbl">${label}</span></div>${html}</div>`; }
+
+/* ===== SVG plot: distance (2D only) ===== */
+function buildPlot(x1,y1,x2,y2){
+  const pad = 1.5;
+  const minX = Math.min(x1,x2)-pad, maxX = Math.max(x1,x2)+pad;
+  const minY = Math.min(y1,y2)-pad, maxY = Math.max(y1,y2)+pad;
+  const w = 320, h = 260;
+  const sx = v => ((v-minX)/(maxX-minX))*w;
+  const sy = v => h - ((v-minY)/(maxY-minY))*h;
+
+  let grid = '';
+  const stepX = Math.max(1, Math.round((maxX-minX)/8));
+  const stepY = Math.max(1, Math.round((maxY-minY)/6));
+  for(let gx=Math.ceil(minX/stepX)*stepX; gx<=maxX; gx+=stepX){
+    grid += `<line x1="${sx(gx)}" y1="0" x2="${sx(gx)}" y2="${h}" stroke="#232c42" stroke-width="1"/>`;
+  }
+  for(let gy=Math.ceil(minY/stepY)*stepY; gy<=maxY; gy+=stepY){
+    grid += `<line x1="0" y1="${sy(gy)}" x2="${w}" y2="${sy(gy)}" stroke="#232c42" stroke-width="1"/>`;
+  }
+  let axes = '';
+  if(minX<=0 && maxX>=0) axes += `<line x1="${sx(0)}" y1="0" x2="${sx(0)}" y2="${h}" stroke="#8b96b3" stroke-width="1.4"/>`;
+  if(minY<=0 && maxY>=0) axes += `<line x1="0" y1="${sy(0)}" x2="${w}" y2="${sy(0)}" stroke="#8b96b3" stroke-width="1.4"/>`;
+
+  const ax=sx(x1), ay=sy(y1), bx=sx(x2), by=sy(y2);
+  const legs = `<line x1="${ax}" y1="${ay}" x2="${bx}" y2="${ay}" stroke="#7c9bff" stroke-width="1.4" stroke-dasharray="4,3"/>
+                <line x1="${bx}" y1="${ay}" x2="${bx}" y2="${by}" stroke="#7c9bff" stroke-width="1.4" stroke-dasharray="4,3"/>`;
+  const seg = `<line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="#5ee1c8" stroke-width="2.2"/>`;
+  const pts = `<circle cx="${ax}" cy="${ay}" r="4.5" fill="#5ee1c8"/><circle cx="${bx}" cy="${by}" r="4.5" fill="#5ee1c8"/>`;
+  const labels = `<text x="${ax+6}" y="${ay-6}" fill="#e8ecf7" font-size="12" font-family="monospace">A(${fmtNum(x1)}, ${fmtNum(y1)})</text>
+                  <text x="${bx+6}" y="${by-6}" fill="#e8ecf7" font-size="12" font-family="monospace">B(${fmtNum(x2)}, ${fmtNum(y2)})</text>`;
+
+  return `<div class="svg-wrap"><svg viewBox="0 0 ${w} ${h}" width="100%" height="auto">
+    ${grid}${axes}${legs}${seg}${pts}${labels}
+  </svg></div>`;
+}
+
+/* ===== SVG plot: angle at vertex B (2D only) ===== */
+function buildAnglePlot(Ax,Ay,Bx,By,Cx,Cy, thetaDeg){
+  const pad = 1.5;
+  const minX = Math.min(Ax,Bx,Cx)-pad, maxX = Math.max(Ax,Bx,Cx)+pad;
+  const minY = Math.min(Ay,By,Cy)-pad, maxY = Math.max(Ay,By,Cy)+pad;
+  const w = 320, h = 260;
+  const sx = v => ((v-minX)/(maxX-minX))*w;
+  const sy = v => h - ((v-minY)/(maxY-minY))*h;
+
+  let grid = '';
+  const stepX = Math.max(1, Math.round((maxX-minX)/8));
+  const stepY = Math.max(1, Math.round((maxY-minY)/6));
+  for(let gx=Math.ceil(minX/stepX)*stepX; gx<=maxX; gx+=stepX){
+    grid += `<line x1="${sx(gx)}" y1="0" x2="${sx(gx)}" y2="${h}" stroke="#232c42" stroke-width="1"/>`;
+  }
+  for(let gy=Math.ceil(minY/stepY)*stepY; gy<=maxY; gy+=stepY){
+    grid += `<line x1="0" y1="${sy(gy)}" x2="${w}" y2="${sy(gy)}" stroke="#232c42" stroke-width="1"/>`;
+  }
+  let axes = '';
+  if(minX<=0 && maxX>=0) axes += `<line x1="${sx(0)}" y1="0" x2="${sx(0)}" y2="${h}" stroke="#8b96b3" stroke-width="1.4"/>`;
+  if(minY<=0 && maxY>=0) axes += `<line x1="0" y1="${sy(0)}" x2="${w}" y2="${sy(0)}" stroke="#8b96b3" stroke-width="1.4"/>`;
+
+  const ax=sx(Ax), ay=sy(Ay), bx=sx(Bx), by=sy(By), cx=sx(Cx), cy=sy(Cy);
+
+  const rayBA = `<line x1="${bx}" y1="${by}" x2="${ax}" y2="${ay}" stroke="#5ee1c8" stroke-width="2.2"/>`;
+  const rayBC = `<line x1="${bx}" y1="${by}" x2="${cx}" y2="${cy}" stroke="#5ee1c8" stroke-width="2.2"/>`;
+  const chord = `<line x1="${ax}" y1="${ay}" x2="${cx}" y2="${cy}" stroke="#7c9bff" stroke-width="1.2" stroke-dasharray="4,3"/>`;
+  const pts = `<circle cx="${ax}" cy="${ay}" r="4.5" fill="#5ee1c8"/><circle cx="${bx}" cy="${by}" r="5" fill="#ffcf5c"/><circle cx="${cx}" cy="${cy}" r="4.5" fill="#5ee1c8"/>`;
+  const labels = `<text x="${ax+6}" y="${ay-6}" fill="#e8ecf7" font-size="12" font-family="monospace">A(${fmtNum(Ax)}, ${fmtNum(Ay)})</text>
+                  <text x="${bx+6}" y="${by-6}" fill="#ffcf5c" font-size="12" font-family="monospace">B(${fmtNum(Bx)}, ${fmtNum(By)})</text>
+                  <text x="${cx+6}" y="${cy-6}" fill="#e8ecf7" font-size="12" font-family="monospace">C(${fmtNum(Cx)}, ${fmtNum(Cy)})</text>`;
+
+  // small arc at vertex B showing the angle
+  let arc = '';
+  const vBA = {x:ax-bx, y:ay-by}, vBC = {x:cx-bx, y:cy-by};
+  const lenBA = Math.hypot(vBA.x, vBA.y), lenBC = Math.hypot(vBC.x, vBC.y);
+  if(lenBA>0 && lenBC>0){
+    const r = Math.max(16, Math.min(30, Math.min(lenBA,lenBC)*0.4));
+    const uBA = {x:vBA.x/lenBA, y:vBA.y/lenBA}, uBC = {x:vBC.x/lenBC, y:vBC.y/lenBC};
+    const p1 = {x:bx+uBA.x*r, y:by+uBA.y*r};
+    const p2 = {x:bx+uBC.x*r, y:by+uBC.y*r};
+    const cross = uBA.x*uBC.y - uBA.y*uBC.x;
+    const sweep = cross > 0 ? 1 : 0;
+    const largeArc = thetaDeg > 180 ? 1 : 0;
+    arc = `<path d="M ${p1.x} ${p1.y} A ${r} ${r} 0 ${largeArc} ${sweep} ${p2.x} ${p2.y}" fill="none" stroke="#ffcf5c" stroke-width="2"/>`;
+  }
+
+  return `<div class="svg-wrap"><svg viewBox="0 0 ${w} ${h}" width="100%" height="auto">
+    ${grid}${axes}${chord}${rayBA}${rayBC}${arc}${pts}${labels}
+  </svg></div>`;
+}
+
+/* ===== UI: mode switching ===== */
+let currentMode = 'distance';
+const tabDistance = document.getElementById('tabDistance');
+const tabAngle = document.getElementById('tabAngle');
+const distancePoints = document.getElementById('distancePoints');
+const anglePoints = document.getElementById('anglePoints');
+
+function setMode(mode){
+  currentMode = mode;
+  tabDistance.classList.toggle('active', mode==='distance');
+  tabAngle.classList.toggle('active', mode==='angle');
+  distancePoints.style.display = mode==='distance' ? '' : 'none';
+  anglePoints.style.display = mode==='angle' ? '' : 'none';
+  document.getElementById('errorBox').style.display = 'none';
+  document.getElementById('resultCard').style.display = 'none';
+}
+tabDistance.addEventListener('click', ()=>setMode('distance'));
+tabAngle.addEventListener('click', ()=>setMode('angle'));
+
+const is3DCheck = document.getElementById('is3D');
+is3DCheck.addEventListener('change', ()=>{
+  document.getElementById('z1Field').style.display = is3DCheck.checked ? '' : 'none';
+  document.getElementById('z2Field').style.display = is3DCheck.checked ? '' : 'none';
+});
+const is3DAngleCheck = document.getElementById('is3DAngle');
+is3DAngleCheck.addEventListener('change', ()=>{
+  document.getElementById('zAField').style.display = is3DAngleCheck.checked ? '' : 'none';
+  document.getElementById('zBField').style.display = is3DAngleCheck.checked ? '' : 'none';
+  document.getElementById('zCField').style.display = is3DAngleCheck.checked ? '' : 'none';
+});
+
+function showError(msg){
+  const box = document.getElementById('errorBox');
+  box.textContent = msg; box.style.display='block';
+  document.getElementById('resultCard').style.display='none';
+}
+
+/* ===== Distance calculation (unchanged logic) ===== */
+function calculateDistance(){
+  const is3D = is3DCheck.checked;
+  const ids = is3D ? ['x1','y1','z1','x2','y2','z2'] : ['x1','y1','x2','y2'];
+  const raws = {};
+  for(const id of ids) raws[id] = document.getElementById(id).value.trim();
+  if(Object.values(raws).some(v=>v==='')){ showError('Please fill in every coordinate field.'); return; }
+  const nums = {};
+  for(const id of ids){ const n = parseNum(raws[id]); if(n===null){ showError(`"${raws[id]}" isn't a valid number.`); return; } nums[id]=n; }
+
+  const allInt = ids.every(id => isIntegerStr(raws[id]));
+
+  const stepsContainer = document.getElementById('stepsContainer');
+  stepsContainer.innerHTML='';
+  const title = document.createElement('div');
+  title.className='step-title';
+  title.textContent = 'Process';
+  stepsContainer.appendChild(title);
+
+  const dims = is3D ? ['x','y','z'] : ['x','y'];
+  const formulaText = is3D
+    ? 'd = √[ (x₂ − x₁)² + (y₂ − y₁)² + (z₂ − z₁)² ]'
+    : 'd = √[ (x₂ − x₁)² + (y₂ − y₁)² ]';
+  let html = `<div class="formula">${formulaText}</div><div class="div-lines">Derived from the Pythagorean theorem: the coordinate differences form the legs of a right triangle, and the distance is the hypotenuse.</div>`;
+  stepsContainer.appendChild(Object.assign(document.createElement('div'), {className:'step-card', innerHTML:`<div class="step-head"><span class="lbl">Formula</span></div>${html}`}));
+
+  const subVals = dims.map(d=>`(${nums[d+'2']} − ${nums[d+'1']})²`).join(' + ');
+  stepsContainer.insertAdjacentHTML('beforeend', sub('Substitute the coordinates', `<div class="div-lines">d = √[ ${subVals} ]</div>`));
+
+  const diffs = {};
+  let diffLines = '';
+  dims.forEach(d=>{ diffs[d] = nums[d+'2']-nums[d+'1']; diffLines += `${d}₂ − ${d}₁ = ${nums[d+'2']} − ${nums[d+'1']} = ${fmtNum(diffs[d])}\n`; });
+  stepsContainer.insertAdjacentHTML('beforeend', sub('Find each coordinate difference', `<div class="div-lines">${diffLines}</div>`));
+
+  let sqLines = '';
+  let sumFloat = 0;
+  dims.forEach(d=>{ const sq = diffs[d]*diffs[d]; sumFloat += sq; sqLines += `(${fmtNum(diffs[d])})² = ${fmtNum(sq)}\n`; });
+  stepsContainer.insertAdjacentHTML('beforeend', sub('Square each difference', `<div class="div-lines">${sqLines}</div>`));
+
+  const sumExpr = dims.map(d=>fmtNum(diffs[d]*diffs[d])).join(' + ');
+  stepsContainer.insertAdjacentHTML('beforeend', sub('Add the squares', `<div class="div-lines">${sumExpr} = ${fmtNum(sumFloat)}</div>`));
+
+  let resultBigText, resultSubText;
+
+  if(allInt){
+    const S = BigInt(Math.round(sumFloat));
+    const root = isqrtBig(S);
+    if(root*root===S){
+      resultBigText = `d = ${root}`;
+      resultSubText = '';
+      stepsContainer.insertAdjacentHTML('beforeend', sub('Take the square root', `<div class="div-lines">d = √${S} = ${root}   (a perfect square)</div>`));
+    } else {
+      const {outside, inside} = simplifyRadical(S);
+      const grouped = primeFactorExponents(S);
+      const expr = Object.entries(grouped).map(([p,e])=> e>1?`${p}^${e}`:`${p}`).join(' × ');
+      let radHtml = `<div class="div-lines">d = √${S}\nPrime factorization: ${S} = ${expr}</div>`;
+      if(outside>1n){
+        radHtml += `<div class="formula">d = ${outside}√${inside}</div>`;
+      } else {
+        radHtml += `<div class="formula">d = √${inside}   (already simplest form)</div>`;
+      }
+      stepsContainer.insertAdjacentHTML('beforeend', sub('Simplify the radical', radHtml));
+
+      const {steps:nsteps, value} = newtonSqrtSteps(Number(S));
+      let tbl = `<table class="iter"><tr><th>Iteration</th><th>xₙ</th><th>xₙ₊₁ = ½(xₙ + S/xₙ)</th></tr>`;
+      nsteps.forEach(r=> tbl += `<tr><td>${r.i}</td><td>${fmtNum(r.xPrev)}</td><td>${fmtNum(r.xNext,8)}</td></tr>`);
+      tbl += `</table>`;
+      stepsContainer.insertAdjacentHTML('beforeend', sub(`Decimal value via Newton's method (S = ${S})`, tbl));
+
+      resultBigText = outside>1n ? `d = ${outside}√${inside}` : `d = √${inside}`;
+      resultSubText = `≈ ${fmtNum(value,6)}`;
+    }
+  } else {
+    const S = sumFloat;
+    const {steps:nsteps, value} = newtonSqrtSteps(S);
+    let tbl = `<table class="iter"><tr><th>Iteration</th><th>xₙ</th><th>xₙ₊₁ = ½(xₙ + S/xₙ)</th></tr>`;
+    nsteps.forEach(r=> tbl += `<tr><td>${r.i}</td><td>${fmtNum(r.xPrev)}</td><td>${fmtNum(r.xNext,8)}</td></tr>`);
+    tbl += `</table>`;
+    stepsContainer.insertAdjacentHTML('beforeend', sub(`Take the square root via Newton's method (S = ${fmtNum(S)})`, tbl));
+    resultBigText = `d ≈ ${fmtNum(value,6)}`;
+    resultSubText = '';
+  }
+
+  document.getElementById('resultExpr').textContent = formulaText + ' =';
+  document.getElementById('resultBig').textContent = resultBigText;
+  document.getElementById('resultSub').textContent = resultSubText;
+
+  const plotContainer = document.getElementById('plotContainer');
+  plotContainer.innerHTML = is3D ? '' : buildPlot(nums.x1, nums.y1, nums.x2, nums.y2);
+
+  document.getElementById('resultCard').style.display='block';
+  document.getElementById('resultCard').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+/* ===== Angle-between-3-points calculation (new) ===== */
+function classifyAngle(deg){
+  if(Math.abs(deg-90) < 1e-6) return 'Right angle (90°)';
+  if(Math.abs(deg-180) < 1e-6) return 'Straight angle (180°) — A, B, C are collinear';
+  if(deg < 90) return 'Acute angle (< 90°)';
+  if(deg < 180) return 'Obtuse angle (90°–180°)';
+  return '';
+}
+
+function calculateAngle(){
+  const is3D = is3DAngleCheck.checked;
+  const ids = is3D ? ['xA','yA','zA','xB','yB','zB','xC','yC','zC'] : ['xA','yA','xB','yB','xC','yC'];
+  const raws = {};
+  for(const id of ids) raws[id] = document.getElementById(id).value.trim();
+  if(Object.values(raws).some(v=>v==='')){ showError('Please fill in every coordinate field.'); return; }
+  const nums = {};
+  for(const id of ids){ const n = parseNum(raws[id]); if(n===null){ showError(`"${raws[id]}" isn't a valid number.`); return; } nums[id]=n; }
+
+  const dims = is3D ? ['x','y','z'] : ['x','y'];
+
+  const BA = {}, BC = {};
+  dims.forEach(d=>{ BA[d] = nums[d+'A'] - nums[d+'B']; BC[d] = nums[d+'C'] - nums[d+'B']; });
+
+  const magBA = Math.sqrt(dims.reduce((s,d)=>s+BA[d]*BA[d],0));
+  const magBC = Math.sqrt(dims.reduce((s,d)=>s+BC[d]*BC[d],0));
+  if(magBA===0 || magBC===0){ showError('Point A or C is the same as vertex B — the angle is undefined.'); return; }
+
+  const dot = dims.reduce((s,d)=>s+BA[d]*BC[d],0);
+  let cosTheta = dot/(magBA*magBC);
+  cosTheta = Math.max(-1, Math.min(1, cosTheta));
+  const thetaRad = Math.acos(cosTheta);
+  const thetaDeg = thetaRad*180/Math.PI;
+
+  const stepsContainer = document.getElementById('stepsContainer');
+  stepsContainer.innerHTML='';
+  const title = document.createElement('div');
+  title.className='step-title';
+  title.textContent = 'Process';
+  stepsContainer.appendChild(title);
+
+  const formulaText = 'cosθ = (BA · BC) / (|BA| |BC|)';
+  let fhtml = `<div class="formula">${formulaText}</div><div class="div-lines">θ = arccos(cosθ)\nθ is the angle ∠ABC at vertex B, between rays BA and BC (0° ≤ θ ≤ 180°).</div>`;
+  stepsContainer.appendChild(Object.assign(document.createElement('div'), {className:'step-card', innerHTML:`<div class="step-head"><span class="lbl">Formula</span></div>${fhtml}`}));
+
+  const baComps = dims.map(d=>`${d}A − ${d}B = ${nums[d+'A']} − ${nums[d+'B']} = ${fmtNum(BA[d])}`).join('\n');
+  const bcComps = dims.map(d=>`${d}C − ${d}B = ${nums[d+'C']} − ${nums[d+'B']} = ${fmtNum(BC[d])}`).join('\n');
+  stepsContainer.insertAdjacentHTML('beforeend', sub('Find the two vectors from the vertex B',
+    `<div class="div-lines">${baComps}\n→ BA = (${dims.map(d=>fmtNum(BA[d])).join(', ')})\n\n${bcComps}\n→ BC = (${dims.map(d=>fmtNum(BC[d])).join(', ')})</div>`));
+
+  const dotTerms = dims.map(d=>`(${fmtNum(BA[d])})(${fmtNum(BC[d])})`).join(' + ');
+  stepsContainer.insertAdjacentHTML('beforeend', sub('Dot product BA · BC',
+    `<div class="div-lines">BA · BC = ${dotTerms}\nBA · BC = ${fmtNum(dot)}</div>`));
+
+  const magBAterms = dims.map(d=>`(${fmtNum(BA[d])})²`).join(' + ');
+  const magBCterms = dims.map(d=>`(${fmtNum(BC[d])})²`).join(' + ');
+  stepsContainer.insertAdjacentHTML('beforeend', sub('Magnitudes of BA and BC',
+    `<div class="div-lines">|BA| = √[ ${magBAterms} ] = √${fmtNum(dims.reduce((s,d)=>s+BA[d]*BA[d],0))} = ${fmtNum(magBA,6)}\n|BC| = √[ ${magBCterms} ] = √${fmtNum(dims.reduce((s,d)=>s+BC[d]*BC[d],0))} = ${fmtNum(magBC,6)}</div>`));
+
+  stepsContainer.insertAdjacentHTML('beforeend', sub('Cosine of the angle',
+    `<div class="div-lines">cosθ = ${fmtNum(dot)} / (${fmtNum(magBA,6)} × ${fmtNum(magBC,6)})\ncosθ = ${fmtNum(dot)} / ${fmtNum(magBA*magBC,6)}\ncosθ = ${fmtNum(cosTheta,6)}</div>`));
+
+  const label = classifyAngle(thetaDeg);
+  stepsContainer.insertAdjacentHTML('beforeend', sub('Take the inverse cosine',
+    `<div class="div-lines">θ = arccos(${fmtNum(cosTheta,6)})\nθ ≈ ${fmtNum(thetaDeg,4)}°  (≈ ${fmtNum(thetaRad,6)} rad)${label? '\n'+label : ''}</div>`));
+
+  document.getElementById('resultExpr').textContent = '∠ABC =';
+  document.getElementById('resultBig').textContent = `${fmtNum(thetaDeg,4)}°`;
+  document.getElementById('resultSub').textContent = `≈ ${fmtNum(thetaRad,6)} rad${label? '  •  '+label : ''}`;
+
+  const plotContainer = document.getElementById('plotContainer');
+  plotContainer.innerHTML = is3D ? '' : buildAnglePlot(nums.xA, nums.yA, nums.xB, nums.yB, nums.xC, nums.yC, thetaDeg);
+
+  document.getElementById('resultCard').style.display='block';
+  document.getElementById('resultCard').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+document.getElementById('calcBtn').onclick = function(){
+  document.getElementById('errorBox').style.display='none';
+  if(currentMode === 'distance') calculateDistance();
+  else calculateAngle();
+};
+</script>
+</body>
+</html>

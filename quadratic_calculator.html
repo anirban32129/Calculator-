@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quadratic Equation Calculator — Roots, Discriminant, Graph</title>
+<meta name="description" content="Enter A, B, C for Ax² + Bx + C = 0 and get the discriminant, exact roots (real, repeated, or complex), Vieta's formulas, factored form, and a parabola graph, step by step.">
+<link rel="canonical" href="https://example.com/quadratic_calculator.html">
+<style>
+  :root{
+    --bg:#0b0f1a; --panel:#131a2b; --panel2:#0f1524; --panel3:#0c1220; --border:#232c42;
+    --accent:#5ee1c8; --accent2:#7c9bff; --danger:#ff6b6b; --warn:#ffcf5c;
+    --text:#e8ecf7; --dim:#8b96b3; --mono:'SFMono-Regular',Consolas,'Roboto Mono',monospace;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    background:radial-gradient(1200px 600px at 50% -10%, #182238 0%, var(--bg) 60%);
+    color:var(--text); padding:16px; min-height:100vh;
+  }
+  .wrap{max-width:740px; margin:0 auto;}
+  h1{font-size:1.35rem; margin:4px 0 2px; text-align:center;}
+  .sub{color:var(--dim); text-align:center; font-size:0.85rem; margin-bottom:18px;}
+  .card{background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:14px; box-shadow:0 4px 20px rgba(0,0,0,0.25);}
+  .eq-preview{
+    text-align:center; font-family:var(--mono); font-size:1.15rem; color:var(--accent);
+    background:var(--panel2); border:1px solid var(--border); border-radius:10px; padding:10px; margin-bottom:14px;
+  }
+  .xy-row{display:flex; gap:10px; margin-bottom:6px;}
+  .xy-field{flex:1;}
+  .xy-field label{display:block; font-size:0.78rem; color:var(--dim); margin-bottom:4px; font-family:var(--mono);}
+  .xy-field input{
+    width:100%; background:var(--panel2); border:1px solid var(--border); border-radius:10px;
+    padding:12px; color:var(--text); font-size:1.1rem; font-family:var(--mono); text-align:center;
+  }
+  .xy-field input:focus{outline:none; border-color:var(--accent);}
+  .hint{color:var(--dim); font-size:0.78rem; margin:8px 0 4px;}
+  .calc-btn{
+    width:100%; padding:13px; margin-top:14px; border:none; border-radius:12px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#08101c;
+    font-size:1.05rem; font-weight:700; cursor:pointer;
+  }
+  .error{color:var(--danger); font-size:0.88rem; margin-top:8px; display:none;}
+  #resultCard{display:none;}
+  .result-expr{color:var(--dim); text-align:center; font-family:var(--mono); font-size:0.88rem; margin-bottom:6px;}
+  .result-big{font-family:var(--mono); font-size:1.5rem; text-align:center; color:var(--accent); word-break:break-word; padding:4px 0;}
+  .result-sub{color:var(--dim); text-align:center; font-family:var(--mono); font-size:0.85rem; margin-bottom:8px;}
+  .step-title{font-size:0.95rem; font-weight:700; color:var(--accent2); margin:0 0 8px;}
+  .step-card{background:var(--panel2); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:10px;}
+  .step-head{font-family:var(--mono); font-size:0.92rem; color:var(--text); margin-bottom:8px;}
+  .step-head .lbl{color:var(--dim); display:block; font-size:0.78rem; margin-bottom:2px;}
+  .formula{color:var(--warn); font-family:var(--mono); font-size:0.9rem; margin-bottom:6px; padding:6px 8px; background:var(--panel3); border-radius:8px;}
+  .div-lines{font-family:var(--mono); font-size:0.9rem; line-height:1.6; white-space:pre-wrap;}
+  .svg-wrap{background:var(--panel2); border:1px solid var(--border); border-radius:12px; padding:8px; margin-bottom:10px;}
+  table.iter{border-collapse:collapse; font-family:var(--mono); font-size:0.85rem; width:100%; margin-top:4px;}
+  table.iter th, table.iter td{border:1px solid var(--border); padding:5px 8px; text-align:center;}
+  table.iter th{color:var(--accent2); background:var(--panel3);}
+  footer{text-align:center; color:var(--dim); font-size:0.75rem; margin-top:22px; padding-bottom:20px;}
+
+  .site-nav{
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    max-width:740px; margin:0 auto 14px; padding:0 0 12px;
+    border-bottom:1px solid var(--border);
+  }
+  .site-nav a.site-nav-logo{ color:var(--accent2); text-decoration:none; font-weight:700; font-size:0.95rem; font-family:var(--mono); }
+  .site-nav .site-nav-current{ color:var(--dim); font-size:0.8rem; font-family:var(--mono); text-align:right; }
+</style>
+</head>
+<body>
+<header class="site-nav"><a href="index.html" class="site-nav-logo">🧮 Calculator Suite</a><span class="site-nav-current">Quadratic Equation Calculator</span></header>
+<div class="wrap">
+  <h1>⌒ Quadratic Equation Calculator</h1>
+  <div class="sub">Enter A, B, C — get the discriminant, exact roots, Vieta's checks, and a graph.</div>
+
+  <div class="card">
+    <div class="eq-preview" id="eqPreview">A x² + B x + C = 0</div>
+    <div class="xy-row">
+      <div class="xy-field"><label>A</label><input id="aInput" type="text" placeholder="e.g. 1"></div>
+      <div class="xy-field"><label>B</label><input id="bInput" type="text" placeholder="e.g. -3"></div>
+      <div class="xy-field"><label>C</label><input id="cInput" type="text" placeholder="e.g. -4"></div>
+    </div>
+    <div class="hint">A cannot be 0. Numbers may be negative or decimal.</div>
+    <div class="error" id="errorBox"></div>
+    <button class="calc-btn" id="calcBtn">Solve &amp; Show Process</button>
+  </div>
+
+  <div class="card" id="resultCard">
+    <div class="result-expr" id="resultExpr"></div>
+    <div class="result-big" id="resultBig"></div>
+    <div class="result-sub" id="resultSub"></div>
+    <div id="plotContainer"></div>
+    <div id="stepsContainer"></div>
+  </div>
+
+  <footer>Interactive Math &amp; Physics Lab — Quadratic Equation Calculator</footer>
+</div>
+
+<script>
+/* ===== helpers ===== */
+function parseNum(str){
+  str = (str||'').trim();
+  if(!/^-?\d+(\.\d+)?$/.test(str)) return null;
+  return Number(str);
+}
+function fmtNum(n, d=6){
+  if(Number.isInteger(n)) return String(n);
+  let s = n.toFixed(d);
+  s = s.replace(/0+$/,'').replace(/\.$/,'');
+  return s;
+}
+function sub(label, html){ return `<div class="step-card"><div class="step-head"><span class="lbl">${label}</span></div>${html}</div>`; }
+
+/* ===== BigInt exact helpers ===== */
+function gcdBig(a,b){ a=a<0n?-a:a; b=b<0n?-b:b; while(b){ [a,b]=[b, a%b]; } return a || 1n; }
+function isqrtBig(n){
+  if(n<0n) return null;
+  if(n<2n) return n;
+  let x0=n, x1=(x0+1n)/2n;
+  while(x1<x0){ x0=x1; x1=(x0+n/x0)/2n; }
+  return x0;
+}
+function primeFactorExponents(n){
+  const grouped = {};
+  let remaining = n, divisor = 2n;
+  if(remaining===1n) return grouped;
+  while(remaining>1n){
+    if(remaining % divisor === 0n){
+      grouped[divisor.toString()] = (grouped[divisor.toString()]||0)+1;
+      remaining /= divisor;
+    } else {
+      divisor += (divisor===2n?1n:2n);
+    }
+    if(divisor*divisor>remaining && remaining>1n){
+      grouped[remaining.toString()] = (grouped[remaining.toString()]||0)+1;
+      remaining = 1n;
+    }
+  }
+  return grouped;
+}
+function simplifyRadical(S){ // S: BigInt >= 0
+  if(S===0n) return {outside:0n, inside:1n};
+  const grouped = primeFactorExponents(S);
+  let outside=1n, inside=1n;
+  Object.entries(grouped).forEach(([p,e])=>{
+    const pb=BigInt(p); const pairs=Math.floor(e/2), remOdd=e%2;
+    for(let i=0;i<pairs;i++) outside*=pb;
+    if(remOdd) inside*=pb;
+  });
+  return {outside, inside};
+}
+function newtonSqrt(S, iterations=10){
+  if(S===0) return 0;
+  let x = S>1?S/2:1;
+  for(let i=0;i<iterations;i++) x = 0.5*(x+S/x);
+  return x;
+}
+function fracStr(num, den){ // BigInt num, den (den can be negative -> normalize)
+  if(den<0n){ den=-den; num=-num; }
+  const g = gcdBig(num,den);
+  num/=g; den/=g;
+  return den===1n ? `${num}` : `${num}/${den}`;
+}
+function fracVal(num, den){ return num/den; } // both BigInt -> returns approx via Number conversion when needed
+
+/* ===== equation preview ===== */
+function updatePreview(){
+  const a = document.getElementById('aInput').value.trim() || 'A';
+  const b = document.getElementById('bInput').value.trim() || 'B';
+  const c = document.getElementById('cInput').value.trim() || 'C';
+  document.getElementById('eqPreview').textContent = `${a}x² + ${b}x + ${c} = 0`;
+}
+['aInput','bInput','cInput'].forEach(id=> document.getElementById(id).addEventListener('input', updatePreview));
+
+/* ===== SVG parabola plot ===== */
+function buildPlot(A,B,C, roots){
+  const vx = -B/(2*A);
+  const vy = A*vx*vx + B*vx + C;
+  let lo, hi;
+  if(roots && roots.length===2){
+    const r1=Math.min(roots[0],roots[1]), r2=Math.max(roots[0],roots[1]);
+    const span = Math.max(r2-r1, 1);
+    lo = r1 - span*0.4; hi = r2 + span*0.4;
+  } else {
+    const span = Math.max(Math.abs(vx)*0.8, Math.sqrt(Math.abs(C/A))||1, 2);
+    lo = vx - span; hi = vx + span;
+  }
+  const w=320, h=260, pad=28;
+  const xs=[]; const ys=[];
+  const N=60;
+  for(let i=0;i<=N;i++){
+    const x = lo + (hi-lo)*i/N;
+    xs.push(x); ys.push(A*x*x+B*x+C);
+  }
+  let yMin = Math.min(...ys, vy), yMax = Math.max(...ys, vy);
+  if(yMin===yMax){ yMin-=1; yMax+=1; }
+  const yPad = (yMax-yMin)*0.12 || 1;
+  yMin -= yPad; yMax += yPad;
+
+  const sx = v => pad + ((v-lo)/(hi-lo))*(w-2*pad);
+  const sy = v => h-pad - ((v-yMin)/(yMax-yMin))*(h-2*pad);
+
+  let path = `M ${sx(xs[0])} ${sy(ys[0])} `;
+  for(let i=1;i<xs.length;i++) path += `L ${sx(xs[i])} ${sy(ys[i])} `;
+
+  let axes='';
+  if(lo<=0 && hi>=0) axes += `<line x1="${sx(0)}" y1="0" x2="${sx(0)}" y2="${h}" stroke="#8b96b3" stroke-width="1.2"/>`;
+  if(yMin<=0 && yMax>=0) axes += `<line x1="0" y1="${sy(0)}" x2="${w}" y2="${sy(0)}" stroke="#8b96b3" stroke-width="1.2"/>`;
+
+  let rootMarks='';
+  if(roots && roots.length){
+    roots.forEach(r=>{
+      if(yMin<=0 && yMax>=0){
+        rootMarks += `<circle cx="${sx(r)}" cy="${sy(0)}" r="4" fill="#5ee1c8"/>`;
+      }
+    });
+  }
+  const vertexMark = `<circle cx="${sx(vx)}" cy="${sy(vy)}" r="4" fill="#7c9bff"/><text x="${sx(vx)+6}" y="${sy(vy)-6}" fill="#e8ecf7" font-size="11" font-family="monospace">vertex (${fmtNum(vx,2)}, ${fmtNum(vy,2)})</text>`;
+
+  return `<div class="svg-wrap"><svg viewBox="0 0 ${w} ${h}" width="100%" height="auto">
+    ${axes}<path d="${path}" fill="none" stroke="#5ee1c8" stroke-width="2.2"/>${rootMarks}${vertexMark}
+  </svg></div>`;
+}
+
+/* ===== main solve ===== */
+function showError(msg){
+  const box = document.getElementById('errorBox');
+  box.textContent = msg; box.style.display='block';
+  document.getElementById('resultCard').style.display='none';
+}
+
+function calculate(){
+  document.getElementById('errorBox').style.display='none';
+  const A = parseNum(document.getElementById('aInput').value);
+  const B = parseNum(document.getElementById('bInput').value);
+  const C = parseNum(document.getElementById('cInput').value);
+  if(A===null||B===null||C===null){ showError('Please enter valid numbers for A, B, and C.'); return; }
+  if(A===0){ showError('A cannot be 0 — that would make this a linear equation, not quadratic.'); return; }
+
+  const stepsContainer = document.getElementById('stepsContainer');
+  stepsContainer.innerHTML='';
+  const title = document.createElement('div');
+  title.className='step-title';
+  title.textContent = 'Process';
+  stepsContainer.appendChild(title);
+
+  const eqStr = `${A}x² + ${B}x + ${C} = 0`;
+  stepsContainer.insertAdjacentHTML('beforeend', sub('Equation', `<div class="div-lines">${eqStr}</div>`));
+  stepsContainer.insertAdjacentHTML('beforeend', sub('Quadratic formula', `<div class="formula">x = [ −B ± √(B² − 4AC) ] / (2A)</div>`));
+
+  const Dfloat = B*B - 4*A*C;
+  stepsContainer.insertAdjacentHTML('beforeend', sub('Discriminant', `<div class="div-lines">D = B² − 4AC = (${B})² − 4(${A})(${C}) = ${fmtNum(B*B,6)} − ${fmtNum(4*A*C,6)} = ${fmtNum(Dfloat,6)}</div>`));
+
+  const allInt = Number.isInteger(A) && Number.isInteger(B) && Number.isInteger(C);
+  let resultBigText, resultSubText='', rootsForPlot=null;
+
+  if(allInt){
+    const Ab=BigInt(A), Bb=BigInt(B), Cb=BigInt(C);
+    const D = Bb*Bb - 4n*Ab*Cb;
+    const twoA = 2n*Ab;
+
+    if(D<0n){
+      stepsContainer.insertAdjacentHTML('beforeend', sub('D < 0 → two complex conjugate roots', `<div class="div-lines">The parabola never crosses the x-axis.</div>`));
+      const absD = -D;
+      const root = isqrtBig(absD);
+      let realPart = fracStr(-Bb, twoA);
+      if(root*root===absD){
+        const imagPart = fracStr(root, twoA);
+        resultBigText = `x = ${realPart} ± ${imagPart}i`;
+        stepsContainer.insertAdjacentHTML('beforeend', sub('Simplify', `<div class="div-lines">√(${absD}) = ${root}  (perfect square)\nx = (${-Bb} ± ${root}i) / ${twoA} = ${realPart} ± ${imagPart}i</div>`));
+      } else {
+        const {outside, inside} = simplifyRadical(absD);
+        const imagCoeffStr = fracStr(outside, twoA);
+        resultBigText = `x = ${realPart} ± ${imagCoeffStr}√${inside} i`;
+        const decIm = newtonSqrt(Number(absD))/ (2*A);
+        stepsContainer.insertAdjacentHTML('beforeend', sub('Simplify the radical', `<div class="div-lines">√(${absD}) = ${outside}√${inside}\nx = (${-Bb} ± ${outside}√${inside} i) / ${twoA}</div><div class="formula">x = ${realPart} ± ${imagCoeffStr}√${inside} i</div>`));
+        resultSubText = `≈ ${fmtNum(-B/(2*A),4)} ± ${fmtNum(Math.abs(decIm),4)}i`;
+      }
+    } else if(D===0n){
+      const root = fracStr(-Bb, twoA);
+      resultBigText = `x = ${root}  (repeated root)`;
+      stepsContainer.insertAdjacentHTML('beforeend', sub('D = 0 → one repeated real root', `<div class="div-lines">x = −B / (2A) = ${-Bb} / ${twoA} = ${root}</div>`));
+      const rv = Number(-Bb)/Number(twoA);
+      rootsForPlot = [rv, rv];
+    } else {
+      const root = isqrtBig(D);
+      if(root*root===D){
+        const x1 = fracStr(-Bb+root, twoA);
+        const x2 = fracStr(-Bb-root, twoA);
+        resultBigText = `x = ${x1}  or  x = ${x2}`;
+        stepsContainer.insertAdjacentHTML('beforeend', sub('D > 0 and a perfect square → two rational roots', `<div class="div-lines">√D = √${D} = ${root}\nx₁ = (${-Bb} + ${root}) / ${twoA} = ${x1}\nx₂ = (${-Bb} − ${root}) / ${twoA} = ${x2}</div>`));
+        const x1v = Number(-Bb+root)/Number(twoA), x2v = Number(-Bb-root)/Number(twoA);
+        rootsForPlot = [x1v, x2v];
+
+        // factored form
+        stepsContainer.insertAdjacentHTML('beforeend', sub('Factored form', `<div class="formula">${A}(x − (${x1}))(x − (${x2})) = 0</div>`));
+      } else {
+        const {outside, inside} = simplifyRadical(D);
+        stepsContainer.insertAdjacentHTML('beforeend', sub('D > 0, not a perfect square → two irrational real roots', `<div class="div-lines">√D = √${D} = ${outside}√${inside}\nx = (${-Bb} ± ${outside}√${inside}) / ${twoA}</div>`));
+        const decRoot = newtonSqrt(Number(D));
+        const x1v = (Number(-Bb)+decRoot)/Number(twoA), x2v = (Number(-Bb)-decRoot)/Number(twoA);
+        rootsForPlot = [x1v, x2v];
+        resultBigText = `x = (${-Bb} + ${outside}√${inside}) / ${twoA}  or  (${-Bb} − ${outside}√${inside}) / ${twoA}`;
+        resultSubText = `≈ ${fmtNum(x1v,4)}  or  ≈ ${fmtNum(x2v,4)}`;
+      }
+    }
+
+    // Vieta's formulas
+    const sumStr = fracStr(-Bb, Ab);
+    const prodStr = fracStr(Cb, Ab);
+    stepsContainer.insertAdjacentHTML('beforeend', sub("Vieta's formulas (check)", `<div class="div-lines">sum of roots = −B/A = ${-Bb}/${Ab} = ${sumStr}\nproduct of roots = C/A = ${Cb}/${Ab} = ${prodStr}</div>`));
+
+  } else {
+    // decimal-only path
+    if(Dfloat<0){
+      stepsContainer.insertAdjacentHTML('beforeend', sub('D < 0 → two complex conjugate roots', `<div class="div-lines">The parabola never crosses the x-axis.</div>`));
+      const re = -B/(2*A);
+      const im = newtonSqrt(-Dfloat)/(2*A);
+      resultBigText = `x = ${fmtNum(re,6)} ± ${fmtNum(Math.abs(im),6)}i`;
+    } else if(Dfloat===0){
+      const r = -B/(2*A);
+      resultBigText = `x = ${fmtNum(r,6)}  (repeated root)`;
+      rootsForPlot = [r,r];
+    } else {
+      const sq = newtonSqrt(Dfloat);
+      const x1 = (-B+sq)/(2*A), x2 = (-B-sq)/(2*A);
+      stepsContainer.insertAdjacentHTML('beforeend', sub('D > 0 → two real roots', `<div class="div-lines">√D ≈ ${fmtNum(sq,6)}\nx₁ = (${fmtNum(-B,6)} + ${fmtNum(sq,6)}) / ${fmtNum(2*A,6)} = ${fmtNum(x1,6)}\nx₂ = (${fmtNum(-B,6)} − ${fmtNum(sq,6)}) / ${fmtNum(2*A,6)} = ${fmtNum(x2,6)}</div>`));
+      resultBigText = `x ≈ ${fmtNum(x1,6)}  or  x ≈ ${fmtNum(x2,6)}`;
+      rootsForPlot = [x1,x2];
+    }
+    stepsContainer.insertAdjacentHTML('beforeend', sub("Vieta's formulas (check)", `<div class="div-lines">sum of roots = −B/A ≈ ${fmtNum(-B/A,6)}\nproduct of roots = C/A ≈ ${fmtNum(C/A,6)}</div>`));
+  }
+
+  const plotContainer = document.getElementById('plotContainer');
+  plotContainer.innerHTML = buildPlot(A,B,C, rootsForPlot);
+
+  document.getElementById('resultExpr').textContent = `${eqStr}  →`;
+  document.getElementById('resultBig').textContent = resultBigText;
+  document.getElementById('resultSub').textContent = resultSubText;
+  document.getElementById('resultCard').style.display='block';
+  document.getElementById('resultCard').scrollIntoView({behavior:'smooth', block:'start'});
+}
+document.getElementById('calcBtn').onclick = calculate;
+</script>
+</body>
+</html>

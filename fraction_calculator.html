@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fraction Calculator — Add, Subtract, Multiply, Divide</title>
+<meta name="description" content="Add, subtract, multiply, and divide fractions with LCD conversion, cross-multiplication, and simplifying shown step by step.">
+<link rel="canonical" href="https://example.com/fraction_calculator.html">
+<style>
+  :root{
+    --bg:#0b0f1a; --panel:#131a2b; --panel2:#0f1524; --panel3:#0c1220; --border:#232c42;
+    --accent:#5ee1c8; --accent2:#7c9bff; --danger:#ff6b6b; --warn:#ffcf5c;
+    --text:#e8ecf7; --dim:#8b96b3; --mono:'SFMono-Regular',Consolas,'Roboto Mono',monospace;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    background:radial-gradient(1200px 600px at 50% -10%, #182238 0%, var(--bg) 60%);
+    color:var(--text); padding:16px; min-height:100vh;
+  }
+  .wrap{max-width:740px; margin:0 auto;}
+  h1{font-size:1.35rem; margin:4px 0 2px; text-align:center;}
+  .sub{color:var(--dim); text-align:center; font-size:0.85rem; margin-bottom:18px;}
+  .card{background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:14px; box-shadow:0 4px 20px rgba(0,0,0,0.25);}
+  .op-row{display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap;}
+  .op-btn{
+    flex:1; min-width:64px; padding:10px 6px; border-radius:10px; border:1px solid var(--border);
+    background:var(--panel2); color:var(--text); font-size:1.1rem; text-align:center; cursor:pointer;
+  }
+  .op-btn.active{background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#08101c; font-weight:700; border-color:transparent;}
+  #numList{display:flex; flex-direction:column; gap:8px; margin-bottom:10px;}
+  .num-row{display:flex; align-items:center; gap:8px;}
+  .num-row .idx{color:var(--dim); width:26px; font-family:var(--mono); font-size:0.85rem; text-align:right;}
+  .num-row input{
+    flex:1; background:var(--panel2); border:1px solid var(--border); border-radius:10px;
+    padding:11px 12px; color:var(--text); font-size:1rem; font-family:var(--mono);
+  }
+  .num-row input:focus{outline:none; border-color:var(--accent);}
+  .rm-btn{background:none; border:none; color:var(--dim); font-size:1.3rem; cursor:pointer; padding:0 6px; line-height:1;}
+  .rm-btn:hover{color:var(--danger);}
+  .hint{color:var(--dim); font-size:0.78rem; margin:2px 0 10px;}
+  .add-row-btn{
+    background:var(--panel2); border:1px dashed var(--border); color:var(--accent);
+    border-radius:10px; padding:9px; cursor:pointer; font-size:0.9rem; margin-top:2px; width:100%;
+  }
+  .calc-btn{
+    width:100%; padding:13px; margin-top:14px; border:none; border-radius:12px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#08101c;
+    font-size:1.05rem; font-weight:700; cursor:pointer;
+  }
+  .error{color:var(--danger); font-size:0.88rem; margin-top:8px; display:none;}
+  #resultCard{display:none;}
+  .result-big{font-family:var(--mono); font-size:1.9rem; text-align:center; color:var(--accent); word-break:break-all; padding:8px 0;}
+  .result-expr{color:var(--dim); text-align:center; font-family:var(--mono); font-size:0.88rem; margin-bottom:6px; word-break:break-all;}
+  .result-sub{color:var(--dim); text-align:center; font-family:var(--mono); font-size:0.82rem; margin-bottom:6px;}
+  .step-title{font-size:0.95rem; font-weight:700; color:var(--accent2); margin:0 0 8px;}
+  .step-card{background:var(--panel2); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:10px;}
+  .step-head{font-family:var(--mono); font-size:0.95rem; color:var(--text); margin-bottom:8px;}
+  .step-head .lbl{color:var(--dim); display:block; font-size:0.78rem; margin-bottom:2px;}
+  .formula{color:var(--warn); font-family:var(--mono); font-size:0.85rem; margin-bottom:10px; padding:6px 8px; background:var(--panel3); border-radius:8px;}
+  .note-box{color:var(--dim); font-family:var(--mono); font-size:0.82rem; padding:6px 8px; background:var(--panel3); border-radius:8px; margin-bottom:8px; font-style:italic;}
+  .substep{background:var(--panel3); border:1px solid var(--border); border-radius:10px; padding:9px 10px; margin-bottom:8px;}
+  .sub-label{color:var(--accent2); font-family:var(--mono); font-size:0.82rem; margin-bottom:6px;}
+  .div-lines{font-family:var(--mono); font-size:0.88rem; line-height:1.55; white-space:pre-wrap;}
+  .div-lines .qd{color:var(--accent); font-weight:700;}
+  .div-lines .note{color:var(--dim); font-style:italic;}
+  .frac{display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; margin:0 4px; font-family:var(--mono);}
+  .frac .n, .frac .d{padding:0 4px; line-height:1.15;}
+  .frac .n{border-bottom:1px solid var(--text);}
+  .frac.accent .n, .frac.accent .d{color:var(--accent);}
+  .running{color:var(--dim); font-size:0.85rem; text-align:right; margin-top:2px; font-family:var(--mono);}
+  footer{text-align:center; color:var(--dim); font-size:0.75rem; margin-top:22px; padding-bottom:20px;}
+  a.back{color:var(--accent2); text-decoration:none; font-size:0.82rem;}
+
+  .site-nav{
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    max-width:740px; margin:0 auto 14px; padding:0 0 12px;
+    border-bottom:1px solid var(--border);
+  }
+  .site-nav a.site-nav-logo{ color:var(--accent2); text-decoration:none; font-weight:700; font-size:0.95rem; font-family:var(--mono); }
+  .site-nav .site-nav-current{ color:var(--dim); font-size:0.8rem; font-family:var(--mono); text-align:right; }
+</style>
+</head>
+<body>
+<header class="site-nav"><a href="index.html" class="site-nav-logo">🧮 Calculator Suite</a><span class="site-nav-current">Fraction Calculator</span></header>
+<div class="wrap">
+  <h1>🍰 Fraction Calculator</h1>
+  <div class="sub">Add, subtract, multiply, divide fractions — shows LCD conversion, cross work, and simplifying.</div>
+
+  <div class="card">
+    <div class="op-row" id="opRow">
+      <div class="op-btn active" data-op="add">+</div>
+      <div class="op-btn" data-op="sub">−</div>
+      <div class="op-btn" data-op="mul">×</div>
+      <div class="op-btn" data-op="div">÷</div>
+    </div>
+
+    <div id="numList"></div>
+    <div class="hint">Enter as a/b (e.g. 3/4, -5/6) or a whole number (e.g. 7, -2).</div>
+    <button class="add-row-btn" id="addRowBtn" type="button">+ Add another fraction</button>
+    <div class="error" id="errorBox"></div>
+    <button class="calc-btn" id="calcBtn">Calculate &amp; Show Process</button>
+  </div>
+
+  <div class="card" id="resultCard">
+    <div class="result-expr" id="resultExpr"></div>
+    <div class="result-big" id="resultBig"></div>
+    <div class="result-sub" id="resultSub"></div>
+    <div id="stepsContainer"></div>
+  </div>
+
+  <footer>Interactive Math &amp; Physics Lab — Fraction Calculator</footer>
+</div>
+
+<script>
+/* ========== fraction engine ========== */
+function gcdBig(a,b){ a=a<0n?-a:a; b=b<0n?-b:b; while(b){ [a,b]=[b, a%b]; } return a; }
+function reduceFrac(f){
+  if(f.num===0n) return {sign:1, num:0n, den:1n};
+  const g = gcdBig(f.num, f.den) || 1n;
+  return {sign:f.sign, num:f.num/g, den:f.den/g};
+}
+function parseFraction(str){
+  str = str.trim();
+  if(str==='') return null;
+  let sign = 1;
+  if(str[0]==='-'){ sign=-1; str=str.slice(1); }
+  else if(str[0]==='+'){ str=str.slice(1); }
+  if(str.includes('/')){
+    const parts = str.split('/');
+    if(parts.length!==2) return null;
+    const [nStr,dStr] = parts;
+    if(!/^\d+$/.test(nStr) || !/^\d+$/.test(dStr)) return null;
+    const num = BigInt(nStr), den = BigInt(dStr);
+    if(den===0n) return null;
+    return {sign, num, den};
+  } else {
+    if(!/^\d+$/.test(str)) return null;
+    return {sign, num: BigInt(str), den: 1n};
+  }
+}
+function fmtFrac(f){
+  const neg = f.sign<0 && f.num!==0n;
+  if(f.den===1n) return (neg?'-':'')+f.num;
+  return (neg?'-':'')+f.num+'/'+f.den;
+}
+function fracHtml(f, cls){
+  const neg = f.sign<0 && f.num!==0n;
+  if(f.den===1n) return `${neg?'-':''}${f.num}`;
+  return `${neg?'-':''}<span class="frac${cls?' '+cls:''}"><span class="n">${f.num}</span><span class="d">${f.den}</span></span>`;
+}
+function isZeroFrac(f){ return f.num===0n; }
+function decimalApprox(f, maxDecimals=8){
+  if(f.den===1n) return `${f.sign<0&&f.num!==0n?'-':''}${f.num}`;
+  const divisor = f.den;
+  let remainder = f.num;
+  let intPart = remainder / divisor;
+  remainder = remainder % divisor;
+  let frac = '';
+  let terminated = remainder===0n;
+  for(let k=0; k<maxDecimals && remainder!==0n; k++){
+    remainder *= 10n;
+    const d = remainder / divisor;
+    remainder = remainder % divisor;
+    frac += d.toString();
+  }
+  terminated = remainder===0n;
+  const sign = f.sign<0 && !(intPart===0n && frac.replace(/0+$/,'')==='') ? '-' : '';
+  return `${sign}${intPart}${frac?'.'+frac:''}${terminated?'':'…'}`;
+}
+
+function sub(label, html){ return `<div class="substep"><div class="sub-label">${label}</div>${html}</div>`; }
+
+function fracAddSub(a, b, subtract){
+  const lcd = (a.den*b.den) / gcdBig(a.den,b.den);
+  const factorA = lcd/a.den, factorB = lcd/b.den;
+  const signA = BigInt(a.sign);
+  const signB = BigInt(subtract ? -b.sign : b.sign);
+  const numA = signA * a.num * factorA;
+  const numB = signB * b.num * factorB;
+  const rawSum = numA + numB;
+  const resultSign = rawSum<0n ? -1 : 1;
+  const absNum = rawSum<0n ? -rawSum : rawSum;
+  const raw = {sign:resultSign, num:absNum, den:lcd};
+  const reduced = reduceFrac(raw);
+
+  let html = `<div class="formula">Find the LCD, convert both fractions, then ${subtract?'subtract':'add'} numerators.</div>`;
+  html += sub(`LCD of ${a.den} and ${b.den}`, `<div class="div-lines">LCD = (${a.den} × ${b.den}) / gcd(${a.den}, ${b.den}) = ${lcd}</div>`);
+  html += sub(`Convert ${fmtFrac(a)}`, `<div class="div-lines">${fracHtml(a)} = ${BigInt(a.sign)*a.num} × ${factorA} / ${lcd} = ${fracHtml({sign:a.sign,num:a.num*factorA,den:lcd},'accent')}</div>`);
+  html += sub(`Convert ${fmtFrac(b)}`, `<div class="div-lines">${fracHtml(b)} = ${BigInt(b.sign)*b.num} × ${factorB} / ${lcd} = ${fracHtml({sign:b.sign,num:b.num*factorB,den:lcd},'accent')}</div>`);
+  html += sub(`${subtract?'Subtract':'Add'} numerators over the LCD`, `<div class="div-lines">${numA} ${subtract?'−':'+'} ${signB*b.num*factorB} = ${rawSum}  →  ${fracHtml(raw,'accent')}</div>`);
+  if(reduced.den!==raw.den || reduced.num!==raw.num){
+    const g = gcdBig(raw.num, raw.den) || 1n;
+    html += sub('Simplify', `<div class="div-lines">gcd(${raw.num}, ${raw.den}) = ${g}  →  ${fracHtml(raw)} = ${fracHtml(reduced,'accent')}</div>`);
+  } else {
+    html += sub('Already in lowest terms', `<div class="div-lines">gcd(${raw.num}, ${raw.den}) = 1</div>`);
+  }
+  return {result: reduced, html};
+}
+
+function fracMul(a,b){
+  const rawNum = a.num*b.num, rawDen = a.den*b.den;
+  const resultSign = a.sign*b.sign;
+  const raw = {sign: rawNum===0n?1:resultSign, num: rawNum, den: rawDen};
+  const reduced = reduceFrac(raw);
+
+  let html = `<div class="formula">(a/b) × (c/d) = (a×c) / (b×d)</div>`;
+  html += sub('Multiply numerators', `<div class="div-lines">${a.num} × ${b.num} = ${rawNum}</div>`);
+  html += sub('Multiply denominators', `<div class="div-lines">${a.den} × ${b.den} = ${rawDen}</div>`);
+  html += sub('Combine', `<div class="div-lines">${fracHtml(raw,'accent')}   (sign: ${a.sign<0?'−':'+'} × ${b.sign<0?'−':'+'} = ${resultSign<0?'−':'+'})</div>`);
+  if(reduced.den!==raw.den || reduced.num!==raw.num){
+    const g = gcdBig(raw.num, raw.den) || 1n;
+    html += sub('Simplify', `<div class="div-lines">gcd(${raw.num}, ${raw.den}) = ${g}  →  ${fracHtml(reduced,'accent')}</div>`);
+  } else {
+    html += sub('Already in lowest terms', `<div class="div-lines">gcd(${raw.num}, ${raw.den}) = 1</div>`);
+  }
+  return {result: reduced, html};
+}
+
+function fracDiv(a,b){
+  if(b.num===0n) return {error:true};
+  const recip = {sign:b.sign, num:b.den, den:b.num};
+  let html = `<div class="formula">(a/b) ÷ (c/d) = (a/b) × (d/c)   [multiply by the reciprocal]</div>`;
+  html += sub(`Reciprocal of ${fmtFrac(b)}`, `<div class="div-lines">${fracHtml(b)}  →  ${fracHtml(recip,'accent')}</div>`);
+  const mulRes = fracMul(a, recip);
+  html += mulRes.html;
+  return {result: mulRes.result, html};
+}
+
+/* ========== UI ========== */
+const numList = document.getElementById('numList');
+function addRow(value=''){
+  const row = document.createElement('div');
+  row.className='num-row';
+  row.innerHTML = `<span class="idx">${numList.children.length+1}.</span>
+    <input type="text" placeholder="e.g. 3/4" value="${value}">
+    <button class="rm-btn" type="button" title="remove">×</button>`;
+  row.querySelector('.rm-btn').onclick = ()=>{ row.remove(); reindex(); };
+  numList.appendChild(row);
+}
+function reindex(){
+  [...numList.children].forEach((r,i)=> r.querySelector('.idx').textContent=(i+1)+'.');
+  if(numList.children.length<2) addRow();
+}
+document.getElementById('addRowBtn').onclick = ()=> addRow();
+addRow(); addRow();
+
+let currentOp='add';
+document.getElementById('opRow').addEventListener('click', e=>{
+  const btn = e.target.closest('.op-btn'); if(!btn) return;
+  document.querySelectorAll('.op-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active'); currentOp = btn.dataset.op;
+});
+
+function showError(msg){
+  const box = document.getElementById('errorBox');
+  box.textContent = msg; box.style.display='block';
+  document.getElementById('resultCard').style.display='none';
+}
+
+function calculate(){
+  document.getElementById('errorBox').style.display='none';
+  const inputs = [...numList.querySelectorAll('input')].map(i=>i.value.trim());
+  if(inputs.some(v=>v==='')){ showError('Please fill in every field (or remove empty rows).'); return; }
+  const parsed = inputs.map(parseFraction);
+  if(parsed.some(p=>p===null)){ showError("One entry isn't a valid fraction. Use forms like 3/4, -5/6, or a whole number like 7."); return; }
+
+  const opSym = {add:'+', sub:'−', mul:'×', div:'÷'}[currentOp];
+  const stepsContainer = document.getElementById('stepsContainer');
+  stepsContainer.innerHTML='';
+  let running = reduceFrac(parsed[0]);
+  let exprSoFar = fmtFrac(running);
+
+  const title = document.createElement('div');
+  title.className='step-title';
+  title.textContent = `Process (${parsed.length} fractions, ${parsed.length-1} step${parsed.length>2?'s':''})`;
+  stepsContainer.appendChild(title);
+
+  for(let i=1;i<parsed.length;i++){
+    const next = parsed[i];
+    let result;
+    const card = document.createElement('div'); card.className='step-card';
+    const head = document.createElement('div'); head.className='step-head';
+    head.innerHTML = `<span class="lbl">Step ${i}</span>(${exprSoFar}) ${opSym} (${fmtFrac(next)})`;
+    card.appendChild(head);
+    const body = document.createElement('div');
+
+    if(currentOp==='add') result = fracAddSub(running, next, false);
+    else if(currentOp==='sub') result = fracAddSub(running, next, true);
+    else if(currentOp==='mul') result = fracMul(running, next);
+    else if(currentOp==='div'){
+      result = fracDiv(running, next);
+      if(result.error){ showError(`Step ${i}: division by zero is undefined.`); return; }
+    }
+    body.innerHTML = result.html;
+    card.appendChild(body);
+    stepsContainer.appendChild(card);
+
+    running = result.result;
+    const runningStr = fmtFrac(running);
+    const runLine = document.createElement('div'); runLine.className='running';
+    runLine.textContent = `= ${runningStr}`;
+    stepsContainer.appendChild(runLine);
+    exprSoFar = runningStr;
+  }
+
+  document.getElementById('resultExpr').textContent =
+    parsed.map(p=>`(${fmtFrac(p)})`).join(` ${opSym} `) + ' =';
+  document.getElementById('resultBig').textContent = fmtFrac(running);
+  document.getElementById('resultSub').textContent = running.den!==1n ? `≈ ${decimalApprox(running)}` : '';
+  document.getElementById('resultCard').style.display='block';
+  document.getElementById('resultCard').scrollIntoView({behavior:'smooth', block:'start'});
+}
+document.getElementById('calcBtn').onclick = calculate;
+</script>
+</body>
+</html>

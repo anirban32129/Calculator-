@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prime Numbers Calculator</title>
+<meta name="description" content="Check whether a number is prime with trial-division working, run the Sieve of Eratosthenes up to n with a colour-coded grid, or list all primes (and twin primes) in a range.">
+<link rel="canonical" href="https://example.com/prime_numbers_calculator.html">
+<style>
+  :root{
+    --bg:#0b0f1a; --panel:#131a2b; --panel2:#0f1524; --panel3:#0c1220; --border:#232c42;
+    --accent:#5ee1c8; --accent2:#7c9bff; --danger:#ff6b6b; --warn:#ffcf5c;
+    --text:#e8ecf7; --dim:#8b96b3; --mono:'SFMono-Regular',Consolas,'Roboto Mono',monospace;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    background:radial-gradient(1200px 600px at 50% -10%, #182238 0%, var(--bg) 60%);
+    color:var(--text); padding:16px; min-height:100vh;
+  }
+  .wrap{max-width:760px; margin:0 auto;}
+  h1{font-size:1.35rem; margin:4px 0 2px; text-align:center;}
+  .sub{color:var(--dim); text-align:center; font-size:0.85rem; margin-bottom:18px;}
+  .card{background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:14px; box-shadow:0 4px 20px rgba(0,0,0,0.25);}
+  .mode-toggle{display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap;}
+  .mode-toggle button{
+    flex:1; min-width:100px; padding:10px 6px; border-radius:10px; border:1px solid var(--border);
+    background:var(--panel2); color:var(--dim); font-size:0.82rem; cursor:pointer;
+  }
+  .mode-toggle button.active{background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#08101c; border-color:transparent; font-weight:700;}
+  .field-row{display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap;}
+  .field{flex:1; min-width:110px;}
+  .field label{display:block; color:var(--dim); font-size:0.78rem; font-family:var(--mono); margin-bottom:4px;}
+  .field input{
+    width:100%; background:var(--panel2); border:1px solid var(--border); border-radius:10px;
+    padding:11px 10px; color:var(--text); font-size:1rem; font-family:var(--mono);
+  }
+  .field input:focus{outline:none; border-color:var(--accent);}
+  .hint{color:var(--dim); font-size:0.78rem; margin:2px 0 10px;}
+  .calc-btn{
+    width:100%; padding:13px; margin-top:8px; border:none; border-radius:12px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#08101c;
+    font-size:1.05rem; font-weight:700; cursor:pointer;
+  }
+  .error{color:var(--danger); font-size:0.88rem; margin-top:8px; display:none;}
+  #resultCard{display:none;}
+  .summary-row{display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-bottom:16px;}
+  .summary-stat{
+    flex:1; min-width:110px; background:var(--panel2); border:1px solid var(--border); border-radius:12px;
+    padding:12px 8px; text-align:center;
+  }
+  .summary-stat .lbl{color:var(--dim); font-size:0.75rem; font-family:var(--mono); margin-bottom:4px;}
+  .summary-stat .val{color:var(--accent); font-family:var(--mono); font-size:1.05rem; font-weight:700; word-break:break-word;}
+  .step-title{font-size:0.95rem; font-weight:700; color:var(--accent2); margin:16px 0 8px;}
+  .step-card{background:var(--panel2); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:10px;}
+  .formula{color:var(--warn); font-family:var(--mono); font-size:0.85rem; margin-bottom:10px; padding:6px 8px; background:var(--panel3); border-radius:8px;}
+  .substep{background:var(--panel3); border:1px solid var(--border); border-radius:10px; padding:9px 10px; margin-bottom:8px;}
+  .sub-label{color:var(--accent2); font-family:var(--mono); font-size:0.82rem; margin-bottom:6px;}
+  .div-lines{font-family:var(--mono); font-size:0.86rem; line-height:1.6; white-space:pre-wrap; word-break:break-word;}
+  .grid{display:grid; grid-template-columns:repeat(10,1fr); gap:3px; font-family:var(--mono); font-size:0.78rem;}
+  .grid span{padding:5px 0; text-align:center; border-radius:5px; background:var(--panel2); color:var(--dim);}
+  .grid span.prime{background:var(--accent); color:#08101c; font-weight:700;}
+  .grid span.crossed{background:rgba(255,107,107,0.15); color:#ff9a9a; text-decoration:line-through;}
+  .grid span.one{opacity:0.4;}
+  .legend{display:flex; gap:12px; flex-wrap:wrap; font-size:0.75rem; color:var(--dim); margin-top:8px;}
+  .legend i{display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:4px; vertical-align:middle;}
+  footer{text-align:center; color:var(--dim); font-size:0.75rem; margin-top:22px; padding-bottom:20px;}
+  footer a{color:var(--accent2); text-decoration:none;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🔑 Prime Numbers Calculator</h1>
+  <div class="sub">Check a number, run the Sieve of Eratosthenes, or list primes in a range — with full working.</div>
+
+  <div class="card">
+    <div class="mode-toggle">
+      <button type="button" id="checkBtn" class="active">Is it prime?</button>
+      <button type="button" id="sieveBtn">Sieve up to n</button>
+      <button type="button" id="rangeBtn">Primes in a range</button>
+    </div>
+
+    <div id="checkSection">
+      <div class="field-row"><div class="field"><label>Number n</label><input type="text" id="nInput" placeholder="e.g. 97 or 1000003"></div></div>
+      <div class="hint">A whole number from 1 up to 1,000,000,000,000.</div>
+    </div>
+
+    <div id="sieveSection" style="display:none;">
+      <div class="field-row"><div class="field"><label>Sieve up to n</label><input type="text" id="sieveInput" placeholder="e.g. 100"></div></div>
+      <div class="hint">A whole number from 2 to 200 (so the grid stays readable).</div>
+    </div>
+
+    <div id="rangeSection" style="display:none;">
+      <div class="field-row">
+        <div class="field"><label>From</label><input type="text" id="fromInput" placeholder="e.g. 50"></div>
+        <div class="field"><label>To</label><input type="text" id="toInput" placeholder="e.g. 150"></div>
+      </div>
+      <div class="hint">Whole numbers; the upper limit can be up to 100,000.</div>
+    </div>
+
+    <div class="error" id="errorBox"></div>
+    <button class="calc-btn" id="calcBtn">Calculate</button>
+  </div>
+
+  <div class="card" id="resultCard">
+    <div class="summary-row" id="summaryRow"></div>
+    <div id="stepsContainer"></div>
+  </div>
+
+  <footer>Part of the Calculator Suite — <a href="index.html">← back to all calculators</a></footer>
+</div>
+
+<script>
+function sub(label, html){ return `<div class="substep"><div class="sub-label">${label}</div>${html}</div>`; }
+
+/* ========== integer square root (BigInt) ========== */
+function isqrt(n){
+  if(n<2n) return n;
+  let x0=n, x1=(x0+1n)/2n;
+  while(x1<x0){ x0=x1; x1=(x0+n/x0)/2n; }
+  return x0;
+}
+
+/* ========== prime check by trial division (6k±1) ========== */
+function checkPrime(n){
+  // n: BigInt >= 1
+  if(n===1n) return {isPrime:false, reason:'one', tested:[], limit:1n};
+  const limit = isqrt(n);
+  const tested = [];
+  const tryDiv = d=>{
+    tested.push(d);
+    return n % d === 0n;
+  };
+  if(n===2n || n===3n) return {isPrime:true, tested:[], limit};
+  if(tryDiv(2n)) return {isPrime:n===2n, divisor:2n, tested, limit};
+  if(tryDiv(3n)) return {isPrime:n===3n, divisor:3n, tested, limit};
+  for(let k=5n; k<=limit; k+=6n){
+    if(tryDiv(k)) return {isPrime:false, divisor:k, tested, limit};
+    if(k+2n<=limit && tryDiv(k+2n)) return {isPrime:false, divisor:k+2n, tested, limit};
+  }
+  return {isPrime:true, tested, limit};
+}
+
+/* ========== sieve ========== */
+function sieve(n){
+  const isP = new Array(n+1).fill(true);
+  isP[0]=false; if(n>=1) isP[1]=false;
+  const rounds = [];
+  for(let p=2; p*p<=n; p++){
+    if(!isP[p]) continue;
+    const crossed = [];
+    for(let m=p*p; m<=n; m+=p){ if(isP[m]){ isP[m]=false; crossed.push(m); } }
+    rounds.push({p, crossed});
+  }
+  const primes = [];
+  for(let i=2;i<=n;i++) if(isP[i]) primes.push(i);
+  return {isP, rounds, primes};
+}
+
+/* ========== UI ========== */
+let mode='check';
+const checkBtn=document.getElementById('checkBtn'), sieveBtn=document.getElementById('sieveBtn'), rangeBtn=document.getElementById('rangeBtn');
+const checkSection=document.getElementById('checkSection'), sieveSection=document.getElementById('sieveSection'), rangeSection=document.getElementById('rangeSection');
+function setMode(m){
+  mode=m;
+  [checkBtn,sieveBtn,rangeBtn].forEach(b=>b.classList.remove('active'));
+  [checkSection,sieveSection,rangeSection].forEach(s=>s.style.display='none');
+  if(m==='check'){ checkBtn.classList.add('active'); checkSection.style.display='block'; }
+  if(m==='sieve'){ sieveBtn.classList.add('active'); sieveSection.style.display='block'; }
+  if(m==='range'){ rangeBtn.classList.add('active'); rangeSection.style.display='block'; }
+  document.getElementById('resultCard').style.display='none';
+  document.getElementById('errorBox').style.display='none';
+}
+checkBtn.onclick=()=>setMode('check'); sieveBtn.onclick=()=>setMode('sieve'); rangeBtn.onclick=()=>setMode('range');
+
+function showError(msg){
+  const box=document.getElementById('errorBox');
+  box.textContent=msg; box.style.display='block';
+  document.getElementById('resultCard').style.display='none';
+}
+function fmtList(arr, max=40){
+  if(arr.length<=max) return arr.join(', ');
+  return arr.slice(0,max).join(', ') + `, … (+${arr.length-max} more)`;
+}
+
+function calculate(){
+  document.getElementById('errorBox').style.display='none';
+  const stepsContainer=document.getElementById('stepsContainer');
+  stepsContainer.innerHTML='';
+  let html='';
+  let title='';
+
+  if(mode==='check'){
+    const s = document.getElementById('nInput').value.trim();
+    if(!/^\d+$/.test(s)){ showError('Please enter a whole number (digits only).'); return; }
+    const n = BigInt(s);
+    if(n<1n){ showError('Please enter a number of 1 or more.'); return; }
+    if(n>1000000000000n){ showError('Please use a number up to 1,000,000,000,000.'); return; }
+
+    const res = checkPrime(n);
+    title = `Is ${n} prime?`;
+    if(n===1n){
+      html += sub('Result', `<div class="div-lines">1 is neither prime nor composite — a prime must have exactly two distinct factors, and 1 has only one.</div>`);
+      document.getElementById('summaryRow').innerHTML = `<div class="summary-stat"><div class="lbl">RESULT</div><div class="val">Neither prime nor composite</div></div>`;
+    } else {
+      html += `<div class="formula">If n has no divisor from 2 up to √n, then n is prime</div>`;
+      html += sub('Square root bound', `<div class="div-lines">√${n} ≈ ${res.limit}  (we only need to test divisors up to ${res.limit})</div>`);
+      if(res.tested.length===0){
+        html += sub('Trial division', `<div class="div-lines">${n} is 2 or 3 — the smallest primes, so nothing smaller divides it.</div>`);
+      } else {
+        const shown = res.tested.length<=30 ? res.tested.join(', ') : res.tested.slice(0,30).join(', ')+`, … (${res.tested.length} divisors tested in total)`;
+        html += sub('Divisors tested (2, 3, then 6k ± 1)', `<div class="div-lines">${shown}</div>`);
+      }
+      if(res.isPrime){
+        html += sub('Conclusion', `<div class="div-lines">No divisor found up to ${res.limit}, so ${n} is PRIME.</div>`);
+        document.getElementById('summaryRow').innerHTML = `<div class="summary-stat"><div class="lbl">RESULT</div><div class="val">${n} is prime ✓</div></div>`;
+      } else {
+        const q = n / res.divisor;
+        html += sub('Conclusion', `<div class="div-lines">${n} ÷ ${res.divisor} = ${q} exactly, so ${n} = ${res.divisor} × ${q}.\n${n} is COMPOSITE (smallest prime factor: ${res.divisor}).</div>`);
+        document.getElementById('summaryRow').innerHTML = `<div class="summary-stat"><div class="lbl">RESULT</div><div class="val">${n} = ${res.divisor} × ${q} (composite)</div></div>`;
+      }
+    }
+
+  } else if(mode==='sieve'){
+    const s = document.getElementById('sieveInput').value.trim();
+    if(!/^\d+$/.test(s)){ showError('Please enter a whole number (digits only).'); return; }
+    const n = parseInt(s,10);
+    if(n<2 || n>200){ showError('Please enter a number between 2 and 200.'); return; }
+
+    const {isP, rounds, primes} = sieve(n);
+    title = `Sieve of Eratosthenes up to ${n}`;
+    html += `<div class="formula">For each prime p ≤ √n, cross out its multiples starting from p²</div>`;
+    if(rounds.length===0){
+      html += sub('Rounds', `<div class="div-lines">√${n} < 2, so there is nothing to cross out.</div>`);
+    } else {
+      html += sub('Rounds', `<div class="div-lines">${rounds.map(r=>`p = ${r.p}: crossed out ${r.crossed.length?fmtList(r.crossed,25):'(nothing new)'}`).join('\n')}</div>`);
+    }
+    let grid = `<div class="grid">`;
+    for(let i=1;i<=n;i++){
+      const cls = i===1 ? 'one' : (isP[i] ? 'prime' : 'crossed');
+      grid += `<span class="${cls}">${i}</span>`;
+    }
+    grid += `</div><div class="legend"><span><i style="background:var(--accent)"></i>prime</span><span><i style="background:rgba(255,107,107,0.4)"></i>crossed out (composite)</span><span><i style="background:var(--panel2)"></i>1 (neither)</span></div>`;
+    html += sub('Number grid', grid);
+    html += sub('Primes found', `<div class="div-lines">${primes.join(', ')}\n\nCount: ${primes.length}</div>`);
+    document.getElementById('summaryRow').innerHTML = `
+      <div class="summary-stat"><div class="lbl">PRIMES ≤ ${n}</div><div class="val">${primes.length}</div></div>
+      <div class="summary-stat"><div class="lbl">LARGEST</div><div class="val">${primes[primes.length-1]}</div></div>`;
+
+  } else {
+    const a = document.getElementById('fromInput').value.trim();
+    const b = document.getElementById('toInput').value.trim();
+    if(!/^\d+$/.test(a) || !/^\d+$/.test(b)){ showError('Please enter whole numbers for both From and To.'); return; }
+    const lo = parseInt(a,10), hi = parseInt(b,10);
+    if(lo>hi){ showError('"From" must not be greater than "To".'); return; }
+    if(hi>100000){ showError('The upper limit can be at most 100,000.'); return; }
+    if(hi<2){ showError('The range must reach at least 2.'); return; }
+
+    const {primes} = sieve(hi);
+    const inRange = primes.filter(p=>p>=lo);
+    const twins = [];
+    for(let i=0;i+1<inRange.length;i++) if(inRange[i+1]-inRange[i]===2) twins.push(`(${inRange[i]}, ${inRange[i+1]})`);
+    title = `Primes from ${lo} to ${hi}`;
+    html += `<div class="formula">Sieve up to ${hi}, then keep the primes that are ≥ ${lo}</div>`;
+    html += sub('Primes in range', `<div class="div-lines">${inRange.length? fmtList(inRange,200) : 'No primes in this range.'}\n\nCount: ${inRange.length}</div>`);
+    html += sub('Twin primes (differ by 2)', `<div class="div-lines">${twins.length? fmtList(twins,60)+`\n\nPairs: ${twins.length}` : 'None in this range.'}</div>`);
+    document.getElementById('summaryRow').innerHTML = `
+      <div class="summary-stat"><div class="lbl">COUNT</div><div class="val">${inRange.length}</div></div>
+      <div class="summary-stat"><div class="lbl">TWIN PAIRS</div><div class="val">${twins.length}</div></div>`;
+  }
+
+  const t=document.createElement('div'); t.className='step-title'; t.textContent=title;
+  stepsContainer.appendChild(t);
+  const card=document.createElement('div'); card.className='step-card'; card.innerHTML=html;
+  stepsContainer.appendChild(card);
+  document.getElementById('resultCard').style.display='block';
+  document.getElementById('resultCard').scrollIntoView({behavior:'smooth', block:'start'});
+}
+document.getElementById('calcBtn').onclick = calculate;
+</script>
+</body>
+</html>

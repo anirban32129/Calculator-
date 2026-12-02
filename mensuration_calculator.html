@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mensuration Calculator — Area, Perimeter, Volume &amp; Surface Area</title>
+<meta name="description" content="Area & perimeter for square, rectangle, triangle, circle, parallelogram, rhombus, trapezium, and kite. Volume & surface area for cube, cuboid, cylinder, cone, sphere, and hemisphere — all with full step-by-step working.">
+<link rel="canonical" href="https://example.com/mensuration_calculator.html">
+<style>
+  :root{
+    --bg:#0b0f1a; --panel:#131a2b; --panel2:#0f1524; --panel3:#0c1220; --border:#232c42;
+    --accent:#5ee1c8; --accent2:#7c9bff; --danger:#ff6b6b; --warn:#ffcf5c;
+    --text:#e8ecf7; --dim:#8b96b3; --mono:'SFMono-Regular',Consolas,'Roboto Mono',monospace;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    background:radial-gradient(1200px 600px at 50% -10%, #182238 0%, var(--bg) 60%);
+    color:var(--text); padding:16px; min-height:100vh;
+  }
+  .wrap{max-width:740px; margin:0 auto;}
+  h1{font-size:1.35rem; margin:4px 0 2px; text-align:center;}
+  .sub{color:var(--dim); text-align:center; font-size:0.85rem; margin-bottom:18px;}
+  .card{background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:14px; box-shadow:0 4px 20px rgba(0,0,0,0.25);}
+  .toggle-row{display:flex; gap:8px; margin:0 0 14px;}
+  .toggle-btn{
+    flex:1; padding:11px 6px; border-radius:10px; border:1px solid var(--border);
+    background:var(--panel2); color:var(--dim); font-size:0.92rem; text-align:center; cursor:pointer; font-weight:600;
+  }
+  .toggle-btn.active{background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#08101c; border-color:transparent;}
+  .shape-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px;}
+  .shape-btn{
+    padding:10px 8px; border-radius:10px; border:1px solid var(--border);
+    background:var(--panel2); color:var(--text); font-size:0.86rem; cursor:pointer; text-align:center;
+  }
+  .shape-btn.active{background:var(--panel3); color:var(--accent); border-color:var(--accent); font-weight:700;}
+  .xy-row{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:6px;}
+  .xy-field{flex:1; min-width:110px;}
+  .xy-field label{display:block; font-size:0.78rem; color:var(--dim); margin-bottom:4px; font-family:var(--mono);}
+  .xy-field input{
+    width:100%; background:var(--panel2); border:1px solid var(--border); border-radius:10px;
+    padding:11px 12px; color:var(--text); font-size:1.05rem; font-family:var(--mono); text-align:center;
+  }
+  .xy-field input:focus{outline:none; border-color:var(--accent);}
+  .hint{color:var(--dim); font-size:0.78rem; margin:6px 0 4px;}
+  .calc-btn{
+    width:100%; padding:13px; margin-top:14px; border:none; border-radius:12px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#08101c;
+    font-size:1.05rem; font-weight:700; cursor:pointer;
+  }
+  .error{color:var(--danger); font-size:0.88rem; margin-top:8px; display:none;}
+  #resultCard{display:none;}
+  .result-expr{color:var(--dim); text-align:center; font-family:var(--mono); font-size:0.88rem; margin-bottom:6px;}
+  .result-big{font-family:var(--mono); font-size:1.6rem; text-align:center; color:var(--accent); word-break:break-word; padding:4px 0;}
+  .result-sub{font-family:var(--mono); font-size:1.15rem; text-align:center; color:var(--accent2); word-break:break-word; padding:2px 0 8px;}
+  .step-title{font-size:0.95rem; font-weight:700; color:var(--accent2); margin:0 0 8px;}
+  .step-card{background:var(--panel2); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:10px;}
+  .step-head{font-family:var(--mono); font-size:0.92rem; color:var(--text); margin-bottom:8px;}
+  .step-head .lbl{color:var(--dim); display:block; font-size:0.78rem; margin-bottom:2px;}
+  .formula{color:var(--warn); font-family:var(--mono); font-size:0.9rem; margin-bottom:6px; padding:6px 8px; background:var(--panel3); border-radius:8px;}
+  .div-lines{font-family:var(--mono); font-size:0.9rem; line-height:1.6; white-space:pre-wrap;}
+  .section-tag{font-family:var(--mono); font-size:0.78rem; color:var(--accent); text-transform:uppercase; letter-spacing:0.04em; margin:14px 0 6px;}
+  footer{text-align:center; color:var(--dim); font-size:0.75rem; margin-top:22px; padding-bottom:20px;}
+
+  .site-nav{
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    max-width:740px; margin:0 auto 14px; padding:0 0 12px;
+    border-bottom:1px solid var(--border);
+  }
+  .site-nav a.site-nav-logo{ color:var(--accent2); text-decoration:none; font-weight:700; font-size:0.95rem; font-family:var(--mono); }
+  .site-nav .site-nav-current{ color:var(--dim); font-size:0.8rem; font-family:var(--mono); text-align:right; }
+</style>
+</head>
+<body>
+<header class="site-nav"><a href="index.html" class="site-nav-logo">🧮 Calculator Suite</a><span class="site-nav-current">Mensuration Calculator</span></header>
+<div class="wrap">
+  <h1>📐 Mensuration Calculator</h1>
+  <div class="sub">Area &amp; perimeter for flat shapes, volume &amp; surface area for solids — full worked process.</div>
+
+  <div class="card">
+    <div class="toggle-row" id="catToggle">
+      <div class="toggle-btn active" data-cat="2d">2D Shapes (Area &amp; Perimeter)</div>
+      <div class="toggle-btn" data-cat="3d">3D Solids (Volume &amp; Surface Area)</div>
+    </div>
+
+    <div class="shape-grid" id="grid2d">
+      <div class="shape-btn active" data-shape="square">Square</div>
+      <div class="shape-btn" data-shape="rectangle">Rectangle</div>
+      <div class="shape-btn" data-shape="triangle">Triangle</div>
+      <div class="shape-btn" data-shape="circle">Circle</div>
+      <div class="shape-btn" data-shape="parallelogram">Parallelogram</div>
+      <div class="shape-btn" data-shape="rhombus">Rhombus</div>
+      <div class="shape-btn" data-shape="trapezium">Trapezium</div>
+      <div class="shape-btn" data-shape="kite">Kite</div>
+    </div>
+    <div class="shape-grid" id="grid3d" style="display:none;">
+      <div class="shape-btn active" data-shape="cube">Cube</div>
+      <div class="shape-btn" data-shape="cuboid">Cuboid</div>
+      <div class="shape-btn" data-shape="cylinder">Cylinder</div>
+      <div class="shape-btn" data-shape="cone">Cone</div>
+      <div class="shape-btn" data-shape="sphere">Sphere</div>
+      <div class="shape-btn" data-shape="hemisphere">Hemisphere</div>
+    </div>
+
+    <!-- ===== 2D field sets ===== -->
+    <div id="fields-square" class="fields">
+      <div class="xy-row"><div class="xy-field"><label>Side (a)</label><input type="text" id="sq_a" placeholder="e.g. 5"></div></div>
+    </div>
+    <div id="fields-rectangle" class="fields" style="display:none;">
+      <div class="xy-row">
+        <div class="xy-field"><label>Length (l)</label><input type="text" id="rect_l" placeholder="e.g. 8"></div>
+        <div class="xy-field"><label>Width (w)</label><input type="text" id="rect_w" placeholder="e.g. 5"></div>
+      </div>
+    </div>
+    <div id="fields-triangle" class="fields" style="display:none;">
+      <div class="xy-row">
+        <div class="xy-field"><label>Side a</label><input type="text" id="tri_a" placeholder="e.g. 3"></div>
+        <div class="xy-field"><label>Side b</label><input type="text" id="tri_b" placeholder="e.g. 4"></div>
+        <div class="xy-field"><label>Side c</label><input type="text" id="tri_c" placeholder="e.g. 5"></div>
+      </div>
+      <div class="hint">Area is computed from all three sides using Heron's formula.</div>
+    </div>
+    <div id="fields-circle" class="fields" style="display:none;">
+      <div class="xy-row"><div class="xy-field"><label>Radius (r)</label><input type="text" id="cir_r" placeholder="e.g. 7"></div></div>
+      <div class="hint">"Perimeter" of a circle is its circumference.</div>
+    </div>
+    <div id="fields-parallelogram" class="fields" style="display:none;">
+      <div class="xy-row">
+        <div class="xy-field"><label>Base (b)</label><input type="text" id="para_b" placeholder="e.g. 10"></div>
+        <div class="xy-field"><label>Side (s)</label><input type="text" id="para_s" placeholder="e.g. 6"></div>
+        <div class="xy-field"><label>Height (h)</label><input type="text" id="para_h" placeholder="e.g. 5"></div>
+      </div>
+      <div class="hint">Height must be measured perpendicular to the base.</div>
+    </div>
+    <div id="fields-rhombus" class="fields" style="display:none;">
+      <div class="xy-row">
+        <div class="xy-field"><label>Diagonal 1 (d₁)</label><input type="text" id="rhom_d1" placeholder="e.g. 6"></div>
+        <div class="xy-field"><label>Diagonal 2 (d₂)</label><input type="text" id="rhom_d2" placeholder="e.g. 8"></div>
+      </div>
+      <div class="hint">Side length (for the perimeter) is derived from the diagonals, since they bisect each other at 90°.</div>
+    </div>
+    <div id="fields-trapezium" class="fields" style="display:none;">
+      <div class="xy-row">
+        <div class="xy-field"><label>Parallel side a</label><input type="text" id="trap_a" placeholder="e.g. 6"></div>
+        <div class="xy-field"><label>Parallel side b</label><input type="text" id="trap_b" placeholder="e.g. 10"></div>
+      </div>
+      <div class="xy-row">
+        <div class="xy-field"><label>Height (h)</label><input type="text" id="trap_h" placeholder="e.g. 4"></div>
+      </div>
+      <div class="xy-row">
+        <div class="xy-field"><label>Leg c</label><input type="text" id="trap_c" placeholder="e.g. 5"></div>
+        <div class="xy-field"><label>Leg d</label><input type="text" id="trap_d" placeholder="e.g. 5"></div>
+      </div>
+      <div class="hint">a and b are the two parallel sides; c and d are the two non-parallel legs (needed only for the perimeter).</div>
+    </div>
+    <div id="fields-kite" class="fields" style="display:none;">
+      <div class="xy-row">
+        <div class="xy-field"><label>Diagonal 1 (d₁)</label><input type="text" id="kite_d1" placeholder="e.g. 6"></div>
+        <div class="xy-field"><label>Diagonal 2 (d₂)</label><input type="text" id="kite_d2" placeholder="e.g. 4"></div>
+      </div>
+      <div class="xy-row">
+        <div class="xy-field"><label>Short side (a)</label><input type="text" id="kite_a" placeholder="e.g. 5"></div>
+        <div class="xy-field"><label>Long side (b)</label><input type="text" id="kite_b" placeholder="e.g. 3"></div>
+      </div>
+      <div class="hint">A kite has two pairs of equal adjacent sides — enter one side from each pair.</div>
+    </div>
+
+    <!-- ===== 3D field sets ===== -->
+    <div id="fields-cube" class="fields" style="display:none;">
+      <div class="xy-row"><div class="xy-field"><label>Side (a)</label><input type="text" id="cube_a" placeholder="e.g. 4"></div></div>
+    </div>
+    <div id="fields-cuboid" class="fields" style="display:none;">
+      <div class="xy-row">
+        <div class="xy-field"><label>Length (l)</label><input type="text" id="cuboid_l" placeholder="e.g. 8"></div>
+        <div class="xy-field"><label>Width (w)</label><input type="text" id="cuboid_w" placeholder="e.g. 5"></div>
+        <div class="xy-field"><label>Height (h)</label><input type="text" id="cuboid_h" placeholder="e.g. 3"></div>
+      </div>
+    </div>
+    <div id="fields-cylinder" class="fields" style="display:none;">
+      <div class="xy-row">
+        <div class="xy-field"><label>Radius (r)</label><input type="text" id="cyl_r" placeholder="e.g. 3"></div>
+        <div class="xy-field"><label>Height (h)</label><input type="text" id="cyl_h" placeholder="e.g. 7"></div>
+      </div>
+    </div>
+    <div id="fields-cone" class="fields" style="display:none;">
+      <div class="xy-row">
+        <div class="xy-field"><label>Radius (r)</label><input type="text" id="cone_r" placeholder="e.g. 3"></div>
+        <div class="xy-field"><label>Height (h)</label><input type="text" id="cone_h" placeholder="e.g. 4"></div>
+      </div>
+      <div class="hint">Slant height is derived from r and h.</div>
+    </div>
+    <div id="fields-sphere" class="fields" style="display:none;">
+      <div class="xy-row"><div class="xy-field"><label>Radius (r)</label><input type="text" id="sph_r" placeholder="e.g. 5"></div></div>
+    </div>
+    <div id="fields-hemisphere" class="fields" style="display:none;">
+      <div class="xy-row"><div class="xy-field"><label>Radius (r)</label><input type="text" id="hemi_r" placeholder="e.g. 5"></div></div>
+      <div class="hint">Surface area is total surface area (curved + flat circular base).</div>
+    </div>
+
+    <div class="error" id="errorBox"></div>
+    <button class="calc-btn" id="calcBtn">Calculate &amp; Show Process</button>
+  </div>
+
+  <div class="card" id="resultCard">
+    <div class="result-expr" id="resultExpr"></div>
+    <div class="result-big" id="resultBig"></div>
+    <div class="result-sub" id="resultSub"></div>
+    <div id="stepsContainer"></div>
+  </div>
+
+  <footer>Interactive Math &amp; Physics Lab — Mensuration Calculator</footer>
+</div>
+
+<script>
+/* ===== helpers ===== */
+function parseNum(str){
+  str = (str||'').trim();
+  if(!/^\d+(\.\d+)?$/.test(str)) return null;
+  return Number(str);
+}
+function fmtNum(n, d=6){
+  if(!isFinite(n)) return 'undefined';
+  if(Number.isInteger(n)) return String(n);
+  let s = n.toFixed(d);
+  s = s.replace(/0+$/,'').replace(/\.$/,'');
+  return s;
+}
+function sub(label, html){ return `<div class="step-card"><div class="step-head"><span class="lbl">${label}</span></div>${html}</div>`; }
+function sectionTag(text){ return `<div class="section-tag">${text}</div>`; }
+const PI = Math.PI;
+
+/* ===== state ===== */
+let currentCategory = '2d';
+let currentShape = 'square';
+
+document.getElementById('catToggle').addEventListener('click', e=>{
+  const btn = e.target.closest('.toggle-btn'); if(!btn) return;
+  document.querySelectorAll('#catToggle .toggle-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  currentCategory = btn.dataset.cat;
+  document.getElementById('grid2d').style.display = currentCategory==='2d' ? '' : 'none';
+  document.getElementById('grid3d').style.display = currentCategory==='3d' ? '' : 'none';
+  const grid = currentCategory==='2d' ? document.getElementById('grid2d') : document.getElementById('grid3d');
+  document.querySelectorAll('.shape-btn').forEach(b=>b.classList.remove('active'));
+  const firstBtn = grid.querySelector('.shape-btn');
+  firstBtn.classList.add('active');
+  selectShape(firstBtn.dataset.shape);
+  document.getElementById('errorBox').style.display='none';
+});
+
+function selectShape(shape){
+  currentShape = shape;
+  document.querySelectorAll('.fields').forEach(f=> f.style.display='none');
+  document.getElementById('fields-'+shape).style.display='';
+}
+
+['grid2d','grid3d'].forEach(gridId=>{
+  document.getElementById(gridId).addEventListener('click', e=>{
+    const btn = e.target.closest('.shape-btn'); if(!btn) return;
+    document.querySelectorAll('#'+gridId+' .shape-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    selectShape(btn.dataset.shape);
+    document.getElementById('errorBox').style.display='none';
+  });
+});
+
+function showError(msg){
+  const box = document.getElementById('errorBox');
+  box.textContent = msg; box.style.display='block';
+  document.getElementById('resultCard').style.display='none';
+}
+
+function getPositive(id, label){
+  const v = parseNum(document.getElementById(id).value);
+  if(v===null) throw new Error(`Please enter a valid ${label}.`);
+  if(v<=0) throw new Error(`${label} must be greater than 0.`);
+  return v;
+}
+
+function calculate(){
+  document.getElementById('errorBox').style.display='none';
+  const stepsContainer = document.getElementById('stepsContainer');
+  stepsContainer.innerHTML='';
+  const title = document.createElement('div');
+  title.className='step-title';
+  title.textContent = 'Process';
+  stepsContainer.appendChild(title);
+
+  let shapeLabel, primaryLabel, primaryValue, secondaryLabel, secondaryValue, stepsHtml='';
+
+  try{
+    if(currentShape==='square'){
+      const a = getPositive('sq_a','side');
+      shapeLabel='Square';
+      const area = a*a, peri = 4*a;
+      stepsHtml += sub('Area', `<div class="formula">Area = a²</div><div class="div-lines">Area = ${a}² = ${fmtNum(area)}</div>`);
+      stepsHtml += sub('Perimeter', `<div class="formula">Perimeter = 4a</div><div class="div-lines">Perimeter = 4 × ${a} = ${fmtNum(peri)}</div>`);
+      primaryLabel='Area'; primaryValue=fmtNum(area); secondaryLabel='Perimeter'; secondaryValue=fmtNum(peri);
+
+    } else if(currentShape==='rectangle'){
+      const l = getPositive('rect_l','length'), w = getPositive('rect_w','width');
+      shapeLabel='Rectangle';
+      const area = l*w, peri = 2*(l+w);
+      stepsHtml += sub('Area', `<div class="formula">Area = l × w</div><div class="div-lines">Area = ${l} × ${w} = ${fmtNum(area)}</div>`);
+      stepsHtml += sub('Perimeter', `<div class="formula">Perimeter = 2(l + w)</div><div class="div-lines">Perimeter = 2 × (${l} + ${w}) = 2 × ${fmtNum(l+w)} = ${fmtNum(peri)}</div>`);
+      primaryLabel='Area'; primaryValue=fmtNum(area); secondaryLabel='Perimeter'; secondaryValue=fmtNum(peri);
+
+    } else if(currentShape==='triangle'){
+      const a = getPositive('tri_a','side a'), b = getPositive('tri_b','side b'), c = getPositive('tri_c','side c');
+      if(a+b<=c || b+c<=a || a+c<=b) throw new Error('These three sides cannot form a triangle (each side must be less than the sum of the other two).');
+      shapeLabel='Triangle';
+      const peri = a+b+c, s = peri/2;
+      const area = Math.sqrt(s*(s-a)*(s-b)*(s-c));
+      stepsHtml += sub('Perimeter', `<div class="formula">Perimeter = a + b + c</div><div class="div-lines">Perimeter = ${a} + ${b} + ${c} = ${fmtNum(peri)}</div>`);
+      stepsHtml += sub('Semi-perimeter (for Heron\'s formula)', `<div class="div-lines">s = Perimeter / 2 = ${fmtNum(peri)} / 2 = ${fmtNum(s)}</div>`);
+      stepsHtml += sub('Area — Heron\'s formula', `<div class="formula">Area = √[s(s−a)(s−b)(s−c)]</div><div class="div-lines">Area = √[${fmtNum(s)} × ${fmtNum(s-a)} × ${fmtNum(s-b)} × ${fmtNum(s-c)}]
+Area = √${fmtNum(s*(s-a)*(s-b)*(s-c))} = ${fmtNum(area)}</div>`);
+      primaryLabel='Area'; primaryValue=fmtNum(area); secondaryLabel='Perimeter'; secondaryValue=fmtNum(peri);
+
+    } else if(currentShape==='circle'){
+      const r = getPositive('cir_r','radius');
+      shapeLabel='Circle';
+      const area = PI*r*r, circ = 2*PI*r;
+      stepsHtml += sub('Area', `<div class="formula">Area = πr²</div><div class="div-lines">Area = π × ${r}² = π × ${fmtNum(r*r)} = ${fmtNum(area)}</div>`);
+      stepsHtml += sub('Circumference', `<div class="formula">Circumference = 2πr</div><div class="div-lines">Circumference = 2 × π × ${r} = ${fmtNum(circ)}</div>`);
+      primaryLabel='Area'; primaryValue=fmtNum(area); secondaryLabel='Circumference'; secondaryValue=fmtNum(circ);
+
+    } else if(currentShape==='parallelogram'){
+      const b = getPositive('para_b','base'), s = getPositive('para_s','side'), h = getPositive('para_h','height');
+      shapeLabel='Parallelogram';
+      const area = b*h, peri = 2*(b+s);
+      stepsHtml += sub('Area', `<div class="formula">Area = base × height</div><div class="div-lines">Area = ${b} × ${h} = ${fmtNum(area)}</div>`);
+      stepsHtml += sub('Perimeter', `<div class="formula">Perimeter = 2(b + s)</div><div class="div-lines">Perimeter = 2 × (${b} + ${s}) = ${fmtNum(peri)}</div>`);
+      primaryLabel='Area'; primaryValue=fmtNum(area); secondaryLabel='Perimeter'; secondaryValue=fmtNum(peri);
+
+    } else if(currentShape==='rhombus'){
+      const d1 = getPositive('rhom_d1','diagonal 1'), d2 = getPositive('rhom_d2','diagonal 2');
+      shapeLabel='Rhombus';
+      const area = (d1*d2)/2;
+      const side = Math.sqrt((d1/2)**2 + (d2/2)**2);
+      const peri = 4*side;
+      stepsHtml += sub('Area', `<div class="formula">Area = (d₁ × d₂) / 2</div><div class="div-lines">Area = (${d1} × ${d2}) / 2 = ${fmtNum(d1*d2)} / 2 = ${fmtNum(area)}</div>`);
+      stepsHtml += sub('Side length (diagonals bisect at 90°)', `<div class="formula">side = √[(d₁/2)² + (d₂/2)²]</div><div class="div-lines">side = √[(${fmtNum(d1/2)})² + (${fmtNum(d2/2)})²] = √${fmtNum((d1/2)**2+(d2/2)**2)} = ${fmtNum(side)}</div>`);
+      stepsHtml += sub('Perimeter', `<div class="formula">Perimeter = 4 × side</div><div class="div-lines">Perimeter = 4 × ${fmtNum(side)} = ${fmtNum(peri)}</div>`);
+      primaryLabel='Area'; primaryValue=fmtNum(area); secondaryLabel='Perimeter'; secondaryValue=fmtNum(peri);
+
+    } else if(currentShape==='trapezium'){
+      const a = getPositive('trap_a','parallel side a'), b = getPositive('trap_b','parallel side b'), h = getPositive('trap_h','height'),
+            c = getPositive('trap_c','leg c'), d = getPositive('trap_d','leg d');
+      shapeLabel='Trapezium';
+      const area = 0.5*(a+b)*h, peri = a+b+c+d;
+      stepsHtml += sub('Area', `<div class="formula">Area = ½ × (a + b) × h</div><div class="div-lines">Area = ½ × (${a} + ${b}) × ${h} = ½ × ${fmtNum(a+b)} × ${h} = ${fmtNum(area)}</div>`);
+      stepsHtml += sub('Perimeter', `<div class="formula">Perimeter = a + b + c + d</div><div class="div-lines">Perimeter = ${a} + ${b} + ${c} + ${d} = ${fmtNum(peri)}</div>`);
+      primaryLabel='Area'; primaryValue=fmtNum(area); secondaryLabel='Perimeter'; secondaryValue=fmtNum(peri);
+
+    } else if(currentShape==='kite'){
+      const d1 = getPositive('kite_d1','diagonal 1'), d2 = getPositive('kite_d2','diagonal 2'),
+            a = getPositive('kite_a','short side'), b = getPositive('kite_b','long side');
+      shapeLabel='Kite';
+      const area = (d1*d2)/2, peri = 2*(a+b);
+      stepsHtml += sub('Area', `<div class="formula">Area = (d₁ × d₂) / 2</div><div class="div-lines">Area = (${d1} × ${d2}) / 2 = ${fmtNum(d1*d2)} / 2 = ${fmtNum(area)}</div>`);
+      stepsHtml += sub('Perimeter', `<div class="formula">Perimeter = 2(a + b)</div><div class="div-lines">Perimeter = 2 × (${a} + ${b}) = ${fmtNum(peri)}</div>`);
+      primaryLabel='Area'; primaryValue=fmtNum(area); secondaryLabel='Perimeter'; secondaryValue=fmtNum(peri);
+
+    } else if(currentShape==='cube'){
+      const a = getPositive('cube_a','side');
+      shapeLabel='Cube';
+      const vol = a**3, sa = 6*a*a;
+      stepsHtml += sub('Volume', `<div class="formula">Volume = a³</div><div class="div-lines">Volume = ${a}³ = ${fmtNum(vol)}</div>`);
+      stepsHtml += sub('Surface area', `<div class="formula">Surface Area = 6a²</div><div class="div-lines">SA = 6 × ${a}² = 6 × ${fmtNum(a*a)} = ${fmtNum(sa)}</div>`);
+      primaryLabel='Volume'; primaryValue=fmtNum(vol); secondaryLabel='Surface Area'; secondaryValue=fmtNum(sa);
+
+    } else if(currentShape==='cuboid'){
+      const l = getPositive('cuboid_l','length'), w = getPositive('cuboid_w','width'), h = getPositive('cuboid_h','height');
+      shapeLabel='Cuboid';
+      const vol = l*w*h, sa = 2*(l*w + w*h + h*l);
+      stepsHtml += sub('Volume', `<div class="formula">Volume = l × w × h</div><div class="div-lines">Volume = ${l} × ${w} × ${h} = ${fmtNum(vol)}</div>`);
+      stepsHtml += sub('Surface area', `<div class="formula">SA = 2(lw + wh + hl)</div><div class="div-lines">SA = 2 × (${fmtNum(l*w)} + ${fmtNum(w*h)} + ${fmtNum(h*l)}) = 2 × ${fmtNum(l*w+w*h+h*l)} = ${fmtNum(sa)}</div>`);
+      primaryLabel='Volume'; primaryValue=fmtNum(vol); secondaryLabel='Surface Area'; secondaryValue=fmtNum(sa);
+
+    } else if(currentShape==='cylinder'){
+      const r = getPositive('cyl_r','radius'), h = getPositive('cyl_h','height');
+      shapeLabel='Cylinder';
+      const vol = PI*r*r*h, sa = 2*PI*r*(h+r);
+      stepsHtml += sub('Volume', `<div class="formula">Volume = πr²h</div><div class="div-lines">Volume = π × ${r}² × ${h} = π × ${fmtNum(r*r)} × ${h} = ${fmtNum(vol)}</div>`);
+      stepsHtml += sub('Surface area (total)', `<div class="formula">SA = 2πr(h + r)</div><div class="div-lines">SA = 2 × π × ${r} × (${h} + ${r}) = 2π × ${r} × ${fmtNum(h+r)} = ${fmtNum(sa)}</div>`);
+      primaryLabel='Volume'; primaryValue=fmtNum(vol); secondaryLabel='Surface Area'; secondaryValue=fmtNum(sa);
+
+    } else if(currentShape==='cone'){
+      const r = getPositive('cone_r','radius'), h = getPositive('cone_h','height');
+      shapeLabel='Cone';
+      const slant = Math.sqrt(r*r+h*h);
+      const vol = (1/3)*PI*r*r*h, sa = PI*r*(slant+r);
+      stepsHtml += sub('Slant height', `<div class="formula">l = √(r² + h²)</div><div class="div-lines">l = √(${r}² + ${h}²) = √${fmtNum(r*r+h*h)} = ${fmtNum(slant)}</div>`);
+      stepsHtml += sub('Volume', `<div class="formula">Volume = ⅓πr²h</div><div class="div-lines">Volume = ⅓ × π × ${r}² × ${h} = ${fmtNum(vol)}</div>`);
+      stepsHtml += sub('Surface area (total)', `<div class="formula">SA = πr(l + r)</div><div class="div-lines">SA = π × ${r} × (${fmtNum(slant)} + ${r}) = π × ${r} × ${fmtNum(slant+r)} = ${fmtNum(sa)}</div>`);
+      primaryLabel='Volume'; primaryValue=fmtNum(vol); secondaryLabel='Surface Area'; secondaryValue=fmtNum(sa);
+
+    } else if(currentShape==='sphere'){
+      const r = getPositive('sph_r','radius');
+      shapeLabel='Sphere';
+      const vol = (4/3)*PI*r**3, sa = 4*PI*r*r;
+      stepsHtml += sub('Volume', `<div class="formula">Volume = 4/3 × πr³</div><div class="div-lines">Volume = 4/3 × π × ${r}³ = 4/3 × π × ${fmtNum(r**3)} = ${fmtNum(vol)}</div>`);
+      stepsHtml += sub('Surface area', `<div class="formula">SA = 4πr²</div><div class="div-lines">SA = 4 × π × ${r}² = 4π × ${fmtNum(r*r)} = ${fmtNum(sa)}</div>`);
+      primaryLabel='Volume'; primaryValue=fmtNum(vol); secondaryLabel='Surface Area'; secondaryValue=fmtNum(sa);
+
+    } else if(currentShape==='hemisphere'){
+      const r = getPositive('hemi_r','radius');
+      shapeLabel='Hemisphere';
+      const vol = (2/3)*PI*r**3, sa = 3*PI*r*r;
+      stepsHtml += sub('Volume', `<div class="formula">Volume = 2/3 × πr³</div><div class="div-lines">Volume = 2/3 × π × ${r}³ = 2/3 × π × ${fmtNum(r**3)} = ${fmtNum(vol)}</div>`);
+      stepsHtml += sub('Surface area (total: curved + base)', `<div class="formula">SA = 3πr²</div><div class="div-lines">SA = 3 × π × ${r}² = 3π × ${fmtNum(r*r)} = ${fmtNum(sa)}</div>`);
+      primaryLabel='Volume'; primaryValue=fmtNum(vol); secondaryLabel='Surface Area'; secondaryValue=fmtNum(sa);
+    }
+  } catch(err){
+    showError(err.message);
+    return;
+  }
+
+  stepsContainer.insertAdjacentHTML('beforeend', stepsHtml);
+  document.getElementById('resultExpr').textContent = shapeLabel;
+  document.getElementById('resultBig').textContent = `${primaryLabel} = ${primaryValue}`;
+  document.getElementById('resultSub').textContent = `${secondaryLabel} = ${secondaryValue}`;
+  document.getElementById('resultCard').style.display='block';
+  document.getElementById('resultCard').scrollIntoView({behavior:'smooth', block:'start'});
+}
+document.getElementById('calcBtn').onclick = calculate;
+</script>
+</body>
+</html>

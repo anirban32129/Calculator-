@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Matrix Calculator — Add, Subtract, Multiply, Divide</title>
+<meta name="description" content="Add, subtract, multiply, and divide matrices with full step-by-step working — element-wise sums, dot-product multiplication, and Gauss-Jordan matrix inversion for division.">
+<link rel="canonical" href="https://example.com/matrix_calculator.html">
+<style>
+  :root{
+    --bg:#0b0f1a; --panel:#131a2b; --panel2:#0f1524; --panel3:#0c1220; --border:#232c42;
+    --accent:#5ee1c8; --accent2:#7c9bff; --danger:#ff6b6b; --warn:#ffcf5c;
+    --text:#e8ecf7; --dim:#8b96b3; --mono:'SFMono-Regular',Consolas,'Roboto Mono',monospace;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    background:radial-gradient(1200px 600px at 50% -10%, #182238 0%, var(--bg) 60%);
+    color:var(--text); padding:16px; min-height:100vh;
+  }
+  .wrap{max-width:780px; margin:0 auto;}
+  h1{font-size:1.35rem; margin:4px 0 2px; text-align:center;}
+  .sub{color:var(--dim); text-align:center; font-size:0.85rem; margin-bottom:18px;}
+  .card{background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:14px; box-shadow:0 4px 20px rgba(0,0,0,0.25);}
+  .op-row{display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap;}
+  .op-btn{
+    flex:1; min-width:64px; padding:10px 6px; border-radius:10px; border:1px solid var(--border);
+    background:var(--panel2); color:var(--text); font-size:1.1rem; text-align:center; cursor:pointer;
+  }
+  .op-btn.active{background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#08101c; font-weight:700; border-color:transparent;}
+  .mat-block{margin-bottom:16px;}
+  .mat-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;}
+  .mat-name{font-family:var(--mono); font-weight:700; color:var(--accent2); font-size:0.95rem;}
+  .dim-selects{display:flex; align-items:center; gap:6px; font-size:0.82rem; color:var(--dim);}
+  .dim-selects select{
+    background:var(--panel2); border:1px solid var(--border); border-radius:8px; color:var(--text);
+    font-family:var(--mono); padding:5px 6px; font-size:0.85rem;
+  }
+  .grid-wrap{overflow-x:auto; padding:4px 0;}
+  .mgrid{border-collapse:separate; border-spacing:6px;}
+  .mgrid td{padding:0;}
+  .mgrid input{
+    width:64px; background:var(--panel2); border:1px solid var(--border); border-radius:8px;
+    padding:9px 6px; color:var(--text); font-size:0.92rem; font-family:var(--mono); text-align:center;
+  }
+  .mgrid input:focus{outline:none; border-color:var(--accent);}
+  .hint{color:var(--dim); font-size:0.78rem; margin:6px 0 0;}
+  .calc-btn{
+    width:100%; padding:13px; margin-top:6px; border:none; border-radius:12px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#08101c;
+    font-size:1.05rem; font-weight:700; cursor:pointer;
+  }
+  .error{color:var(--danger); font-size:0.88rem; margin-top:10px; display:none; white-space:pre-wrap;}
+  #resultCard{display:none;}
+  .result-expr{color:var(--dim); text-align:center; font-family:var(--mono); font-size:0.88rem; margin-bottom:10px;}
+  .result-matrix-wrap{display:flex; justify-content:center; padding:6px 0 4px; overflow-x:auto;}
+  .bmatrix{display:inline-flex; align-items:stretch;}
+  .bmatrix .bracket{width:8px; border:2px solid var(--accent); border-right:none; margin:0;}
+  .bmatrix .bracket.right{border-right:2px solid var(--accent); border-left:none;}
+  .bmatrix table{border-collapse:separate; border-spacing:10px 6px;}
+  .bmatrix td{font-family:var(--mono); font-size:1.05rem; color:var(--accent); text-align:center; min-width:34px;}
+  .step-title{font-size:0.95rem; font-weight:700; color:var(--accent2); margin:14px 0 8px;}
+  .step-card{background:var(--panel2); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:10px;}
+  .step-head{font-family:var(--mono); font-size:0.92rem; color:var(--text); margin-bottom:8px; font-weight:700;}
+  .formula{color:var(--warn); font-family:var(--mono); font-size:0.85rem; margin-bottom:10px; padding:6px 8px; background:var(--panel3); border-radius:8px;}
+  .note-box{color:var(--dim); font-family:var(--mono); font-size:0.82rem; padding:6px 8px; background:var(--panel3); border-radius:8px; margin-bottom:8px; font-style:italic;}
+  .substep{background:var(--panel3); border:1px solid var(--border); border-radius:10px; padding:9px 10px; margin-bottom:8px;}
+  .sub-label{color:var(--accent2); font-family:var(--mono); font-size:0.82rem; margin-bottom:6px;}
+  .div-lines{font-family:var(--mono); font-size:0.86rem; line-height:1.6; white-space:pre-wrap; word-break:break-word;}
+  .aug-wrap{display:flex; justify-content:center; overflow-x:auto; padding:4px 0;}
+  .augtable{border-collapse:separate; border-spacing:6px 4px; font-family:var(--mono); font-size:0.85rem;}
+  .augtable td{text-align:center; min-width:30px; color:var(--text); padding:2px 4px;}
+  .augtable td.divider{border-left:1px solid var(--border);}
+  .augtable td.idpart{color:var(--accent);}
+  footer{text-align:center; color:var(--dim); font-size:0.75rem; margin-top:22px; padding-bottom:20px;}
+
+  .site-nav{
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    max-width:780px; margin:0 auto 14px; padding:0 0 12px;
+    border-bottom:1px solid var(--border);
+  }
+  .site-nav a.site-nav-logo{ color:var(--accent2); text-decoration:none; font-weight:700; font-size:0.95rem; font-family:var(--mono); }
+  .site-nav .site-nav-current{ color:var(--dim); font-size:0.8rem; font-family:var(--mono); text-align:right; }
+</style>
+</head>
+<body>
+<header class="site-nav"><a href="index.html" class="site-nav-logo">🧮 Calculator Suite</a><span class="site-nav-current">Matrix Calculator</span></header>
+<div class="wrap">
+  <h1>▦ Matrix Calculator</h1>
+  <div class="sub">Add, subtract, multiply, divide matrices — element-wise sums, dot-product multiplication, and Gauss-Jordan inversion, all shown step by step.</div>
+
+  <div class="card">
+    <div class="op-row" id="opRow">
+      <div class="op-btn active" data-op="add">+</div>
+      <div class="op-btn" data-op="sub">−</div>
+      <div class="op-btn" data-op="mul">×</div>
+      <div class="op-btn" data-op="div">÷</div>
+    </div>
+
+    <div class="mat-block">
+      <div class="mat-head">
+        <span class="mat-name">Matrix A</span>
+        <div class="dim-selects">
+          rows <select id="rowsA"></select> × cols <select id="colsA"></select>
+        </div>
+      </div>
+      <div class="grid-wrap"><table class="mgrid" id="gridA"></table></div>
+    </div>
+
+    <div class="mat-block">
+      <div class="mat-head">
+        <span class="mat-name">Matrix B</span>
+        <div class="dim-selects">
+          rows <select id="rowsB"></select> × cols <select id="colsB"></select>
+        </div>
+      </div>
+      <div class="grid-wrap"><table class="mgrid" id="gridB"></table></div>
+    </div>
+
+    <div class="hint" id="opHint">Entries can be whole numbers, decimals, or fractions like 3/4 or -5/6.</div>
+    <div class="error" id="errorBox"></div>
+    <button class="calc-btn" id="calcBtn">Calculate &amp; Show Process</button>
+  </div>
+
+  <div class="card" id="resultCard">
+    <div class="result-expr" id="resultExpr"></div>
+    <div class="result-matrix-wrap" id="resultMatrixWrap"></div>
+    <div id="stepsContainer"></div>
+  </div>
+
+  <footer>Interactive Math &amp; Physics Lab — Matrix Calculator</footer>
+</div>
+
+<script>
+/* ========== fraction engine (exact, BigInt-based) ========== */
+function gcdBig(a,b){ a=a<0n?-a:a; b=b<0n?-b:b; while(b){ [a,b]=[b, a%b]; } return a; }
+function reduceF(f){
+  if(f.n===0n) return {n:0n, d:1n};
+  let {n,d}=f;
+  if(d<0n){ n=-n; d=-d; }
+  const g = gcdBig(n,d) || 1n;
+  return {n:n/g, d:d/g};
+}
+function parseFrac(str){
+  str = str.trim();
+  if(str==='') return null;
+  let neg=false;
+  if(str[0]==='-'){ neg=true; str=str.slice(1); }
+  else if(str[0]==='+'){ str=str.slice(1); }
+  if(str==='') return null;
+  let n,d;
+  if(str.includes('/')){
+    const parts = str.split('/');
+    if(parts.length!==2) return null;
+    if(!/^\d+$/.test(parts[0]) || !/^\d+$/.test(parts[1])) return null;
+    n = BigInt(parts[0]); d = BigInt(parts[1]);
+    if(d===0n) return null;
+  } else if(/^\d+\.\d+$/.test(str)){
+    const [ip,fp] = str.split('.');
+    d = 10n ** BigInt(fp.length);
+    n = BigInt(ip)*d + BigInt(fp);
+  } else if(/^\d+$/.test(str)){
+    n = BigInt(str); d = 1n;
+  } else return null;
+  if(neg) n = -n;
+  return reduceF({n,d});
+}
+function fAdd(a,b){ return reduceF({n:a.n*b.d+b.n*a.d, d:a.d*b.d}); }
+function fSub(a,b){ return reduceF({n:a.n*b.d-b.n*a.d, d:a.d*b.d}); }
+function fMul(a,b){ return reduceF({n:a.n*b.n, d:a.d*b.d}); }
+function fDiv(a,b){ if(b.n===0n) return null; return reduceF({n:a.n*b.d, d:a.d*b.n}); }
+function fIsZero(a){ return a.n===0n; }
+function fIsOne(a){ return a.n===a.d; }
+const fZero = {n:0n,d:1n}, fOne = {n:1n,d:1n};
+function fmtF(f){ return f.d===1n ? f.n.toString() : `${f.n}/${f.d}`; }
+
+/* ========== matrix helpers ========== */
+function cloneMat(M){ return M.map(row=>row.map(f=>({n:f.n,d:f.d}))); }
+
+function sub(label, html){ return `<div class="substep"><div class="sub-label">${label}</div>${html}</div>`; }
+
+function matrixHtml(M, cls){
+  let rows = M.map(row => `<tr>${row.map(f=>`<td class="${cls||''}">${fmtF(f)}</td>`).join('')}</tr>`).join('');
+  return `<div class="result-matrix-wrap"><div class="bmatrix"><div class="bracket"></div><table>${rows}</table><div class="bracket right"></div></div></div>`;
+}
+
+/* Element-wise add/subtract */
+function matAddSub(A, B, subtract){
+  const r=A.length, c=A[0].length;
+  const result = [];
+  let html = `<div class="formula">${subtract?'Subtract':'Add'} matching positions: result[i][j] = A[i][j] ${subtract?'−':'+'} B[i][j]</div>`;
+  for(let i=0;i<r;i++){
+    const row=[];
+    const lines=[];
+    for(let j=0;j<c;j++){
+      const val = subtract ? fSub(A[i][j],B[i][j]) : fAdd(A[i][j],B[i][j]);
+      row.push(val);
+      lines.push(`[${i+1},${j+1}]:  ${fmtF(A[i][j])} ${subtract?'−':'+'} ${fmtF(B[i][j])} = ${fmtF(val)}`);
+    }
+    html += sub(`Row ${i+1}`, `<div class="div-lines">${lines.join('\n')}</div>`);
+    result.push(row);
+  }
+  return {result, html};
+}
+
+/* Matrix multiplication with dot-product steps */
+function matMulSteps(A, B){
+  const r=A.length, inner=A[0].length, c=B[0].length;
+  const result = [];
+  let html = `<div class="formula">result[i][j] = (row i of A) · (column j of B) — sum of pairwise products</div>`;
+  for(let i=0;i<r;i++){
+    const row=[];
+    for(let j=0;j<c;j++){
+      let terms=[]; let sum=fZero;
+      for(let k=0;k<inner;k++){
+        const prod = fMul(A[i][k], B[k][j]);
+        terms.push(`${fmtF(A[i][k])}×${fmtF(B[k][j])}`);
+        sum = fAdd(sum, prod);
+      }
+      row.push(sum);
+      const products = [];
+      for(let k=0;k<inner;k++) products.push(fmtF(fMul(A[i][k], B[k][j])));
+      html += sub(`Cell [${i+1},${j+1}] = Row ${i+1} of A · Column ${j+1} of B`,
+        `<div class="div-lines">${terms.join(' + ')}\n= ${products.join(' + ')}\n= ${fmtF(sum)}</div>`);
+    }
+    result.push(row);
+  }
+  return {result, html};
+}
+
+/* Gauss-Jordan inverse with fraction pivoting; returns {inv, steps} or {error:true} */
+function augTableHtml(aug, n){
+  let rows='';
+  for(let r=0;r<n;r++){
+    let cells='';
+    for(let c=0;c<2*n;c++){
+      const isFirstOfId = c===n;
+      cells += `<td class="${c>=n?'idpart':''}${isFirstOfId?' divider':''}">${fmtF(aug[r][c])}</td>`;
+    }
+    rows += `<tr>${cells}</tr>`;
+  }
+  return `<div class="aug-wrap"><table class="augtable">${rows}</table></div>`;
+}
+function invertMatrix(B){
+  const n = B.length;
+  let aug = B.map((row,i)=> row.map(f=>({n:f.n,d:f.d})).concat(Array.from({length:n},(_,j)=> i===j?{n:1n,d:1n}:{n:0n,d:1n})));
+  let html = `<div class="formula">Row-reduce [B | I] with Gauss-Jordan elimination until the left side becomes I — the right side is then B⁻¹.</div>`;
+  html += sub('Initial augmented matrix [B | I]', augTableHtml(aug,n));
+
+  for(let col=0; col<n; col++){
+    let pivotRow=-1;
+    for(let r=col;r<n;r++){ if(!fIsZero(aug[r][col])){ pivotRow=r; break; } }
+    if(pivotRow===-1){ return {error:true}; }
+    if(pivotRow!==col){
+      [aug[col],aug[pivotRow]] = [aug[pivotRow],aug[col]];
+      html += sub(`Swap R${col+1} ↔ R${pivotRow+1} (need a nonzero pivot in column ${col+1})`, augTableHtml(aug,n));
+    }
+    const pv = aug[col][col];
+    if(!fIsOne(pv)){
+      aug[col] = aug[col].map(f=>fDiv(f,pv));
+      html += sub(`R${col+1} → R${col+1} ÷ (${fmtF(pv)})   (make the pivot 1)`, augTableHtml(aug,n));
+    }
+    for(let r=0;r<n;r++){
+      if(r===col) continue;
+      const factor = aug[r][col];
+      if(!fIsZero(factor)){
+        aug[r] = aug[r].map((f,k)=> fSub(f, fMul(factor, aug[col][k])));
+        html += sub(`R${r+1} → R${r+1} − (${fmtF(factor)})×R${col+1}   (clear column ${col+1})`, augTableHtml(aug,n));
+      }
+    }
+  }
+  const inv = aug.map(row=>row.slice(n));
+  return {inv, html};
+}
+
+/* ========== UI: dynamic matrix grids ========== */
+function fillSelect(sel, max, def){
+  sel.innerHTML='';
+  for(let i=1;i<=max;i++){
+    const o=document.createElement('option'); o.value=i; o.textContent=i;
+    if(i===def) o.selected=true;
+    sel.appendChild(o);
+  }
+}
+const MAXDIM = 4;
+['rowsA','colsA','rowsB','colsB'].forEach(id=>{
+  fillSelect(document.getElementById(id), MAXDIM, id.includes('A')?2:2);
+});
+
+function buildGrid(gridId, rows, cols, prefix){
+  const table = document.getElementById(gridId);
+  table.innerHTML='';
+  for(let i=0;i<rows;i++){
+    const tr=document.createElement('tr');
+    for(let j=0;j<cols;j++){
+      const td=document.createElement('td');
+      const inp=document.createElement('input');
+      inp.type='text'; inp.placeholder='0'; inp.id=`${prefix}_${i}_${j}`;
+      td.appendChild(inp);
+      tr.appendChild(td);
+    }
+    table.appendChild(tr);
+  }
+}
+function rebuildA(){ buildGrid('gridA', +document.getElementById('rowsA').value, +document.getElementById('colsA').value, 'A'); }
+function rebuildB(){ buildGrid('gridB', +document.getElementById('rowsB').value, +document.getElementById('colsB').value, 'B'); }
+['rowsA','colsA'].forEach(id=>document.getElementById(id).addEventListener('change', rebuildA));
+['rowsB','colsB'].forEach(id=>document.getElementById(id).addEventListener('change', rebuildB));
+rebuildA(); rebuildB();
+
+let currentOp='add';
+document.getElementById('opRow').addEventListener('click', e=>{
+  const btn = e.target.closest('.op-btn'); if(!btn) return;
+  document.querySelectorAll('.op-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active'); currentOp = btn.dataset.op;
+  const hint = document.getElementById('opHint');
+  if(currentOp==='add'||currentOp==='sub') hint.textContent='A and B must be the same size to add or subtract. Entries can be whole numbers, decimals, or fractions like 3/4.';
+  else if(currentOp==='mul') hint.textContent="A's column count must match B's row count to multiply. Entries can be whole numbers, decimals, or fractions like 3/4.";
+  else hint.textContent='A ÷ B = A × B⁻¹. B must be a square, invertible matrix, and A\'s columns must match B\'s size.';
+});
+
+function readMatrix(prefix, rows, cols){
+  const M=[];
+  for(let i=0;i<rows;i++){
+    const row=[];
+    for(let j=0;j<cols;j++){
+      const raw = document.getElementById(`${prefix}_${i}_${j}`).value.trim() || '0';
+      const f = parseFrac(raw);
+      if(f===null) return null;
+      row.push(f);
+    }
+    M.push(row);
+  }
+  return M;
+}
+
+function showError(msg){
+  const box = document.getElementById('errorBox');
+  box.textContent = msg; box.style.display='block';
+  document.getElementById('resultCard').style.display='none';
+}
+
+function calculate(){
+  document.getElementById('errorBox').style.display='none';
+  const rA=+document.getElementById('rowsA').value, cA=+document.getElementById('colsA').value;
+  const rB=+document.getElementById('rowsB').value, cB=+document.getElementById('colsB').value;
+  const A = readMatrix('A', rA, cA);
+  const B = readMatrix('B', rB, cB);
+  if(A===null || B===null){ showError("One entry isn't a valid number. Use whole numbers, decimals, or fractions like 3/4 or -5/6."); return; }
+
+  const opSym = {add:'+', sub:'−', mul:'×', div:'÷'}[currentOp];
+  const stepsContainer = document.getElementById('stepsContainer');
+  stepsContainer.innerHTML='';
+  let outcome;
+
+  if(currentOp==='add' || currentOp==='sub'){
+    if(rA!==rB || cA!==cB){ showError(`To ${currentOp==='add'?'add':'subtract'}, A and B must be the same size. A is ${rA}×${cA}, B is ${rB}×${cB}.`); return; }
+    outcome = matAddSub(A,B,currentOp==='sub');
+  } else if(currentOp==='mul'){
+    if(cA!==rB){ showError(`To multiply A×B, A's column count must equal B's row count. A is ${rA}×${cA}, B is ${rB}×${cB}.`); return; }
+    outcome = matMulSteps(A,B);
+  } else { // div
+    if(rB!==cB){ showError(`To divide, B must be a square matrix (B is ${rB}×${cB}).`); return; }
+    if(cA!==rB){ showError(`A ÷ B = A × B⁻¹, so A's column count must equal B's size. A is ${rA}×${cA}, B is ${rB}×${cB}.`); return; }
+    const inversion = invertMatrix(B);
+    if(inversion.error){ showError('Matrix B is singular (its determinant is 0) — it has no inverse, so division is undefined, just like dividing by zero.'); return; }
+    const title1 = `<div class="step-title">Step 1 — Invert B</div>`;
+    const mulRes = matMulSteps(A, inversion.inv);
+    const title2 = `<div class="step-title">Step 2 — Multiply A × B⁻¹</div>`;
+    outcome = { result: mulRes.result, html: title1 + inversion.html + `<div class="note-box">B⁻¹ =</div>` + matrixHtml(inversion.inv,'') + title2 + mulRes.html };
+  }
+
+  const titleEl = document.createElement('div');
+  titleEl.className='step-title';
+  titleEl.textContent = currentOp==='div' ? 'Full Process' : 'Process';
+  if(currentOp!=='div') stepsContainer.appendChild(titleEl);
+  const body = document.createElement('div');
+  body.innerHTML = outcome.html;
+  stepsContainer.appendChild(body);
+
+  document.getElementById('resultExpr').textContent =
+    currentOp==='div' ? `A ÷ B  (computed as A × B⁻¹)  =` : `A ${opSym} B =`;
+  document.getElementById('resultMatrixWrap').innerHTML = matrixHtml(outcome.result);
+  document.getElementById('resultCard').style.display='block';
+  document.getElementById('resultCard').scrollIntoView({behavior:'smooth', block:'start'});
+}
+document.getElementById('calcBtn').onclick = calculate;
+</script>
+</body>
+</html>

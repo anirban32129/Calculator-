@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Equivalent Fraction Calculator</title>
+<meta name="description" content="Generate a list of equivalent fractions, check whether two fractions are equal, or solve for a missing numerator or denominator.">
+<link rel="canonical" href="https://example.com/equivalent_fraction_calculator.html">
+<style>
+  :root{
+    --bg:#0b0f1a; --panel:#131a2b; --panel2:#0f1524; --panel3:#0c1220; --border:#232c42;
+    --accent:#5ee1c8; --accent2:#7c9bff; --danger:#ff6b6b; --warn:#ffcf5c;
+    --text:#e8ecf7; --dim:#8b96b3; --mono:'SFMono-Regular',Consolas,'Roboto Mono',monospace;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    background:radial-gradient(1200px 600px at 50% -10%, #182238 0%, var(--bg) 60%);
+    color:var(--text); padding:16px; min-height:100vh;
+  }
+  .wrap{max-width:740px; margin:0 auto;}
+  h1{font-size:1.35rem; margin:4px 0 2px; text-align:center;}
+  .sub{color:var(--dim); text-align:center; font-size:0.85rem; margin-bottom:18px;}
+  .card{background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:14px; box-shadow:0 4px 20px rgba(0,0,0,0.25);}
+  .mode-row{display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap;}
+  .mode-btn{
+    flex:1; min-width:150px; padding:10px 6px; border-radius:10px; border:1px solid var(--border);
+    background:var(--panel2); color:var(--text); font-size:0.88rem; text-align:center; cursor:pointer;
+  }
+  .mode-btn.active{background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#08101c; font-weight:700; border-color:transparent;}
+  .xy-row{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:6px; align-items:flex-end;}
+  .xy-field{flex:1; min-width:90px;}
+  .xy-field label{display:block; font-size:0.78rem; color:var(--dim); margin-bottom:4px; font-family:var(--mono);}
+  .xy-field input{
+    width:100%; background:var(--panel2); border:1px solid var(--border); border-radius:10px;
+    padding:11px 12px; color:var(--text); font-size:1.05rem; font-family:var(--mono); text-align:center;
+  }
+  .xy-field input:focus{outline:none; border-color:var(--accent);}
+  .frac-pair{display:flex; align-items:center; gap:8px;}
+  .frac-stack{display:flex; flex-direction:column; gap:6px; width:76px;}
+  .frac-bar{height:2px; background:var(--border); margin:0 4px;}
+  .eq-sign{font-size:1.3rem; color:var(--dim); padding:0 2px; align-self:center;}
+  .hint{color:var(--dim); font-size:0.78rem; margin:6px 0 4px;}
+  .calc-btn{
+    width:100%; padding:13px; margin-top:14px; border:none; border-radius:12px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#08101c;
+    font-size:1.05rem; font-weight:700; cursor:pointer;
+  }
+  .error{color:var(--danger); font-size:0.88rem; margin-top:8px; display:none;}
+  #resultCard{display:none;}
+  .result-expr{color:var(--dim); text-align:center; font-family:var(--mono); font-size:0.88rem; margin-bottom:6px;}
+  .result-big{font-family:var(--mono); font-size:1.9rem; text-align:center; color:var(--accent); word-break:break-word; padding:6px 0;}
+  .result-sub{color:var(--dim); text-align:center; font-family:var(--mono); font-size:0.85rem; margin-bottom:8px;}
+  .step-title{font-size:0.95rem; font-weight:700; color:var(--accent2); margin:0 0 8px;}
+  .step-card{background:var(--panel2); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:10px;}
+  .step-head{font-family:var(--mono); font-size:0.92rem; color:var(--text); margin-bottom:8px;}
+  .step-head .lbl{color:var(--dim); display:block; font-size:0.78rem; margin-bottom:2px;}
+  .formula{color:var(--warn); font-family:var(--mono); font-size:0.9rem; margin-bottom:6px; padding:6px 8px; background:var(--panel3); border-radius:8px;}
+  .div-lines{font-family:var(--mono); font-size:0.9rem; line-height:1.6; white-space:pre-wrap;}
+  table.iter{border-collapse:collapse; font-family:var(--mono); font-size:0.9rem; width:100%; margin-top:4px;}
+  table.iter th, table.iter td{border:1px solid var(--border); padding:6px 8px; text-align:center;}
+  table.iter th{color:var(--accent2); background:var(--panel3);}
+  footer{text-align:center; color:var(--dim); font-size:0.75rem; margin-top:22px; padding-bottom:20px;}
+  a.back{color:var(--accent2); text-decoration:none; font-size:0.82rem;}
+
+  .site-nav{
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    max-width:740px; margin:0 auto 14px; padding:0 0 12px;
+    border-bottom:1px solid var(--border);
+  }
+  .site-nav a.site-nav-logo{ color:var(--accent2); text-decoration:none; font-weight:700; font-size:0.95rem; font-family:var(--mono); }
+  .site-nav .site-nav-current{ color:var(--dim); font-size:0.8rem; font-family:var(--mono); text-align:right; }
+</style>
+</head>
+<body>
+<header class="site-nav"><a href="index.html" class="site-nav-logo">🧮 Calculator Suite</a><span class="site-nav-current">Equivalent Fraction Calculator</span></header>
+<div class="wrap">
+  <h1>≈ Equivalent Fraction Calculator</h1>
+  <div class="sub">Generate equivalents, check if two fractions match, or solve for a missing term.</div>
+
+  <div class="card">
+    <div class="mode-row" id="modeRow">
+      <div class="mode-btn active" data-mode="gen">Generate Equivalents</div>
+      <div class="mode-btn" data-mode="check">Check if Equivalent</div>
+      <div class="mode-btn" data-mode="missing">Find the Missing Number</div>
+    </div>
+
+    <!-- mode: generate -->
+    <div id="fields-gen" class="fields">
+      <div class="xy-row">
+        <div class="xy-field"><label>Numerator</label><input id="gen_n" type="text" placeholder="e.g. 2"></div>
+        <div class="xy-field"><label>Denominator</label><input id="gen_d" type="text" placeholder="e.g. 3"></div>
+        <div class="xy-field"><label># of equivalents (n)</label><input id="gen_terms" type="text" placeholder="e.g. 6" value="6"></div>
+      </div>
+      <div class="hint">Whole numbers only. n can be 1 to 100.</div>
+    </div>
+
+    <!-- mode: check -->
+    <div id="fields-check" class="fields" style="display:none;">
+      <div class="xy-row">
+        <div class="frac-pair">
+          <div class="frac-stack"><input id="chk_n1" type="text" placeholder="a"><div class="frac-bar"></div><input id="chk_d1" type="text" placeholder="b"></div>
+          <div class="eq-sign">=?</div>
+          <div class="frac-stack"><input id="chk_n2" type="text" placeholder="c"><div class="frac-bar"></div><input id="chk_d2" type="text" placeholder="d"></div>
+        </div>
+      </div>
+      <div class="hint">Enter a/b and c/d. Whole numbers only.</div>
+    </div>
+
+    <!-- mode: missing -->
+    <div id="fields-missing" class="fields" style="display:none;">
+      <div class="xy-row">
+        <div class="frac-pair">
+          <div class="frac-stack"><input id="ms_n1" type="text" placeholder="a"><div class="frac-bar"></div><input id="ms_d1" type="text" placeholder="b"></div>
+          <div class="eq-sign">=</div>
+          <div class="frac-stack"><input id="ms_n2" type="text" placeholder="c"><div class="frac-bar"></div><input id="ms_d2" type="text" placeholder="d"></div>
+        </div>
+      </div>
+      <div class="hint">Fill in exactly 3 of the 4 boxes and leave the unknown one blank.</div>
+    </div>
+
+    <div class="error" id="errorBox"></div>
+    <button class="calc-btn" id="calcBtn">Calculate &amp; Show Process</button>
+  </div>
+
+  <div class="card" id="resultCard">
+    <div class="result-expr" id="resultExpr"></div>
+    <div class="result-big" id="resultBig"></div>
+    <div class="result-sub" id="resultSub"></div>
+    <div id="stepsContainer"></div>
+  </div>
+
+  <footer>Interactive Math &amp; Physics Lab — Equivalent Fraction Calculator</footer>
+</div>
+
+<script>
+/* ===== helpers ===== */
+function gcdBig(a,b){ a=a<0n?-a:a; b=b<0n?-b:b; while(b){ [a,b]=[b, a%b]; } return a || 1n; }
+function sub(label, html){ return `<div class="step-card"><div class="step-head"><span class="lbl">${label}</span></div>${html}</div>`; }
+function parseIntStrict(str){
+  str = (str||'').trim();
+  if(!/^-?\d+$/.test(str)) return null;
+  return BigInt(str);
+}
+
+/* ===== mode toggle ===== */
+let currentMode = 'gen';
+document.getElementById('modeRow').addEventListener('click', e=>{
+  const btn = e.target.closest('.mode-btn'); if(!btn) return;
+  document.querySelectorAll('.mode-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active'); currentMode = btn.dataset.mode;
+  document.querySelectorAll('.fields').forEach(f=> f.style.display='none');
+  document.getElementById('fields-'+currentMode).style.display='';
+  document.getElementById('errorBox').style.display='none';
+});
+
+function showError(msg){
+  const box = document.getElementById('errorBox');
+  box.textContent = msg; box.style.display='block';
+  document.getElementById('resultCard').style.display='none';
+}
+
+function calculate(){
+  document.getElementById('errorBox').style.display='none';
+  const stepsContainer = document.getElementById('stepsContainer');
+  stepsContainer.innerHTML='';
+  const title = document.createElement('div');
+  title.className='step-title';
+  title.textContent = 'Process';
+  stepsContainer.appendChild(title);
+
+  let resultBigText, resultSubText='', resultExprText;
+
+  if(currentMode==='gen'){
+    const n = parseIntStrict(document.getElementById('gen_n').value);
+    const d = parseIntStrict(document.getElementById('gen_d').value);
+    const termsRaw = document.getElementById('gen_terms').value.trim();
+    if(n===null || d===null){ showError('Enter whole numbers for numerator and denominator.'); return; }
+    if(d===0n){ showError('Denominator cannot be 0.'); return; }
+    const terms = parseIntStrict(termsRaw);
+    if(terms===null || terms<1n){ showError('Enter how many equivalents you want (1–100).'); return; }
+    if(terms>100n){ showError('Please choose 100 or fewer equivalents.'); return; }
+
+    const g = gcdBig(n,d);
+    const rn = n/g, rd = d/g;
+    if(g>1n){
+      stepsContainer.insertAdjacentHTML('beforeend', sub('Reduce to lowest terms first', `<div class="div-lines">gcd(${n}, ${d}) = ${g}  →  ${n}/${d} = ${rn}/${rd}</div>`));
+    } else {
+      stepsContainer.insertAdjacentHTML('beforeend', sub('Already in lowest terms', `<div class="div-lines">gcd(${n}, ${d}) = 1</div>`));
+    }
+    stepsContainer.insertAdjacentHTML('beforeend', sub('Multiply numerator and denominator by the same number', `<div class="formula">${rn}/${rd} × (k/k) = (${rn}×k)/(${rd}×k)</div>`));
+
+    let tbl = `<table class="iter"><tr><th>k</th><th>Equivalent fraction</th></tr>`;
+    for(let k=1n;k<=terms;k++){
+      tbl += `<tr><td>${k}</td><td>${rn*k}/${rd*k}</td></tr>`;
+    }
+    tbl += `</table>`;
+    stepsContainer.insertAdjacentHTML('beforeend', sub(`First ${terms} equivalent fractions`, tbl));
+
+    resultBigText = `${rn}/${rd}, ${rn*2n}/${rd*2n}, ${rn*3n}/${rd*3n}, …`;
+    resultExprText = `Equivalents of ${n}/${d} =`;
+
+  } else if(currentMode==='check'){
+    const n1 = parseIntStrict(document.getElementById('chk_n1').value);
+    const d1 = parseIntStrict(document.getElementById('chk_d1').value);
+    const n2 = parseIntStrict(document.getElementById('chk_n2').value);
+    const d2 = parseIntStrict(document.getElementById('chk_d2').value);
+    if(n1===null||d1===null||n2===null||d2===null){ showError('Please fill in all four boxes with whole numbers.'); return; }
+    if(d1===0n||d2===0n){ showError('Denominators cannot be 0.'); return; }
+
+    stepsContainer.insertAdjacentHTML('beforeend', sub('Cross-multiply', `<div class="formula">a/b = c/d  ⟺  a × d = b × c</div><div class="div-lines">${n1} × ${d2} = ${n1*d2}\n${d1} × ${n2} = ${d1*n2}</div>`));
+
+    const g1 = gcdBig(n1,d1), g2 = gcdBig(n2,d2);
+    const r1n=n1/g1, r1d=d1/g1, r2n=n2/g2, r2d=d2/g2;
+    stepsContainer.insertAdjacentHTML('beforeend', sub('Or, reduce both to lowest terms', `<div class="div-lines">${n1}/${d1} → ${r1n}/${r1d}\n${n2}/${d2} → ${r2n}/${r2d}</div>`));
+
+    const equal = (n1*d2)===(d1*n2);
+    resultBigText = equal ? 'Equivalent ✓' : 'Not equivalent ✕';
+    resultSubText = equal ? `Both reduce to ${r1n}/${r1d}` : `${r1n}/${r1d} ≠ ${r2n}/${r2d}`;
+    resultExprText = `${n1}/${d1}  vs  ${n2}/${d2}`;
+
+  } else if(currentMode==='missing'){
+    const raws = {n1:document.getElementById('ms_n1').value.trim(), d1:document.getElementById('ms_d1').value.trim(),
+                  n2:document.getElementById('ms_n2').value.trim(), d2:document.getElementById('ms_d2').value.trim()};
+    const blanks = Object.keys(raws).filter(k=>raws[k]==='');
+    if(blanks.length!==1){ showError('Leave exactly one box blank - that is the value to solve for.'); return; }
+    const vals = {};
+    for(const k of Object.keys(raws)){
+      if(raws[k]==='') continue;
+      const v = parseIntStrict(raws[k]);
+      if(v===null){ showError(`"${raws[k]}" isn't a whole number.`); return; }
+      vals[k]=v;
+    }
+    const missing = blanks[0];
+
+    let html = `<div class="formula">a/b = c/d  ⟺  a × d = b × c</div>`;
+    let solvedVal, eqShown;
+    // Solve via cross multiplication a*d2 = d1*n2  =>  a*d = b*c
+    // unknowns handled individually:
+    if(missing==='n1'){
+      // n1 = (d1*n2)/d2
+      if(vals.d2===0n){ showError('Denominator d cannot be 0.'); return; }
+      const numTop = vals.d1*vals.n2;
+      const exact = numTop % vals.d2 === 0n;
+      solvedVal = exact ? (numTop/vals.d2) : null;
+      html += `<div class="div-lines">a × ${vals.d2} = ${vals.d1} × ${vals.n2}\na = (${vals.d1} × ${vals.n2}) / ${vals.d2} = ${numTop}/${vals.d2}${exact? ' = '+solvedVal : ''}</div>`;
+      eqShown = `${exact?solvedVal:numTop+'/'+vals.d2}/${vals.d1} = ${vals.n2}/${vals.d2}`;
+    } else if(missing==='d1'){
+      // b = (a*d2)/n2
+      if(vals.n2===0n){ showError('Cannot solve: c is 0.'); return; }
+      const numTop = vals.n1*vals.d2;
+      const exact = numTop % vals.n2 === 0n;
+      solvedVal = exact ? (numTop/vals.n2) : null;
+      html += `<div class="div-lines">${vals.n1} × ${vals.d2} = b × ${vals.n2}\nb = (${vals.n1} × ${vals.d2}) / ${vals.n2} = ${numTop}/${vals.n2}${exact? ' = '+solvedVal : ''}</div>`;
+      eqShown = `${vals.n1}/${exact?solvedVal:numTop+'/'+vals.n2} = ${vals.n2}/${vals.d2}`;
+    } else if(missing==='n2'){
+      // c = (n1*d2)/d1
+      if(vals.d1===0n){ showError('Denominator b cannot be 0.'); return; }
+      const numTop = vals.n1*vals.d2;
+      const exact = numTop % vals.d1 === 0n;
+      solvedVal = exact ? (numTop/vals.d1) : null;
+      html += `<div class="div-lines">${vals.n1} × ${vals.d2} = ${vals.d1} × c\nc = (${vals.n1} × ${vals.d2}) / ${vals.d1} = ${numTop}/${vals.d1}${exact? ' = '+solvedVal : ''}</div>`;
+      eqShown = `${vals.n1}/${vals.d1} = ${exact?solvedVal:numTop+'/'+vals.d1}/${vals.d2}`;
+    } else { // d2 missing
+      // d = (b*c)/a
+      if(vals.n1===0n){ showError('Cannot solve: numerator a is 0.'); return; }
+      const numTop = vals.d1*vals.n2;
+      const exact = numTop % vals.n1 === 0n;
+      solvedVal = exact ? (numTop/vals.n1) : null;
+      html += `<div class="div-lines">${vals.n1} × d = ${vals.d1} × ${vals.n2}\nd = (${vals.d1} × ${vals.n2}) / ${vals.n1} = ${numTop}/${vals.n1}${exact? ' = '+solvedVal : ''}</div>`;
+      eqShown = `${vals.n1}/${vals.d1} = ${vals.n2}/${exact?solvedVal:numTop+'/'+vals.n1}`;
+    }
+    stepsContainer.insertAdjacentHTML('beforeend', sub('Cross-multiply and solve', html));
+
+    if(solvedVal===null){
+      resultBigText = "Not a whole number";
+      resultSubText = "The missing value isn't an integer — double-check the other three numbers.";
+    } else {
+      resultBigText = String(solvedVal);
+      resultSubText = eqShown;
+    }
+    resultExprText = `Missing ${missing[0]}${missing[1]} =`;
+  }
+
+  document.getElementById('resultExpr').textContent = resultExprText;
+  document.getElementById('resultBig').textContent = resultBigText;
+  document.getElementById('resultSub').textContent = resultSubText;
+  document.getElementById('resultCard').style.display='block';
+  document.getElementById('resultCard').scrollIntoView({behavior:'smooth', block:'start'});
+}
+document.getElementById('calcBtn').onclick = calculate;
+</script>
+</body>
+</html>

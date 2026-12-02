@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Permutation &amp; Combination Calculator — nPr and nCr</title>
+<meta name="description" content="Calculate permutations (nPr) and combinations (nCr) with full step-by-step working, including with-repetition variants and factorial expansion.">
+<link rel="canonical" href="https://example.com/permutation_combination_calculator.html">
+<style>
+  :root{
+    --bg:#0b0f1a; --panel:#131a2b; --panel2:#0f1524; --panel3:#0c1220; --border:#232c42;
+    --accent:#5ee1c8; --accent2:#7c9bff; --danger:#ff6b6b; --warn:#ffcf5c;
+    --text:#e8ecf7; --dim:#8b96b3; --mono:'SFMono-Regular',Consolas,'Roboto Mono',monospace;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    background:radial-gradient(1200px 600px at 50% -10%, #182238 0%, var(--bg) 60%);
+    color:var(--text); padding:16px; min-height:100vh;
+  }
+  .wrap{max-width:740px; margin:0 auto;}
+  h1{font-size:1.35rem; margin:4px 0 2px; text-align:center;}
+  .sub{color:var(--dim); text-align:center; font-size:0.85rem; margin-bottom:18px;}
+  .card{background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:14px; box-shadow:0 4px 20px rgba(0,0,0,0.25);}
+  .nr-row{display:flex; gap:12px; margin-bottom:14px;}
+  .nr-field{flex:1; display:flex; flex-direction:column; gap:6px;}
+  .nr-field label{color:var(--dim); font-family:var(--mono); font-size:0.82rem;}
+  .nr-field input{
+    background:var(--panel2); border:1px solid var(--border); border-radius:10px;
+    padding:11px 12px; color:var(--text); font-size:1.1rem; font-family:var(--mono); text-align:center;
+  }
+  .nr-field input:focus{outline:none; border-color:var(--accent);}
+  .repeat-row{display:flex; align-items:center; gap:8px; margin-bottom:6px; font-size:0.88rem; color:var(--text);}
+  .repeat-row input[type=checkbox]{width:16px; height:16px; accent-color:var(--accent);}
+  .hint{color:var(--dim); font-size:0.78rem; margin:2px 0 10px;}
+  .calc-btn{
+    width:100%; padding:13px; margin-top:8px; border:none; border-radius:12px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#08101c;
+    font-size:1.05rem; font-weight:700; cursor:pointer;
+  }
+  .error{color:var(--danger); font-size:0.88rem; margin-top:8px; display:none;}
+  #resultCard{display:none;}
+  .summary-row{display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-bottom:16px;}
+  .summary-stat{
+    flex:1; min-width:120px; background:var(--panel2); border:1px solid var(--border); border-radius:12px;
+    padding:12px 8px; text-align:center;
+  }
+  .summary-stat .lbl{color:var(--dim); font-size:0.72rem; font-family:var(--mono); margin-bottom:4px;}
+  .summary-stat .val{color:var(--accent); font-family:var(--mono); font-size:1.15rem; font-weight:700; word-break:break-all;}
+  .step-title{font-size:0.95rem; font-weight:700; color:var(--accent2); margin:16px 0 8px;}
+  .step-card{background:var(--panel2); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:10px;}
+  .formula{color:var(--warn); font-family:var(--mono); font-size:0.85rem; margin-bottom:10px; padding:6px 8px; background:var(--panel3); border-radius:8px;}
+  .note-box{color:var(--dim); font-family:var(--mono); font-size:0.82rem; padding:6px 8px; background:var(--panel3); border-radius:8px; margin-bottom:8px; font-style:italic;}
+  .substep{background:var(--panel3); border:1px solid var(--border); border-radius:10px; padding:9px 10px; margin-bottom:8px;}
+  .sub-label{color:var(--accent2); font-family:var(--mono); font-size:0.82rem; margin-bottom:6px;}
+  .div-lines{font-family:var(--mono); font-size:0.86rem; line-height:1.6; white-space:pre-wrap; word-break:break-all;}
+  footer{text-align:center; color:var(--dim); font-size:0.75rem; margin-top:22px; padding-bottom:20px;}
+
+  .site-nav{
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    max-width:740px; margin:0 auto 14px; padding:0 0 12px;
+    border-bottom:1px solid var(--border);
+  }
+  .site-nav a.site-nav-logo{ color:var(--accent2); text-decoration:none; font-weight:700; font-size:0.95rem; font-family:var(--mono); }
+  .site-nav .site-nav-current{ color:var(--dim); font-size:0.8rem; font-family:var(--mono); text-align:right; }
+</style>
+</head>
+<body>
+<header class="site-nav"><a href="index.html" class="site-nav-logo">🧮 Calculator Suite</a><span class="site-nav-current">Permutation &amp; Combination</span></header>
+<div class="wrap">
+  <h1>🔀 Permutation &amp; Combination Calculator</h1>
+  <div class="sub">Enter n and r — get nPr and nCr with full factorial working, plus optional with-repetition variants.</div>
+
+  <div class="card">
+    <div class="nr-row">
+      <div class="nr-field"><label for="nInput">n (total items)</label><input type="text" id="nInput" placeholder="e.g. 10"></div>
+      <div class="nr-field"><label for="rInput">r (chosen items)</label><input type="text" id="rInput" placeholder="e.g. 3"></div>
+    </div>
+    <div class="repeat-row"><input type="checkbox" id="repChk"><label for="repChk">Also show with-repetition variants (items can repeat)</label></div>
+    <div class="hint">n and r must be whole numbers (0, 1, 2, ...).</div>
+    <div class="error" id="errorBox"></div>
+    <button class="calc-btn" id="calcBtn">Calculate</button>
+  </div>
+
+  <div class="card" id="resultCard">
+    <div class="summary-row" id="summaryRow"></div>
+    <div id="stepsContainer"></div>
+  </div>
+
+  <footer>Interactive Math &amp; Physics Lab — Permutation &amp; Combination Calculator</footer>
+</div>
+
+<script>
+function sub(label, html){ return `<div class="substep"><div class="sub-label">${label}</div>${html}</div>`; }
+function parseNonNegInt(str){
+  str = str.trim();
+  if(!/^\d+$/.test(str)) return null;
+  return BigInt(str);
+}
+function fmtBig(n){
+  return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+
+/* n! with the running product shown as text (capped display length handled via fmtBig commas) */
+function factorialTerms(n){
+  if(n===0n) return {value:1n, expr:'0! = 1  (by convention)'};
+  const terms=[];
+  let val=1n;
+  for(let i=1n;i<=n;i++){ terms.push(i.toString()); val*=i; }
+  return {value:val, expr:`${n}! = ${terms.join(' × ')} = ${fmtBig(val)}`};
+}
+
+/* nPr without repetition: n×(n-1)×...×(n-r+1), r terms. Returns 0 if r>n. */
+function permNoRep(n, r){
+  if(r>n){
+    return {value:0n, html:
+      `<div class="formula">P(n,r) = n! / (n−r)!  — needs n ≥ r</div>` +
+      sub('Not possible', `<div class="div-lines">r = ${r} is greater than n = ${n}. You can't arrange more items than you have without repeating them, so P(${n},${r}) = 0.</div>`)
+    };
+  }
+  if(r===0n){
+    return {value:1n, html:
+      `<div class="formula">P(n,0) = 1  — there's exactly one way to arrange zero items: do nothing.</div>`
+    };
+  }
+  const factors=[];
+  let val=1n;
+  for(let i=0n;i<r;i++){ const f = n-i; factors.push(f.toString()); val*=f; }
+  let html = `<div class="formula">P(n,r) = n! / (n−r)! = n×(n−1)×...×(n−r+1)   [${r} descending factors]</div>`;
+  html += sub(`Multiply ${r} descending factors starting from ${n}`, `<div class="div-lines">${factors.join(' × ')} = ${fmtBig(val)}</div>`);
+  return {value: val, html};
+}
+
+/* nCr without repetition: P(n,r) / r! */
+function combNoRep(n, r){
+  if(r>n){
+    return {value:0n, html:
+      `<div class="formula">C(n,r) = n! / (r!(n−r)!)  — needs n ≥ r</div>` +
+      sub('Not possible', `<div class="div-lines">r = ${r} is greater than n = ${n}. You can't choose more items than you have, so C(${n},${r}) = 0.</div>`)
+    };
+  }
+  if(r===0n){
+    return {value:1n, html: `<div class="formula">C(n,0) = 1  — there's exactly one way to choose zero items: choose nothing.</div>` };
+  }
+  const factors=[];
+  let permVal=1n;
+  for(let i=0n;i<r;i++){ const f=n-i; factors.push(f.toString()); permVal*=f; }
+  const rFact = factorialTerms(r);
+  const combVal = permVal / rFact.value;
+  let html = `<div class="formula">C(n,r) = P(n,r) / r!   [order doesn't matter, so divide out the r! orderings]</div>`;
+  html += sub(`P(${n},${r})`, `<div class="div-lines">${factors.join(' × ')} = ${fmtBig(permVal)}</div>`);
+  html += sub(`${r}!`, `<div class="div-lines">${rFact.expr}</div>`);
+  html += sub('Divide', `<div class="div-lines">${fmtBig(permVal)} ÷ ${fmtBig(rFact.value)} = ${fmtBig(combVal)}</div>`);
+  return {value: combVal, html};
+}
+
+/* nPr with repetition: n^r */
+function permRep(n, r){
+  let val=1n;
+  const terms=[];
+  for(let i=0n;i<r;i++){ terms.push(n.toString()); val*=n; }
+  let html = `<div class="formula">With repetition allowed: P(n,r) = nʳ   [each of the r picks has all n options again]</div>`;
+  html += terms.length ?
+    sub(`${n} multiplied by itself ${r} times`, `<div class="div-lines">${terms.join(' × ')} = ${fmtBig(val)}</div>`) :
+    sub('r = 0', `<div class="div-lines">${n}⁰ = 1</div>`);
+  return {value: val, html};
+}
+
+/* nCr with repetition: C(n+r-1, r), stars and bars */
+function combRep(n, r){
+  const nPrime = n + r - 1n;
+  let html = `<div class="formula">With repetition allowed: C(n,r) with repetition = C(n+r−1, r)   [stars and bars]</div>`;
+  html += sub("Adjust n", `<div class="div-lines">n' = n + r − 1 = ${n} + ${r} − 1 = ${nPrime<0n?'0 (n=0, r=0 case)':nPrime}</div>`);
+  if(n===0n && r===0n){
+    html += sub('Result', `<div class="div-lines">C(0,0) = 1</div>`);
+    return {value: 1n, html};
+  }
+  if(n===0n && r>0n){
+    html += sub('Result', `<div class="div-lines">n = 0 with r > 0 to choose: 0 ways.</div>`);
+    return {value: 0n, html};
+  }
+  const inner = combNoRep(nPrime, r);
+  html += sub(`C(${nPrime}, ${r})`, inner.html);
+  return {value: inner.value, html};
+}
+
+function showError(msg){
+  const box = document.getElementById('errorBox');
+  box.textContent = msg; box.style.display='block';
+  document.getElementById('resultCard').style.display='none';
+}
+
+function calculate(){
+  document.getElementById('errorBox').style.display='none';
+  const n = parseNonNegInt(document.getElementById('nInput').value);
+  const r = parseNonNegInt(document.getElementById('rInput').value);
+  if(n===null || r===null){ showError('n and r must be whole numbers (0, 1, 2, ...) — no negatives, decimals, or fractions.'); return; }
+  const withRep = document.getElementById('repChk').checked;
+
+  const perm = permNoRep(n,r);
+  const comb = combNoRep(n,r);
+  let permR, combR;
+  if(withRep){ permR = permRep(n,r); combR = combRep(n,r); }
+
+  const summaryRow = document.getElementById('summaryRow');
+  summaryRow.innerHTML = `
+    <div class="summary-stat"><div class="lbl">P(${n},${r})</div><div class="val">${fmtBig(perm.value)}</div></div>
+    <div class="summary-stat"><div class="lbl">C(${n},${r})</div><div class="val">${fmtBig(comb.value)}</div></div>
+    ${withRep ? `<div class="summary-stat"><div class="lbl">P(${n},${r}) w/ rep</div><div class="val">${fmtBig(permR.value)}</div></div>
+    <div class="summary-stat"><div class="lbl">C(${n},${r}) w/ rep</div><div class="val">${fmtBig(combR.value)}</div></div>` : ''}
+  `;
+
+  const stepsContainer = document.getElementById('stepsContainer');
+  stepsContainer.innerHTML='';
+  const sections = [
+    {title:`Permutation — P(${n},${r})`, html: perm.html},
+    {title:`Combination — C(${n},${r})`, html: comb.html}
+  ];
+  if(withRep){
+    sections.push({title:`Permutation with repetition — P(${n},${r})`, html: permR.html});
+    sections.push({title:`Combination with repetition — C(${n},${r})`, html: combR.html});
+  }
+  for(const s of sections){
+    const title = document.createElement('div'); title.className='step-title'; title.textContent=s.title;
+    stepsContainer.appendChild(title);
+    const card = document.createElement('div'); card.className='step-card'; card.innerHTML=s.html;
+    stepsContainer.appendChild(card);
+  }
+
+  document.getElementById('resultCard').style.display='block';
+  document.getElementById('resultCard').scrollIntoView({behavior:'smooth', block:'start'});
+}
+document.getElementById('calcBtn').onclick = calculate;
+</script>
+</body>
+</html>

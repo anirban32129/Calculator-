@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Factors, Multiples, HCF & LCM Calculator</title>
+<meta name="description" content="Find factors, prime factorization, and multiples of a number, plus the HCF and LCM of several numbers using five different worked methods.">
+<link rel="canonical" href="https://example.com/factors_multiples_calculator.html">
+<style>
+  :root{
+    --bg:#0b0f1a; --panel:#131a2b; --panel2:#0f1524; --panel3:#0c1220; --border:#232c42;
+    --accent:#5ee1c8; --accent2:#7c9bff; --danger:#ff6b6b; --warn:#ffcf5c;
+    --text:#e8ecf7; --dim:#8b96b3; --mono:'SFMono-Regular',Consolas,'Roboto Mono',monospace;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    background:radial-gradient(1200px 600px at 50% -10%, #182238 0%, var(--bg) 60%);
+    color:var(--text); padding:16px; min-height:100vh;
+  }
+  .wrap{max-width:740px; margin:0 auto;}
+  h1{font-size:1.35rem; margin:4px 0 2px; text-align:center;}
+  .sub{color:var(--dim); text-align:center; font-size:0.85rem; margin-bottom:18px;}
+  .card{background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:14px; box-shadow:0 4px 20px rgba(0,0,0,0.25);}
+  .xy-row{display:flex; gap:10px; align-items:center; margin-bottom:6px;}
+  .xy-field{flex:1;}
+  .xy-field label{display:block; font-size:0.78rem; color:var(--dim); margin-bottom:4px; font-family:var(--mono);}
+  .xy-field input{
+    width:100%; background:var(--panel2); border:1px solid var(--border); border-radius:10px;
+    padding:11px 12px; color:var(--text); font-size:1.1rem; font-family:var(--mono); text-align:center;
+  }
+  .xy-field input:focus{outline:none; border-color:var(--accent);}
+  .hint{color:var(--dim); font-size:0.78rem; margin:6px 0 4px;}
+  .mode-row{display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap;}
+  .mode-btn{
+    flex:1; min-width:120px; padding:10px 6px; border-radius:10px; border:1px solid var(--border);
+    background:var(--panel2); color:var(--text); font-size:0.95rem; text-align:center; cursor:pointer;
+  }
+  .mode-btn.active{background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#08101c; font-weight:700; border-color:transparent;}
+  .calc-btn{
+    width:100%; padding:13px; margin-top:14px; border:none; border-radius:12px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#08101c;
+    font-size:1.05rem; font-weight:700; cursor:pointer;
+  }
+  .error{color:var(--danger); font-size:0.88rem; margin-top:8px; display:none;}
+  #resultCard{display:none;}
+  .result-expr{color:var(--dim); text-align:center; font-family:var(--mono); font-size:0.9rem; margin-bottom:6px;}
+  .result-big{font-family:var(--mono); font-size:1.5rem; text-align:center; color:var(--accent); word-break:break-word; padding:8px 0;}
+  .step-title{font-size:0.95rem; font-weight:700; color:var(--accent2); margin:0 0 8px;}
+  .step-card{background:var(--panel2); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:10px;}
+  .step-head{font-family:var(--mono); font-size:0.92rem; color:var(--text); margin-bottom:8px;}
+  .step-head .lbl{color:var(--dim); display:block; font-size:0.78rem; margin-bottom:2px;}
+  .formula{color:var(--warn); font-family:var(--mono); font-size:0.85rem; margin-bottom:10px; padding:6px 8px; background:var(--panel3); border-radius:8px;}
+  .note-box{color:var(--dim); font-family:var(--mono); font-size:0.82rem; padding:6px 8px; background:var(--panel3); border-radius:8px; margin-bottom:8px; font-style:italic;}
+  .div-lines{font-family:var(--mono); font-size:0.9rem; line-height:1.55; white-space:pre-wrap;}
+  .div-lines .qd{color:var(--accent); font-weight:700;}
+  .div-lines .note{color:var(--dim); font-style:italic;}
+  table.iter{border-collapse:collapse; font-family:var(--mono); font-size:0.85rem; width:100%; margin-top:4px;}
+  table.iter th, table.iter td{border:1px solid var(--border); padding:5px 8px; text-align:center;}
+  table.iter th{color:var(--accent2); background:var(--panel3);}
+  .chip-row{display:flex; flex-wrap:wrap; gap:8px; margin-top:4px;}
+  .chip{background:var(--panel3); border:1px solid var(--border); border-radius:8px; padding:6px 10px; font-family:var(--mono); font-size:0.92rem; color:var(--accent);}
+  footer{text-align:center; color:var(--dim); font-size:0.75rem; margin-top:22px; padding-bottom:20px;}
+  a.back{color:var(--accent2); text-decoration:none; font-size:0.82rem;}
+  #numList{display:flex; flex-direction:column; gap:8px; margin-bottom:10px;}
+  .num-row{display:flex; align-items:center; gap:8px;}
+  .num-row .idx{color:var(--dim); width:26px; font-family:var(--mono); font-size:0.85rem; text-align:right;}
+  .num-row input{
+    flex:1; background:var(--panel2); border:1px solid var(--border); border-radius:10px;
+    padding:11px 12px; color:var(--text); font-size:1rem; font-family:var(--mono);
+  }
+  .num-row input:focus{outline:none; border-color:var(--accent);}
+  .rm-btn{background:none; border:none; color:var(--dim); font-size:1.3rem; cursor:pointer; padding:0 6px; line-height:1;}
+  .rm-btn:hover{color:var(--danger);}
+  .add-row-btn{
+    background:var(--panel2); border:1px dashed var(--border); color:var(--accent);
+    border-radius:10px; padding:9px; cursor:pointer; font-size:0.9rem; margin-top:2px; width:100%;
+  }
+  .method-row{display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap;}
+  .method-btn{
+    flex:1; min-width:130px; padding:9px 6px; border-radius:10px; border:1px solid var(--border);
+    background:var(--panel3); color:var(--dim); font-size:0.85rem; text-align:center; cursor:pointer;
+  }
+  .method-btn.active{background:var(--panel2); color:var(--accent2); border-color:var(--accent2); font-weight:700;}
+  .tree-wrap{display:flex; justify-content:center; padding:10px 4px 4px; overflow-x:auto;}
+  .tnode{display:flex; flex-direction:column; align-items:center;}
+  .tval{
+    background:var(--panel3); border:1px solid var(--border); border-radius:8px; padding:5px 11px;
+    font-family:var(--mono); font-size:0.92rem; color:var(--text); white-space:nowrap;
+  }
+  .tval.prime{color:var(--accent); border-color:var(--accent); font-weight:700;}
+  .tchildren{display:flex; justify-content:center; gap:22px; margin-top:20px; padding-top:14px; border-top:1px solid var(--border); position:relative;}
+  .tchildren::before{content:''; position:absolute; top:-20px; left:50%; width:0; height:20px; border-left:1px solid var(--border);}
+  .tbranch{display:flex; flex-direction:column; align-items:center; position:relative;}
+  .tbranch::before{content:''; position:absolute; top:-14px; left:50%; width:0; height:14px; border-left:1px solid var(--border);}
+
+  .site-nav{
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    max-width:740px; margin:0 auto 14px; padding:0 0 12px;
+    border-bottom:1px solid var(--border);
+  }
+  .site-nav a.site-nav-logo{ color:var(--accent2); text-decoration:none; font-weight:700; font-size:0.95rem; font-family:var(--mono); }
+  .site-nav .site-nav-current{ color:var(--dim); font-size:0.8rem; font-family:var(--mono); text-align:right; }
+</style>
+</head>
+<body>
+<header class="site-nav"><a href="index.html" class="site-nav-logo">🧮 Calculator Suite</a><span class="site-nav-current">Factors & Multiples Calculator</span></header>
+<div class="wrap">
+  <h1>🧩 Factors &amp; Multiples Calculator</h1>
+  <div class="sub">Trial-division factor breakdown, prime factorization, and as many multiples as you ask for.</div>
+
+  <div class="card">
+    <div class="mode-row" id="modeRow">
+      <div class="mode-btn active" data-mode="both">Factors + Multiples</div>
+      <div class="mode-btn" data-mode="factors">Factors only</div>
+      <div class="mode-btn" data-mode="multiples">Multiples only</div>
+      <div class="mode-btn" data-mode="common">Common Factor/Multiple</div>
+    </div>
+
+    <div class="xy-row" id="singleNRow">
+      <div class="xy-field" id="singleNField"><label>Number (N)</label><input id="nInput" type="text" inputmode="numeric" placeholder="e.g. 24" value=""></div>
+      <div class="xy-field" id="termsField"><label id="termsLabel"># of multiples (n)</label><input id="termsInput" type="text" inputmode="numeric" placeholder="e.g. 10" value="10"></div>
+    </div>
+
+    <div id="numListField" style="display:none;">
+      <div id="numList"></div>
+      <div class="hint">Enter each whole number to compare, e.g. 12, 18, 30</div>
+      <button class="add-row-btn" id="addRowBtn" type="button">+ Add another number</button>
+      <div class="method-row" id="methodRow">
+        <div class="method-btn active" data-method="prime">Prime Factorization</div>
+        <div class="method-btn" data-method="euclid">Long Division Method</div>
+        <div class="method-btn" data-method="trueEuclid">Euclidean Algorithm</div>
+        <div class="method-btn" data-method="ladder">Division (Ladder) Method</div>
+        <div class="method-btn" data-method="tree">Factor Tree Method</div>
+      </div>
+    </div>
+
+    <div class="hint">N must be a positive whole number. Choose how many multiples you want listed — 1 up to 500.</div>
+    <div class="error" id="errorBox"></div>
+    <button class="calc-btn" id="calcBtn">Calculate &amp; Show Process</button>
+  </div>
+
+  <div class="card" id="resultCard">
+    <div class="result-expr" id="resultExpr"></div>
+    <div class="result-big" id="resultBig"></div>
+    <div id="stepsContainer"></div>
+  </div>
+
+  <footer>Interactive Math &amp; Physics Lab — Factors &amp; Multiples Calculator</footer>
+</div>
+
+<script>
+/* ===== mode toggle ===== */
+let currentMode = 'both';
+const termsField = document.getElementById('termsField');
+const singleNField = document.getElementById('singleNField');
+const numListField = document.getElementById('numListField');
+const termsLabel = document.getElementById('termsLabel');
+
+function updateModeUI(){
+  const isCommon = currentMode === 'common';
+  singleNField.style.display = isCommon ? 'none' : '';
+  numListField.style.display = isCommon ? '' : 'none';
+  termsField.style.display = (currentMode==='factors') ? 'none' : '';
+  termsLabel.textContent = isCommon ? '# of common multiples (n)' : '# of multiples (n)';
+}
+document.getElementById('modeRow').addEventListener('click', e=>{
+  const btn = e.target.closest('.mode-btn'); if(!btn) return;
+  document.querySelectorAll('.mode-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active'); currentMode = btn.dataset.mode;
+  updateModeUI();
+});
+
+let currentCommonMethod = 'prime';
+document.getElementById('methodRow').addEventListener('click', e=>{
+  const btn = e.target.closest('.method-btn'); if(!btn) return;
+  document.querySelectorAll('.method-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active'); currentCommonMethod = btn.dataset.method;
+});
+
+/* ===== multi-number list UI (for Common Factor/Multiple mode) ===== */
+const numList = document.getElementById('numList');
+function addRow(value=''){
+  const row = document.createElement('div');
+  row.className = 'num-row';
+  row.innerHTML = `<span class="idx">${numList.children.length+1}.</span>
+    <input type="text" inputmode="numeric" placeholder="e.g. 12" value="${value}">
+    <button class="rm-btn" type="button" title="remove">×</button>`;
+  row.querySelector('.rm-btn').onclick = () => { row.remove(); reindexRows(); };
+  numList.appendChild(row);
+}
+function reindexRows(){
+  [...numList.children].forEach((r,i)=> r.querySelector('.idx').textContent = (i+1)+'.');
+  if(numList.children.length < 2) addRow();
+}
+document.getElementById('addRowBtn').onclick = ()=> addRow();
+addRow(); addRow();
+
+/* ===== parsing ===== */
+function parsePosInt(str){
+  str = str.trim();
+  if(!/^\d+$/.test(str)) return null;
+  const cleaned = str.replace(/^0+(?=\d)/,'');
+  if(cleaned==='0') return 0n;
+  return BigInt(cleaned);
+}
+
+/* ===== factors (trial division) ===== */
+function computeFactors(N){
+  const steps = [];
+  const nNum = N; // BigInt
+  const limit = (()=>{ let r=1n; while(r*r<=nNum) r++; return r; })(); // ~sqrt(N)+1
+  const pairs = [];
+  const tried = [];
+  for(let i=1n;i*i<=nNum;i++){
+    const isFactor = nNum % i === 0n;
+    tried.push({i, isFactor, q: isFactor ? nNum/i : null});
+    if(isFactor) pairs.push([i, nNum/i]);
+  }
+  let html = `<div class="div-lines">`;
+  tried.forEach(t=>{
+    if(t.isFactor){
+      html += `${t.i} × ${t.q} = ${nNum}  <span class="note">✓ factor pair</span>\n`;
+    } else {
+      html += `${nNum} ÷ ${t.i}  <span class="note">→ not a whole number, skip</span>\n`;
+    }
+  });
+  html += `</div>`;
+  steps.push({label:`Trial division up to √${nNum}`, html});
+
+  const allFactors = [];
+  pairs.forEach(([a,b])=>{ allFactors.push(a); if(a!==b) allFactors.push(b); });
+  allFactors.sort((a,b)=> a<b?-1:a>b?1:0);
+
+  let chipHtml = `<div class="chip-row">` + allFactors.map(f=>`<div class="chip">${f}</div>`).join('') + `</div>`;
+  steps.push({label:`All factors of ${nNum} (${allFactors.length} total)`, html: chipHtml});
+
+  // prime factorization
+  const primeSteps = [];
+  let remaining = nNum;
+  const primeFactors = [];
+  let divisor = 2n;
+  let divLines = '';
+  if(nNum===1n){
+    divLines = `1 has no prime factors (it is neither prime nor composite).`;
+  } else {
+    while(remaining>1n){
+      if(remaining % divisor === 0n){
+        primeFactors.push(divisor);
+        divLines += `${remaining} ÷ ${divisor} = ${remaining/divisor}\n`;
+        remaining = remaining/divisor;
+      } else {
+        divisor += (divisor===2n)?1n:2n;
+      }
+      if(divisor*divisor>remaining && remaining>1n){
+        primeFactors.push(remaining);
+        divLines += `${remaining} is prime → stop\n`;
+        remaining = 1n;
+      }
+    }
+  }
+  const grouped = {};
+  primeFactors.forEach(p=>{ grouped[p]=(grouped[p]||0)+1; });
+  const expr = Object.entries(grouped).map(([p,e])=> e>1 ? `${p}^${e}` : `${p}`).join(' × ');
+  steps.push({label:'Prime factorization (repeated division by smallest prime)', html:`<div class="div-lines">${divLines}</div><div class="formula">${nNum} = ${expr || nNum}</div>`});
+
+  return {steps, factorCount: allFactors.length, factors: allFactors, primeExpr: expr || String(nNum)};
+}
+
+/* ===== multiples ===== */
+function computeMultiples(N, n){
+  const steps = [];
+  const rows = [];
+  for(let k=1n;k<=n;k++){
+    rows.push({k, val:N*k});
+  }
+  let html = `<table class="iter"><tr><th>×</th><th>Multiple</th></tr>`;
+  rows.forEach(r=> html += `<tr><td>${N} × ${r.k}</td><td>${r.val}</td></tr>`);
+  html += `</table>`;
+  steps.push({label:`First ${n} multiples of ${N}`, html});
+  return {steps, list: rows.map(r=>r.val)};
+}
+
+/* ===== shared prime factorization (used by Common Factor/Multiple mode) ===== */
+function primeFactorize(N){
+  const grouped = {};
+  let divLines = '';
+  if(N===1n){ divLines = `${N} has no prime factors.`; return {grouped, divLines}; }
+  let remaining = N, divisor = 2n;
+  while(remaining>1n){
+    if(remaining % divisor === 0n){
+      grouped[divisor.toString()] = (grouped[divisor.toString()]||0)+1;
+      divLines += `${remaining} ÷ ${divisor} = ${remaining/divisor}\n`;
+      remaining = remaining/divisor;
+    } else {
+      divisor += (divisor===2n)?1n:2n;
+    }
+    if(divisor*divisor>remaining && remaining>1n){
+      grouped[remaining.toString()] = (grouped[remaining.toString()]||0)+1;
+      divLines += `${remaining} is prime → stop\n`;
+      remaining = 1n;
+    }
+  }
+  return {grouped, divLines};
+}
+
+/* ===== shared: HCF & LCM from prime factorization data ===== */
+function hcfLcmFromFactorData(factorData){
+  const allPrimes = new Set();
+  factorData.forEach(fd=> Object.keys(fd.grouped).forEach(p=>allPrimes.add(p)));
+  const primesSorted = [...allPrimes].map(p=>BigInt(p)).sort((a,b)=> a<b?-1:a>b?1:0);
+  let hcf = 1n, lcm = 1n;
+  primesSorted.forEach(p=>{
+    const exps = factorData.map(fd=> BigInt(fd.grouped[p.toString()]||0));
+    const minExp = exps.reduce((a,b)=> a<b?a:b);
+    const maxExp = exps.reduce((a,b)=> a>b?a:b);
+    for(let i=0n;i<minExp;i++) hcf *= p;
+    for(let i=0n;i<maxExp;i++) lcm *= p;
+  });
+  return {hcf, lcm, primesSorted};
+}
+
+/* ===== shared tail: HCF/LCM summary, common factors, common multiples ===== */
+function commonTail(numbers, hcf, lcm, nTerms){
+  const steps = [];
+  const numList = numbers.join(', ');
+  steps.push({label:'Result', html:`<div class="formula">HCF(${numList}) = ${hcf}<br>LCM(${numList}) = ${lcm}</div>`});
+
+  const hcfFactors = [];
+  for(let i=1n;i*i<=hcf;i++){
+    if(hcf % i === 0n){ hcfFactors.push(i); if(i!==hcf/i) hcfFactors.push(hcf/i); }
+  }
+  hcfFactors.sort((a,b)=> a<b?-1:a>b?1:0);
+  steps.push({label:`Common factors of ${numList} (all factors of the HCF)`, html:`<div class="chip-row">${hcfFactors.map(f=>`<div class="chip">${f}</div>`).join('')}</div>`});
+
+  const commonMultiples = [];
+  for(let k=1n;k<=nTerms;k++) commonMultiples.push(lcm*k);
+  let cmHtml = `<table class="iter"><tr><th>×</th><th>Common multiple</th></tr>`;
+  commonMultiples.forEach((v,idx)=> cmHtml += `<tr><td>${lcm} × ${idx+1}</td><td>${v}</td></tr>`);
+  cmHtml += `</table>`;
+  steps.push({label:`First ${nTerms} common multiples of ${numList} (multiples of the LCM)`, html: cmHtml});
+
+  return steps;
+}
+
+/* ===== Method 1: Prime Factorization ===== */
+function computeCommonPrime(numbers){
+  const steps = [];
+  const factorData = numbers.map(N=>({N, ...primeFactorize(N)}));
+  factorData.forEach(fd=>{
+    const expr = Object.entries(fd.grouped).map(([p,e])=> e>1?`${p}^${e}`:`${p}`).join(' × ') || String(fd.N);
+    steps.push({label:`Prime factorization of ${fd.N}`, html:`<div class="div-lines">${fd.divLines}</div><div class="formula">${fd.N} = ${expr}</div>`});
+  });
+  const {hcf, lcm, primesSorted} = hcfLcmFromFactorData(factorData);
+  let tableHtml = `<table class="iter"><tr><th>Prime</th>` + factorData.map(fd=>`<th>${fd.N}</th>`).join('') + `<th>min (HCF)</th><th>max (LCM)</th></tr>`;
+  primesSorted.forEach(p=>{
+    const exps = factorData.map(fd=> BigInt(fd.grouped[p.toString()]||0));
+    const minExp = exps.reduce((a,b)=> a<b?a:b);
+    const maxExp = exps.reduce((a,b)=> a>b?a:b);
+    tableHtml += `<tr><td>${p}</td>` + exps.map(e=>`<td>${e}</td>`).join('') + `<td>${minExp}</td><td>${maxExp}</td></tr>`;
+  });
+  tableHtml += `</table>`;
+  steps.push({label:'Compare prime exponents across all numbers', html: tableHtml});
+  return {steps, hcf, lcm};
+}
+
+/* ===== Method 2: Long Division (Euclidean algorithm) ===== */
+function euclidHCF(a,b){
+  const steps = [];
+  let x = a>b?a:b, y = a>b?b:a;
+  while(y!==0n){
+    const q = x/y, r = x%y;
+    steps.push({x,y,q,r});
+    x = y; y = r;
+  }
+  return {hcf:x, steps};
+}
+function computeCommonEuclid(numbers){
+  const steps = [];
+  let runningHCF = numbers[0];
+  for(let i=1;i<numbers.length;i++){
+    const {hcf, steps:esteps} = euclidHCF(runningHCF, numbers[i]);
+    let html = `<div class="div-lines">`;
+    esteps.forEach(s=> html += `${s.x} = ${s.y} × ${s.q} + ${s.r}\n`);
+    html += `</div><div class="formula">HCF(${runningHCF}, ${numbers[i]}) = ${hcf}</div>`;
+    steps.push({label:`Long division (Euclidean algorithm): HCF(${runningHCF}, ${numbers[i]})`, html});
+    runningHCF = hcf;
+  }
+  let runningLCM = numbers[0];
+  for(let i=1;i<numbers.length;i++){
+    const {hcf, steps:esteps} = euclidHCF(runningLCM, numbers[i]);
+    const lcmPair = runningLCM / hcf * numbers[i];
+    let html = `<div class="div-lines">`;
+    esteps.forEach(s=> html += `${s.x} = ${s.y} × ${s.q} + ${s.r}\n`);
+    html += `</div><div class="formula">HCF(${runningLCM}, ${numbers[i]}) = ${hcf}<br>LCM(${runningLCM}, ${numbers[i]}) = (${runningLCM} × ${numbers[i]}) / ${hcf} = ${lcmPair}</div>`;
+    steps.push({label:`LCM(${runningLCM}, ${numbers[i]}) via HCF from long division`, html});
+    runningLCM = lcmPair;
+  }
+  return {steps, hcf: runningHCF, lcm: runningLCM};
+}
+
+/* ===== Method 2b: Euclidean Algorithm (recursive gcd chain) ===== */
+function trueEuclidHCF(a,b){
+  const chain = [];
+  let x = a>b?a:b, y = a>b?b:a;
+  while(y!==0n){
+    const r = x % y;
+    chain.push({x,y,r});
+    x = y; y = r;
+  }
+  return {hcf:x, chain};
+}
+function renderEuclidChain(chain, finalHcf){
+  let html = `<div class="div-lines">`;
+  chain.forEach(s=>{
+    html += `gcd(${s.x}, ${s.y}) = gcd(${s.y}, ${s.x} mod ${s.y}) = gcd(${s.y}, ${s.r})\n`;
+  });
+  html += `gcd(${finalHcf}, 0) = ${finalHcf}</div>`;
+  return html;
+}
+function computeCommonTrueEuclid(numbers){
+  const steps = [];
+  let runningHCF = numbers[0];
+  for(let i=1;i<numbers.length;i++){
+    const {hcf, chain} = trueEuclidHCF(runningHCF, numbers[i]);
+    const html = renderEuclidChain(chain, hcf) + `<div class="formula">gcd(${runningHCF}, ${numbers[i]}) = ${hcf}</div>`;
+    steps.push({label:`Euclidean algorithm (recursive gcd): gcd(${runningHCF}, ${numbers[i]})`, html});
+    runningHCF = hcf;
+  }
+  let runningLCM = numbers[0];
+  for(let i=1;i<numbers.length;i++){
+    const {hcf, chain} = trueEuclidHCF(runningLCM, numbers[i]);
+    const lcmPair = runningLCM / hcf * numbers[i];
+    const html = renderEuclidChain(chain, hcf) + `<div class="formula">gcd(${runningLCM}, ${numbers[i]}) = ${hcf}<br>lcm(${runningLCM}, ${numbers[i]}) = (${runningLCM} × ${numbers[i]}) ÷ gcd = ${lcmPair}</div>`;
+    steps.push({label:`lcm(${runningLCM}, ${numbers[i]}) via lcm(a,b) = a×b ÷ gcd(a,b)`, html});
+    runningLCM = lcmPair;
+  }
+  return {steps, hcf: runningHCF, lcm: runningLCM};
+}
+
+/* ===== Method 3: Division (Ladder / common-division) Method ===== */
+function ladderHCF(numbers){
+  let current = numbers.slice();
+  const rows = [];
+  while(true){
+    const maxN = current.reduce((a,b)=>a>b?a:b);
+    let p = 2n, found = false;
+    while(p<=maxN){
+      if(current.every(n=> n%p===0n)){ found=true; break; }
+      p += (p===2n?1n:2n);
+    }
+    if(!found) break;
+    const before = current.slice();
+    current = current.map(n=> n/p);
+    rows.push({divisor:p, before, after: current.slice()});
+  }
+  const hcf = rows.reduce((acc,r)=>acc*r.divisor, 1n);
+  return {rows, hcf};
+}
+function ladderLCM(numbers){
+  let current = numbers.slice();
+  const rows = [];
+  while(current.some(n=>n>1n)){
+    let p = 2n, found = false;
+    while(!found){
+      if(current.some(n=> n>1n && n%p===0n)){ found=true; break; }
+      p += (p===2n?1n:2n);
+    }
+    const before = current.slice();
+    current = current.map(n=> (n>1n && n%p===0n) ? n/p : n);
+    rows.push({divisor:p, before, after: current.slice()});
+  }
+  const lcm = rows.reduce((acc,r)=>acc*r.divisor, 1n);
+  return {rows, lcm};
+}
+function renderLadderTable(numbers, rows, resultProduct){
+  let html = `<table class="iter"><tr><th>÷</th>` + numbers.map((_,i)=>`<th>N${i+1}</th>`).join('') + `</tr>`;
+  rows.forEach(r=>{
+    html += `<tr><td>${r.divisor}</td>` + r.before.map(v=>`<td>${v}</td>`).join('') + `</tr>`;
+  });
+  const finalRow = rows.length ? rows[rows.length-1].after : numbers;
+  html += `<tr><td>—</td>` + finalRow.map(v=>`<td>${v}</td>`).join('') + `</tr></table>`;
+  const divisorsExpr = rows.map(r=>r.divisor).join(' × ') || '(none)';
+  html += `<div class="formula">${divisorsExpr} = ${resultProduct}</div>`;
+  return html;
+}
+function computeCommonLadder(numbers){
+  const steps = [];
+  const {rows:hrows, hcf} = ladderHCF(numbers);
+  steps.push({label:'Common Division (Ladder) Method — HCF: divide by a prime common to ALL numbers, repeat until none remains', html: renderLadderTable(numbers, hrows, hcf===0n?1n:hcf)});
+  const {rows:lrows, lcm} = ladderLCM(numbers);
+  steps.push({label:'Common Division (Ladder) Method — LCM: divide by a prime common to at least one number, carry the rest down unchanged, repeat until all reach 1', html: renderLadderTable(numbers, lrows, lcm)});
+  return {steps, hcf: hcf===0n?1n:hcf, lcm};
+}
+
+/* ===== Method 4: Factor Tree ===== */
+function buildFactorTree(n){
+  if(n===1n) return `<div class="tnode"><div class="tval">1</div></div>`;
+  let p = 2n;
+  while(n % p !== 0n) p += (p===2n?1n:2n);
+  const q = n/p;
+  if(q===1n) return `<div class="tnode"><div class="tval prime">${n}</div></div>`;
+  return `<div class="tnode"><div class="tval">${n}</div>` +
+    `<div class="tchildren">` +
+      `<div class="tbranch"><div class="tval prime">${p}</div></div>` +
+      `<div class="tbranch">${buildFactorTree(q)}</div>` +
+    `</div></div>`;
+}
+function computeCommonTree(numbers){
+  const steps = [];
+  numbers.forEach(n=>{
+    steps.push({label:`Factor tree for ${n}`, html:`<div class="tree-wrap">${buildFactorTree(n)}</div><div class="note-box">Accent-colored leaves are prime.</div>`});
+  });
+  const factorData = numbers.map(N=>({N, ...primeFactorize(N)}));
+  const {hcf, lcm} = hcfLcmFromFactorData(factorData);
+  const exprs = factorData.map(fd=>{
+    const expr = Object.entries(fd.grouped).map(([p,e])=> e>1?`${p}^${e}`:`${p}`).join(' × ') || String(fd.N);
+    return `${fd.N} = ${expr}`;
+  }).join('<br>');
+  steps.push({label:'Prime factorizations read from the trees', html:`<div class="formula">${exprs}</div>`});
+  return {steps, hcf, lcm};
+}
+
+/* ===== UI ===== */
+function showError(msg){
+  const box = document.getElementById('errorBox');
+  box.textContent = msg; box.style.display='block';
+  document.getElementById('resultCard').style.display='none';
+}
+
+function calculate(){
+  document.getElementById('errorBox').style.display='none';
+
+  let allSteps = [];
+  let resultBigText = '';
+  let resultExprText = '';
+
+  if(currentMode==='common'){
+    const inputs = [...numList.querySelectorAll('input')].map(i=>i.value.trim());
+    if(inputs.length<2){ showError('Enter at least two numbers to compare.'); return; }
+    if(inputs.some(v=>v==='')){ showError('Please fill in every number field (or remove empty rows).'); return; }
+    const parsedNums = inputs.map(parsePosInt);
+    if(parsedNums.some(p=>p===null || p===0n)){ showError('Every entry must be a positive whole number (1, 2, 3, ...).'); return; }
+    if(parsedNums.some(p=>p>100000000n)){ showError('For performance, please use numbers up to 100,000,000.'); return; }
+
+    const termsStr = document.getElementById('termsInput').value.trim();
+    if(termsStr===''){ showError('Please enter how many common multiples you want.'); return; }
+    const parsedTerms = parsePosInt(termsStr);
+    if(parsedTerms===null || parsedTerms===0n){ showError('Number of common multiples must be a positive whole number.'); return; }
+    if(parsedTerms>500n){ showError('Please choose 500 or fewer common multiples.'); return; }
+
+    const c = currentCommonMethod==='euclid' ? computeCommonEuclid(parsedNums)
+            : currentCommonMethod==='trueEuclid' ? computeCommonTrueEuclid(parsedNums)
+            : currentCommonMethod==='ladder' ? computeCommonLadder(parsedNums)
+            : currentCommonMethod==='tree'   ? computeCommonTree(parsedNums)
+            : computeCommonPrime(parsedNums);
+    allSteps.push(...c.steps, ...commonTail(parsedNums, c.hcf, c.lcm, parsedTerms));
+    resultBigText = `HCF = ${c.hcf}   LCM = ${c.lcm}`;
+    resultExprText = `Common Factor / Common Multiple of ${parsedNums.join(', ')} =`;
+  } else {
+    const nStr = document.getElementById('nInput').value.trim();
+    if(nStr===''){ showError('Please enter a number.'); return; }
+    const N = parsePosInt(nStr);
+    if(N===null || N===0n){ showError('Enter a positive whole number (1, 2, 3, ...).'); return; }
+
+    let termsN = 10n;
+    if(currentMode!=='factors'){
+      const termsStr = document.getElementById('termsInput').value.trim();
+      if(termsStr===''){ showError('Please enter how many multiples you want.'); return; }
+      const parsedTerms = parsePosInt(termsStr);
+      if(parsedTerms===null || parsedTerms===0n){ showError('Number of multiples must be a positive whole number.'); return; }
+      if(parsedTerms>500n){ showError('Please choose 500 or fewer multiples.'); return; }
+      termsN = parsedTerms;
+    }
+
+    if(N > 100000000n){ showError('For performance, please use N up to 100,000,000.'); return; }
+
+    if(currentMode==='both' || currentMode==='factors'){
+      const f = computeFactors(N);
+      allSteps.push(...f.steps);
+      resultBigText = `${f.factorCount} factors`;
+      resultExprText = `Factors of ${N} =`;
+    }
+    if(currentMode==='both' || currentMode==='multiples'){
+      const m = computeMultiples(N, termsN);
+      allSteps.push(...m.steps);
+      if(currentMode==='multiples'){
+        resultBigText = `${termsN} multiples listed`;
+        resultExprText = `Multiples of ${N} =`;
+      }
+    }
+  }
+
+  const stepsContainer = document.getElementById('stepsContainer');
+  stepsContainer.innerHTML='';
+  const title = document.createElement('div');
+  title.className='step-title';
+  title.textContent = 'Process';
+  stepsContainer.appendChild(title);
+
+  allSteps.forEach(s=>{
+    const card = document.createElement('div'); card.className='step-card';
+    const head = document.createElement('div'); head.className='step-head';
+    head.innerHTML = `<span class="lbl">${s.label}</span>`;
+    card.appendChild(head);
+    const body = document.createElement('div');
+    body.innerHTML = s.html;
+    card.appendChild(body);
+    stepsContainer.appendChild(card);
+  });
+
+  document.getElementById('resultExpr').textContent = resultExprText;
+  document.getElementById('resultBig').textContent = resultBigText;
+  document.getElementById('resultCard').style.display='block';
+  document.getElementById('resultCard').scrollIntoView({behavior:'smooth', block:'start'});
+}
+document.getElementById('calcBtn').onclick = calculate;
+</script>
+</body>
+</html>

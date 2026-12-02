@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Percentage Calculator — 5 Common Percentage Problems</title>
+<meta name="description" content="Find P% of N, what percent X is of Y, the whole given a part and percent, percent change, and increase/decrease by a percentage, with full working.">
+<link rel="canonical" href="https://example.com/percentage_calculator.html">
+<style>
+  :root{
+    --bg:#0b0f1a; --panel:#131a2b; --panel2:#0f1524; --panel3:#0c1220; --border:#232c42;
+    --accent:#5ee1c8; --accent2:#7c9bff; --danger:#ff6b6b; --warn:#ffcf5c;
+    --text:#e8ecf7; --dim:#8b96b3; --mono:'SFMono-Regular',Consolas,'Roboto Mono',monospace;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    background:radial-gradient(1200px 600px at 50% -10%, #182238 0%, var(--bg) 60%);
+    color:var(--text); padding:16px; min-height:100vh;
+  }
+  .wrap{max-width:740px; margin:0 auto;}
+  h1{font-size:1.35rem; margin:4px 0 2px; text-align:center;}
+  .sub{color:var(--dim); text-align:center; font-size:0.85rem; margin-bottom:18px;}
+  .card{background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:14px; box-shadow:0 4px 20px rgba(0,0,0,0.25);}
+  .mode-row{display:flex; flex-direction:column; gap:8px; margin-bottom:14px;}
+  .mode-btn{
+    padding:11px 10px; border-radius:10px; border:1px solid var(--border);
+    background:var(--panel2); color:var(--text); font-size:0.92rem; cursor:pointer;
+  }
+  .mode-btn.active{background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#08101c; font-weight:700; border-color:transparent;}
+  .xy-row{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:6px;}
+  .xy-field{flex:1; min-width:130px;}
+  .xy-field label{display:block; font-size:0.78rem; color:var(--dim); margin-bottom:4px; font-family:var(--mono);}
+  .xy-field input{
+    width:100%; background:var(--panel2); border:1px solid var(--border); border-radius:10px;
+    padding:11px 12px; color:var(--text); font-size:1.05rem; font-family:var(--mono); text-align:center;
+  }
+  .xy-field input:focus{outline:none; border-color:var(--accent);}
+  .toggle-row{display:flex; gap:8px; margin:10px 0 4px;}
+  .toggle-btn{
+    flex:1; padding:9px 6px; border-radius:10px; border:1px solid var(--border);
+    background:var(--panel2); color:var(--dim); font-size:0.88rem; text-align:center; cursor:pointer;
+  }
+  .toggle-btn.active{background:var(--panel3); color:var(--accent); border-color:var(--accent); font-weight:700;}
+  .hint{color:var(--dim); font-size:0.78rem; margin:6px 0 4px;}
+  .calc-btn{
+    width:100%; padding:13px; margin-top:14px; border:none; border-radius:12px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#08101c;
+    font-size:1.05rem; font-weight:700; cursor:pointer;
+  }
+  .error{color:var(--danger); font-size:0.88rem; margin-top:8px; display:none;}
+  #resultCard{display:none;}
+  .result-expr{color:var(--dim); text-align:center; font-family:var(--mono); font-size:0.88rem; margin-bottom:6px;}
+  .result-big{font-family:var(--mono); font-size:1.9rem; text-align:center; color:var(--accent); word-break:break-word; padding:6px 0;}
+  .result-sub{color:var(--dim); text-align:center; font-family:var(--mono); font-size:0.85rem; margin-bottom:8px;}
+  .step-title{font-size:0.95rem; font-weight:700; color:var(--accent2); margin:0 0 8px;}
+  .step-card{background:var(--panel2); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:10px;}
+  .step-head{font-family:var(--mono); font-size:0.92rem; color:var(--text); margin-bottom:8px;}
+  .step-head .lbl{color:var(--dim); display:block; font-size:0.78rem; margin-bottom:2px;}
+  .formula{color:var(--warn); font-family:var(--mono); font-size:0.9rem; margin-bottom:6px; padding:6px 8px; background:var(--panel3); border-radius:8px;}
+  .div-lines{font-family:var(--mono); font-size:0.9rem; line-height:1.6; white-space:pre-wrap;}
+  footer{text-align:center; color:var(--dim); font-size:0.75rem; margin-top:22px; padding-bottom:20px;}
+  a.back{color:var(--accent2); text-decoration:none; font-size:0.82rem;}
+
+  .site-nav{
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    max-width:740px; margin:0 auto 14px; padding:0 0 12px;
+    border-bottom:1px solid var(--border);
+  }
+  .site-nav a.site-nav-logo{ color:var(--accent2); text-decoration:none; font-weight:700; font-size:0.95rem; font-family:var(--mono); }
+  .site-nav .site-nav-current{ color:var(--dim); font-size:0.8rem; font-family:var(--mono); text-align:right; }
+</style>
+</head>
+<body>
+<header class="site-nav"><a href="index.html" class="site-nav-logo">🧮 Calculator Suite</a><span class="site-nav-current">Percentage Calculator</span></header>
+<div class="wrap">
+  <h1>% Percentage Calculator</h1>
+  <div class="sub">Five common percentage questions, each with the full worked process.</div>
+
+  <div class="card">
+    <div class="mode-row" id="modeRow">
+      <div class="mode-btn active" data-mode="of">What is P% of N?</div>
+      <div class="mode-btn" data-mode="isWhatPercent">X is what % of Y?</div>
+      <div class="mode-btn" data-mode="findWhole">X is P% of what number?</div>
+      <div class="mode-btn" data-mode="change">% change from A to B</div>
+      <div class="mode-btn" data-mode="adjust">Increase / decrease N by P%</div>
+    </div>
+
+    <!-- mode: of -->
+    <div id="fields-of" class="fields">
+      <div class="xy-row">
+        <div class="xy-field"><label>Percent (%)</label><input type="text" id="of_p" placeholder="e.g. 25"></div>
+        <div class="xy-field"><label>Of this number</label><input type="text" id="of_n" placeholder="e.g. 80"></div>
+      </div>
+    </div>
+
+    <!-- mode: isWhatPercent -->
+    <div id="fields-isWhatPercent" class="fields" style="display:none;">
+      <div class="xy-row">
+        <div class="xy-field"><label>X (part)</label><input type="text" id="iwp_x" placeholder="e.g. 20"></div>
+        <div class="xy-field"><label>Y (whole)</label><input type="text" id="iwp_y" placeholder="e.g. 80"></div>
+      </div>
+    </div>
+
+    <!-- mode: findWhole -->
+    <div id="fields-findWhole" class="fields" style="display:none;">
+      <div class="xy-row">
+        <div class="xy-field"><label>X (part)</label><input type="text" id="fw_x" placeholder="e.g. 20"></div>
+        <div class="xy-field"><label>Percent (%)</label><input type="text" id="fw_p" placeholder="e.g. 25"></div>
+      </div>
+    </div>
+
+    <!-- mode: change -->
+    <div id="fields-change" class="fields" style="display:none;">
+      <div class="xy-row">
+        <div class="xy-field"><label>From (A)</label><input type="text" id="ch_a" placeholder="e.g. 80"></div>
+        <div class="xy-field"><label>To (B)</label><input type="text" id="ch_b" placeholder="e.g. 100"></div>
+      </div>
+    </div>
+
+    <!-- mode: adjust -->
+    <div id="fields-adjust" class="fields" style="display:none;">
+      <div class="xy-row">
+        <div class="xy-field"><label>Number (N)</label><input type="text" id="adj_n" placeholder="e.g. 80"></div>
+        <div class="xy-field"><label>Percent (%)</label><input type="text" id="adj_p" placeholder="e.g. 25"></div>
+      </div>
+      <div class="toggle-row" id="adjustToggle">
+        <div class="toggle-btn active" data-dir="inc">Increase</div>
+        <div class="toggle-btn" data-dir="dec">Decrease</div>
+      </div>
+    </div>
+
+    <div class="hint">Numbers may be negative or decimal.</div>
+    <div class="error" id="errorBox"></div>
+    <button class="calc-btn" id="calcBtn">Calculate &amp; Show Process</button>
+  </div>
+
+  <div class="card" id="resultCard">
+    <div class="result-expr" id="resultExpr"></div>
+    <div class="result-big" id="resultBig"></div>
+    <div class="result-sub" id="resultSub"></div>
+    <div id="stepsContainer"></div>
+  </div>
+
+  <footer>Interactive Math &amp; Physics Lab — Percentage Calculator</footer>
+</div>
+
+<script>
+/* ===== helpers ===== */
+function parseNum(str){
+  str = (str||'').trim();
+  if(!/^-?\d+(\.\d+)?$/.test(str)) return null;
+  return Number(str);
+}
+function fmtNum(n, d=6){
+  if(Number.isInteger(n)) return String(n);
+  let s = n.toFixed(d);
+  s = s.replace(/0+$/,'').replace(/\.$/,'');
+  return s;
+}
+function gcdInt(a,b){ a=Math.abs(Math.round(a)); b=Math.abs(Math.round(b)); while(b){ [a,b]=[b, a%b]; } return a || 1; }
+function sub(label, html){ return `<div class="step-card"><div class="step-head"><span class="lbl">${label}</span></div>${html}</div>`; }
+
+/* ===== mode toggle ===== */
+let currentMode = 'of';
+document.getElementById('modeRow').addEventListener('click', e=>{
+  const btn = e.target.closest('.mode-btn'); if(!btn) return;
+  document.querySelectorAll('.mode-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active'); currentMode = btn.dataset.mode;
+  document.querySelectorAll('.fields').forEach(f=> f.style.display='none');
+  document.getElementById('fields-'+currentMode).style.display='';
+  document.getElementById('errorBox').style.display='none';
+});
+
+let adjustDir = 'inc';
+document.getElementById('adjustToggle').addEventListener('click', e=>{
+  const btn = e.target.closest('.toggle-btn'); if(!btn) return;
+  document.querySelectorAll('#adjustToggle .toggle-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active'); adjustDir = btn.dataset.dir;
+});
+
+function showError(msg){
+  const box = document.getElementById('errorBox');
+  box.textContent = msg; box.style.display='block';
+  document.getElementById('resultCard').style.display='none';
+}
+
+function calculate(){
+  document.getElementById('errorBox').style.display='none';
+  const stepsContainer = document.getElementById('stepsContainer');
+  stepsContainer.innerHTML='';
+  const title = document.createElement('div');
+  title.className='step-title';
+  title.textContent = 'Process';
+  stepsContainer.appendChild(title);
+
+  let resultBigText, resultSubText='', resultExprText;
+
+  if(currentMode==='of'){
+    const P = parseNum(document.getElementById('of_p').value);
+    const N = parseNum(document.getElementById('of_n').value);
+    if(P===null || N===null){ showError('Please enter valid numbers.'); return; }
+
+    stepsContainer.insertAdjacentHTML('beforeend', sub('Formula', `<div class="formula">result = (P / 100) × N</div>`));
+    stepsContainer.insertAdjacentHTML('beforeend', sub('Convert the percent to a fraction/decimal', `<div class="div-lines">${P}% = ${P}/100 = ${fmtNum(P/100,6)}</div>`));
+    if(Number.isInteger(P)){
+      const g = gcdInt(P,100);
+      if(g>1){
+        stepsContainer.insertAdjacentHTML('beforeend', sub('Simplify the fraction', `<div class="div-lines">gcd(${P}, 100) = ${g}  →  ${P}/100 = ${P/g}/${100/g}</div>`));
+      }
+    }
+    const result = (P/100)*N;
+    stepsContainer.insertAdjacentHTML('beforeend', sub('Multiply', `<div class="div-lines">${fmtNum(P/100,6)} × ${N} = ${fmtNum(result,6)}</div>`));
+
+    resultBigText = fmtNum(result,6);
+    resultExprText = `${P}% of ${N} =`;
+
+  } else if(currentMode==='isWhatPercent'){
+    const X = parseNum(document.getElementById('iwp_x').value);
+    const Y = parseNum(document.getElementById('iwp_y').value);
+    if(X===null || Y===null){ showError('Please enter valid numbers.'); return; }
+    if(Y===0){ showError('Y cannot be 0 (division by zero).'); return; }
+
+    stepsContainer.insertAdjacentHTML('beforeend', sub('Formula', `<div class="formula">percent = (X / Y) × 100</div>`));
+    stepsContainer.insertAdjacentHTML('beforeend', sub('Substitute', `<div class="div-lines">percent = (${X} / ${Y}) × 100</div>`));
+    const ratio = X/Y;
+    stepsContainer.insertAdjacentHTML('beforeend', sub('Divide', `<div class="div-lines">${X} / ${Y} = ${fmtNum(ratio,8)}</div>`));
+    const result = ratio*100;
+    stepsContainer.insertAdjacentHTML('beforeend', sub('Multiply by 100', `<div class="div-lines">${fmtNum(ratio,8)} × 100 = ${fmtNum(result,6)}%</div>`));
+
+    resultBigText = `${fmtNum(result,6)}%`;
+    resultExprText = `${X} is what % of ${Y} =`;
+
+  } else if(currentMode==='findWhole'){
+    const X = parseNum(document.getElementById('fw_x').value);
+    const P = parseNum(document.getElementById('fw_p').value);
+    if(X===null || P===null){ showError('Please enter valid numbers.'); return; }
+    if(P===0){ showError('Percent cannot be 0 (division by zero).'); return; }
+
+    stepsContainer.insertAdjacentHTML('beforeend', sub('Formula', `<div class="formula">whole = X ÷ (P / 100) = X × (100 / P)</div>`));
+    stepsContainer.insertAdjacentHTML('beforeend', sub('Substitute', `<div class="div-lines">whole = ${X} ÷ (${P} / 100)</div>`));
+    const result = X / (P/100);
+    stepsContainer.insertAdjacentHTML('beforeend', sub('Compute', `<div class="div-lines">whole = ${X} × (100 / ${P}) = ${X} × ${fmtNum(100/P,6)} = ${fmtNum(result,6)}</div>`));
+
+    resultBigText = fmtNum(result,6);
+    resultExprText = `${X} is ${P}% of =`;
+
+  } else if(currentMode==='change'){
+    const A = parseNum(document.getElementById('ch_a').value);
+    const B = parseNum(document.getElementById('ch_b').value);
+    if(A===null || B===null){ showError('Please enter valid numbers.'); return; }
+    if(A===0){ showError('"From" value cannot be 0 (division by zero).'); return; }
+
+    stepsContainer.insertAdjacentHTML('beforeend', sub('Formula', `<div class="formula">% change = [(B − A) / A] × 100</div>`));
+    const diff = B-A;
+    stepsContainer.insertAdjacentHTML('beforeend', sub('Find the difference', `<div class="div-lines">B − A = ${B} − ${A} = ${fmtNum(diff,6)}</div>`));
+    const ratio = diff/A;
+    stepsContainer.insertAdjacentHTML('beforeend', sub('Divide by the original (A)', `<div class="div-lines">${fmtNum(diff,6)} / ${A} = ${fmtNum(ratio,8)}</div>`));
+    const result = ratio*100;
+    stepsContainer.insertAdjacentHTML('beforeend', sub('Multiply by 100', `<div class="div-lines">${fmtNum(ratio,8)} × 100 = ${fmtNum(result,6)}%</div>`));
+
+    const direction = result>0 ? 'increase' : result<0 ? 'decrease' : 'no change';
+    resultBigText = `${result>0?'+':''}${fmtNum(result,6)}%`;
+    resultSubText = direction==='no change' ? 'no change' : `a ${fmtNum(Math.abs(result),6)}% ${direction}`;
+    resultExprText = `% change from ${A} to ${B} =`;
+
+  } else if(currentMode==='adjust'){
+    const N = parseNum(document.getElementById('adj_n').value);
+    const P = parseNum(document.getElementById('adj_p').value);
+    if(N===null || P===null){ showError('Please enter valid numbers.'); return; }
+
+    const isInc = adjustDir==='inc';
+    stepsContainer.insertAdjacentHTML('beforeend', sub('Formula', `<div class="formula">result = N × (1 ${isInc?'+':'−'} P/100)</div>`));
+    stepsContainer.insertAdjacentHTML('beforeend', sub(`Find ${P}% of ${N}`, `<div class="div-lines">${P}% of ${N} = (${P}/100) × ${N} = ${fmtNum((P/100)*N,6)}</div>`));
+    const changeAmt = (P/100)*N;
+    const result = isInc ? N+changeAmt : N-changeAmt;
+    stepsContainer.insertAdjacentHTML('beforeend', sub(isInc ? 'Add it to N' : 'Subtract it from N', `<div class="div-lines">${N} ${isInc?'+':'−'} ${fmtNum(changeAmt,6)} = ${fmtNum(result,6)}</div>`));
+
+    resultBigText = fmtNum(result,6);
+    resultExprText = `${N} ${isInc?'increased':'decreased'} by ${P}% =`;
+  }
+
+  document.getElementById('resultExpr').textContent = resultExprText;
+  document.getElementById('resultBig').textContent = resultBigText;
+  document.getElementById('resultSub').textContent = resultSubText;
+  document.getElementById('resultCard').style.display='block';
+  document.getElementById('resultCard').scrollIntoView({behavior:'smooth', block:'start'});
+}
+document.getElementById('calcBtn').onclick = calculate;
+</script>
+</body>
+</html>

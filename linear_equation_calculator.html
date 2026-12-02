@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Linear Equation Calculator — Single Variable &amp; Systems</title>
+<meta name="description" content="Solve linear equations in one variable, or systems of two linear equations in x and y, via elimination or Cramer's rule, with every step shown.">
+<link rel="canonical" href="https://example.com/linear_equation_calculator.html">
+<style>
+  :root{
+    --bg:#0b0f1a; --panel:#131a2b; --panel2:#0f1524; --panel3:#0c1220; --border:#232c42;
+    --accent:#5ee1c8; --accent2:#7c9bff; --danger:#ff6b6b; --warn:#ffcf5c;
+    --text:#e8ecf7; --dim:#8b96b3; --mono:'SFMono-Regular',Consolas,'Roboto Mono',monospace;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    background:radial-gradient(1200px 600px at 50% -10%, #182238 0%, var(--bg) 60%);
+    color:var(--text); padding:16px; min-height:100vh;
+  }
+  .wrap{max-width:740px; margin:0 auto;}
+  h1{font-size:1.35rem; margin:4px 0 2px; text-align:center;}
+  .sub{color:var(--dim); text-align:center; font-size:0.85rem; margin-bottom:18px;}
+  .card{background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:14px; box-shadow:0 4px 20px rgba(0,0,0,0.25);}
+  .mode-row{display:flex; gap:8px; margin-bottom:14px;}
+  .mode-btn{
+    flex:1; padding:11px 6px; border-radius:10px; border:1px solid var(--border);
+    background:var(--panel2); color:var(--text); font-size:0.88rem; text-align:center; cursor:pointer;
+  }
+  .mode-btn.active{background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#08101c; font-weight:700; border-color:transparent;}
+  .method-row{display:flex; gap:8px; margin-bottom:14px;}
+  .method-btn{
+    flex:1; padding:9px 6px; border-radius:10px; border:1px solid var(--border);
+    background:var(--panel3); color:var(--dim); font-size:0.85rem; text-align:center; cursor:pointer;
+  }
+  .method-btn.active{background:var(--panel2); color:var(--accent2); border-color:var(--accent2); font-weight:700;}
+  .eq-preview{
+    text-align:center; font-family:var(--mono); font-size:1.05rem; color:var(--accent);
+    background:var(--panel2); border:1px solid var(--border); border-radius:10px; padding:10px; margin-bottom:14px; white-space:pre-line;
+  }
+  .xy-row{display:flex; gap:10px; margin-bottom:6px; flex-wrap:wrap; align-items:center;}
+  .xy-field{flex:1; min-width:70px;}
+  .xy-field label{display:block; font-size:0.78rem; color:var(--dim); margin-bottom:4px; font-family:var(--mono);}
+  .xy-field input{
+    width:100%; background:var(--panel2); border:1px solid var(--border); border-radius:10px;
+    padding:11px; color:var(--text); font-size:1.05rem; font-family:var(--mono); text-align:center;
+  }
+  .xy-field input:focus{outline:none; border-color:var(--accent);}
+  .eq-term{color:var(--dim); font-family:var(--mono); font-size:1rem; padding:0 2px; align-self:center;}
+  .hint{color:var(--dim); font-size:0.78rem; margin:6px 0 4px;}
+  .calc-btn{
+    width:100%; padding:13px; margin-top:14px; border:none; border-radius:12px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#08101c;
+    font-size:1.05rem; font-weight:700; cursor:pointer;
+  }
+  .error{color:var(--danger); font-size:0.88rem; margin-top:8px; display:none;}
+  #resultCard{display:none;}
+  .result-expr{color:var(--dim); text-align:center; font-family:var(--mono); font-size:0.88rem; margin-bottom:6px;}
+  .result-big{font-family:var(--mono); font-size:1.6rem; text-align:center; color:var(--accent); word-break:break-word; padding:4px 0;}
+  .result-sub{color:var(--dim); text-align:center; font-family:var(--mono); font-size:0.85rem; margin-bottom:8px;}
+  .step-title{font-size:0.95rem; font-weight:700; color:var(--accent2); margin:0 0 8px;}
+  .step-card{background:var(--panel2); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:10px;}
+  .step-head{font-family:var(--mono); font-size:0.92rem; color:var(--text); margin-bottom:8px;}
+  .step-head .lbl{color:var(--dim); display:block; font-size:0.78rem; margin-bottom:2px;}
+  .formula{color:var(--warn); font-family:var(--mono); font-size:0.9rem; margin-bottom:6px; padding:6px 8px; background:var(--panel3); border-radius:8px;}
+  .div-lines{font-family:var(--mono); font-size:0.9rem; line-height:1.6; white-space:pre-wrap;}
+  footer{text-align:center; color:var(--dim); font-size:0.75rem; margin-top:22px; padding-bottom:20px;}
+
+  .site-nav{
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    max-width:740px; margin:0 auto 14px; padding:0 0 12px;
+    border-bottom:1px solid var(--border);
+  }
+  .site-nav a.site-nav-logo{ color:var(--accent2); text-decoration:none; font-weight:700; font-size:0.95rem; font-family:var(--mono); }
+  .site-nav .site-nav-current{ color:var(--dim); font-size:0.8rem; font-family:var(--mono); text-align:right; }
+</style>
+</head>
+<body>
+<header class="site-nav"><a href="index.html" class="site-nav-logo">🧮 Calculator Suite</a><span class="site-nav-current">Linear Equation Calculator</span></header>
+<div class="wrap">
+  <h1>═ Linear Equation Calculator</h1>
+  <div class="sub">Solve for one unknown, or a 2×2 system in x and y — full working shown.</div>
+
+  <div class="card">
+    <div class="mode-row" id="modeRow">
+      <div class="mode-btn active" data-mode="single">Single Variable</div>
+      <div class="mode-btn" data-mode="system">System of 2 Equations</div>
+    </div>
+
+    <!-- Single variable -->
+    <div id="fields-single" class="fields">
+      <div class="eq-preview" id="singlePreview">A x + B = C x + D</div>
+      <div class="xy-row">
+        <div class="xy-field"><label>A</label><input id="s_a" type="text" placeholder="1"></div>
+        <span class="eq-term">x +</span>
+        <div class="xy-field"><label>B</label><input id="s_b" type="text" placeholder="0"></div>
+        <span class="eq-term">=</span>
+        <div class="xy-field"><label>C</label><input id="s_c" type="text" placeholder="0"></div>
+        <span class="eq-term">x +</span>
+        <div class="xy-field"><label>D</label><input id="s_d" type="text" placeholder="0"></div>
+      </div>
+      <div class="hint">Example: 3x + 5 = x + 11 → A=3, B=5, C=1, D=11. For a simple "Ax+B=0" equation, set C=0 and D=0.</div>
+    </div>
+
+    <!-- System of 2 -->
+    <div id="fields-system" class="fields" style="display:none;">
+      <div class="method-row" id="methodRow">
+        <div class="method-btn active" data-method="elim">Elimination Method</div>
+        <div class="method-btn" data-method="cramer">Cramer's Rule</div>
+      </div>
+      <div class="eq-preview" id="systemPreview">a₁x + b₁y = c₁&#10;a₂x + b₂y = c₂</div>
+      <div class="xy-row">
+        <div class="xy-field"><label>a₁</label><input id="sys_a1" type="text" placeholder="1"></div>
+        <span class="eq-term">x +</span>
+        <div class="xy-field"><label>b₁</label><input id="sys_b1" type="text" placeholder="1"></div>
+        <span class="eq-term">y =</span>
+        <div class="xy-field"><label>c₁</label><input id="sys_c1" type="text" placeholder="0"></div>
+      </div>
+      <div class="xy-row">
+        <div class="xy-field"><label>a₂</label><input id="sys_a2" type="text" placeholder="1"></div>
+        <span class="eq-term">x +</span>
+        <div class="xy-field"><label>b₂</label><input id="sys_b2" type="text" placeholder="1"></div>
+        <span class="eq-term">y =</span>
+        <div class="xy-field"><label>c₂</label><input id="sys_c2" type="text" placeholder="0"></div>
+      </div>
+      <div class="hint">Example: 2x + 3y = 12 and x − y = 1 → a₁=2,b₁=3,c₁=12, a₂=1,b₂=−1,c₂=1.</div>
+    </div>
+
+    <div class="error" id="errorBox"></div>
+    <button class="calc-btn" id="calcBtn">Solve &amp; Show Process</button>
+  </div>
+
+  <div class="card" id="resultCard">
+    <div class="result-expr" id="resultExpr"></div>
+    <div class="result-big" id="resultBig"></div>
+    <div class="result-sub" id="resultSub"></div>
+    <div id="stepsContainer"></div>
+  </div>
+
+  <footer>Interactive Math &amp; Physics Lab — Linear Equation Calculator</footer>
+</div>
+
+<script>
+/* ===== helpers ===== */
+function parseNum(str){
+  str = (str||'').trim();
+  if(str==='') return 0; // blank treated as 0 for convenience
+  if(!/^-?\d+(\.\d+)?$/.test(str)) return null;
+  return Number(str);
+}
+function fmtNum(n, d=6){
+  if(Number.isInteger(n)) return String(n);
+  let s = n.toFixed(d);
+  s = s.replace(/0+$/,'').replace(/\.$/,'');
+  return s;
+}
+function gcdBig(a,b){ a=a<0n?-a:a; b=b<0n?-b:b; while(b){ [a,b]=[b, a%b]; } return a || 1n; }
+function fracStr(num, den){
+  if(den<0n){ den=-den; num=-num; }
+  const g = gcdBig(num,den);
+  num/=g; den/=g;
+  return den===1n ? `${num}` : `${num}/${den}`;
+}
+function sub(label, html){ return `<div class="step-card"><div class="step-head"><span class="lbl">${label}</span></div>${html}</div>`; }
+
+/* ===== mode toggle ===== */
+let currentMode='single';
+document.getElementById('modeRow').addEventListener('click', e=>{
+  const btn=e.target.closest('.mode-btn'); if(!btn) return;
+  document.querySelectorAll('.mode-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active'); currentMode=btn.dataset.mode;
+  document.querySelectorAll('.fields').forEach(f=>f.style.display='none');
+  document.getElementById('fields-'+currentMode).style.display='';
+  document.getElementById('errorBox').style.display='none';
+});
+let currentMethod='elim';
+document.getElementById('methodRow').addEventListener('click', e=>{
+  const btn=e.target.closest('.method-btn'); if(!btn) return;
+  document.querySelectorAll('.method-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active'); currentMethod=btn.dataset.method;
+});
+
+function showError(msg){
+  const box=document.getElementById('errorBox');
+  box.textContent=msg; box.style.display='block';
+  document.getElementById('resultCard').style.display='none';
+}
+
+function calculate(){
+  document.getElementById('errorBox').style.display='none';
+  const stepsContainer = document.getElementById('stepsContainer');
+  stepsContainer.innerHTML='';
+  const title=document.createElement('div');
+  title.className='step-title'; title.textContent='Process';
+  stepsContainer.appendChild(title);
+
+  let resultBigText, resultSubText='', resultExprText;
+
+  if(currentMode==='single'){
+    const A=parseNum(document.getElementById('s_a').value);
+    const B=parseNum(document.getElementById('s_b').value);
+    const C=parseNum(document.getElementById('s_c').value);
+    const D=parseNum(document.getElementById('s_d').value);
+    if([A,B,C,D].some(v=>v===null)){ showError('Please enter valid numbers.'); return; }
+
+    const eqStr = `${A}x + ${B} = ${C}x + ${D}`;
+    stepsContainer.insertAdjacentHTML('beforeend', sub('Equation', `<div class="div-lines">${eqStr}</div>`));
+    stepsContainer.insertAdjacentHTML('beforeend', sub('Move x-terms to one side, constants to the other', `<div class="div-lines">${A}x − ${C}x = ${D} − ${B}\n(${A} − ${C})x = ${D} − ${B}</div>`));
+
+    const coeff = A-C, constDiff = D-B;
+    stepsContainer.insertAdjacentHTML('beforeend', sub('Simplify', `<div class="div-lines">${fmtNum(coeff,6)}x = ${fmtNum(constDiff,6)}</div>`));
+
+    if(coeff===0){
+      if(constDiff===0){
+        resultBigText = 'Infinitely many solutions';
+        resultSubText = 'Every value of x satisfies this equation (the two sides are identical).';
+      } else {
+        resultBigText = 'No solution';
+        resultSubText = `${fmtNum(constDiff,6)} = 0 is never true — the equation is a contradiction.`;
+      }
+    } else if(Number.isInteger(A)&&Number.isInteger(B)&&Number.isInteger(C)&&Number.isInteger(D)){
+      const num = BigInt(D-B), den = BigInt(A-C);
+      const x = fracStr(num, den);
+      resultBigText = `x = ${x}`;
+      stepsContainer.insertAdjacentHTML('beforeend', sub('Divide', `<div class="div-lines">x = (${D-B}) / (${A-C}) = ${x}</div>`));
+    } else {
+      const x = constDiff/coeff;
+      resultBigText = `x ≈ ${fmtNum(x,6)}`;
+      stepsContainer.insertAdjacentHTML('beforeend', sub('Divide', `<div class="div-lines">x = ${fmtNum(constDiff,6)} / ${fmtNum(coeff,6)} = ${fmtNum(x,6)}</div>`));
+    }
+    resultExprText = `${eqStr}  →`;
+
+  } else {
+    const a1=parseNum(document.getElementById('sys_a1').value);
+    const b1=parseNum(document.getElementById('sys_b1').value);
+    const c1=parseNum(document.getElementById('sys_c1').value);
+    const a2=parseNum(document.getElementById('sys_a2').value);
+    const b2=parseNum(document.getElementById('sys_b2').value);
+    const c2=parseNum(document.getElementById('sys_c2').value);
+    if([a1,b1,c1,a2,b2,c2].some(v=>v===null)){ showError('Please enter valid numbers.'); return; }
+
+    const eqStr = `${a1}x + ${b1}y = ${c1}\n${a2}x + ${b2}y = ${c2}`;
+    stepsContainer.insertAdjacentHTML('beforeend', sub('System', `<div class="div-lines">${eqStr}</div>`));
+
+    const allInt = [a1,b1,c1,a2,b2,c2].every(Number.isInteger);
+
+    if(currentMethod==='elim'){
+      stepsContainer.insertAdjacentHTML('beforeend', sub('Eliminate y — multiply eq.1 by b₂ and eq.2 by b₁, then subtract', `<div class="div-lines">(${a1}×${b2})x + (${b1}×${b2})y = ${c1}×${b2}\n(${a2}×${b1})x + (${b2}×${b1})y = ${c2}×${b1}\n−−−−−−−−−−−−−−−−−−−−\n(${a1*b2} − ${a2*b1})x = ${c1*b2} − ${c2*b1}</div>`));
+      stepsContainer.insertAdjacentHTML('beforeend', sub('Eliminate x — multiply eq.1 by a₂ and eq.2 by a₁, then subtract', `<div class="div-lines">(${a1*a2})x + (${a2*b1})y = ${a2*c1}\n(${a1*a2})x + (${a1*b2})y = ${a1*c2}\n−−−−−−−−−−−−−−−−−−−−\n(${a2*b1} − ${a1*b2})y = ${a2*c1} − ${a1*c2}</div>`));
+    } else {
+      stepsContainer.insertAdjacentHTML('beforeend', sub("Formula (Cramer's rule)", `<div class="formula">D = a1b2 − a2b1\nDx = c1b2 − c2b1\nDy = a1c2 − a2c1\nx = Dx/D ,  y = Dy/D</div>`));
+    }
+
+    const D = a1*b2 - a2*b1;
+    const Dx = c1*b2 - c2*b1;
+    const Dy = a1*c2 - a2*c1;
+    stepsContainer.insertAdjacentHTML('beforeend', sub('Determinants', `<div class="div-lines">D  = (${a1}×${b2}) − (${a2}×${b1}) = ${fmtNum(D,6)}\nDx = (${c1}×${b2}) − (${c2}×${b1}) = ${fmtNum(Dx,6)}\nDy = (${a1}×${c2}) − (${a2}×${c1}) = ${fmtNum(Dy,6)}</div>`));
+
+    if(D===0){
+      if(Dx===0 && Dy===0){
+        resultBigText = 'Infinitely many solutions';
+        resultSubText = 'The two equations describe the same line (dependent system).';
+      } else {
+        resultBigText = 'No solution';
+        resultSubText = 'The two lines are parallel and never meet (inconsistent system).';
+      }
+    } else if(allInt){
+      const Db=BigInt(D), Dxb=BigInt(Dx), Dyb=BigInt(Dy);
+      const xStr = fracStr(Dxb, Db);
+      const yStr = fracStr(Dyb, Db);
+      resultBigText = `x = ${xStr},  y = ${yStr}`;
+      stepsContainer.insertAdjacentHTML('beforeend', sub('Solve', `<div class="div-lines">x = Dx/D = ${Dx}/${D} = ${xStr}\ny = Dy/D = ${Dy}/${D} = ${yStr}</div>`));
+    } else {
+      const xv = Dx/D, yv = Dy/D;
+      resultBigText = `x ≈ ${fmtNum(xv,6)},  y ≈ ${fmtNum(yv,6)}`;
+      stepsContainer.insertAdjacentHTML('beforeend', sub('Solve', `<div class="div-lines">x = Dx/D = ${fmtNum(Dx,6)}/${fmtNum(D,6)} = ${fmtNum(xv,6)}\ny = Dy/D = ${fmtNum(Dy,6)}/${fmtNum(D,6)} = ${fmtNum(yv,6)}</div>`));
+    }
+    resultExprText = `System  →`;
+  }
+
+  document.getElementById('resultExpr').textContent = resultExprText;
+  document.getElementById('resultBig').textContent = resultBigText;
+  document.getElementById('resultSub').textContent = resultSubText;
+  document.getElementById('resultCard').style.display='block';
+  document.getElementById('resultCard').scrollIntoView({behavior:'smooth', block:'start'});
+}
+document.getElementById('calcBtn').onclick = calculate;
+</script>
+</body>
+</html>

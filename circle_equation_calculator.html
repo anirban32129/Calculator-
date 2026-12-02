@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Circle Equation Calculator</title>
+<meta name="description" content="Convert a circle between center-radius form and general form. Enter center and radius to get the expanded general equation, or enter general-form coefficients to get the center and radius via completing the square, all shown step by step.">
+<link rel="canonical" href="https://example.com/circle_equation_calculator.html">
+<style>
+  :root{
+    --bg:#0b0f1a; --panel:#131a2b; --panel2:#0f1524; --panel3:#0c1220; --border:#232c42;
+    --accent:#5ee1c8; --accent2:#7c9bff; --danger:#ff6b6b; --warn:#ffcf5c;
+    --text:#e8ecf7; --dim:#8b96b3; --mono:'SFMono-Regular',Consolas,'Roboto Mono',monospace;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    background:radial-gradient(1200px 600px at 50% -10%, #182238 0%, var(--bg) 60%);
+    color:var(--text); padding:16px; min-height:100vh;
+  }
+  .wrap{max-width:740px; margin:0 auto;}
+  h1{font-size:1.35rem; margin:4px 0 2px; text-align:center;}
+  .sub{color:var(--dim); text-align:center; font-size:0.85rem; margin-bottom:18px;}
+  .card{background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:14px; box-shadow:0 4px 20px rgba(0,0,0,0.25);}
+  .mode-toggle{display:flex; gap:8px; margin-bottom:14px;}
+  .mode-toggle button{
+    flex:1; padding:10px 8px; border-radius:10px; border:1px solid var(--border);
+    background:var(--panel2); color:var(--dim); font-size:0.85rem; cursor:pointer;
+  }
+  .mode-toggle button.active{background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#08101c; border-color:transparent; font-weight:700;}
+  .eq-preview{text-align:center; font-family:var(--mono); color:var(--accent2); font-size:1rem; margin-bottom:14px; padding:8px; background:var(--panel3); border-radius:10px;}
+  .field-row{display:flex; gap:8px; margin-bottom:10px;}
+  .field{flex:1;}
+  .field label{display:block; color:var(--dim); font-size:0.78rem; font-family:var(--mono); margin-bottom:4px;}
+  .field input{
+    width:100%; background:var(--panel2); border:1px solid var(--border); border-radius:10px;
+    padding:11px 10px; color:var(--text); font-size:1rem; font-family:var(--mono);
+  }
+  .field input:focus{outline:none; border-color:var(--accent);}
+  .hint{color:var(--dim); font-size:0.78rem; margin:2px 0 10px;}
+  .calc-btn{
+    width:100%; padding:13px; margin-top:8px; border:none; border-radius:12px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#08101c;
+    font-size:1.05rem; font-weight:700; cursor:pointer;
+  }
+  .error{color:var(--danger); font-size:0.88rem; margin-top:8px; display:none;}
+  #resultCard{display:none;}
+  .summary-row{display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-bottom:16px;}
+  .summary-stat{
+    flex:1; min-width:110px; background:var(--panel2); border:1px solid var(--border); border-radius:12px;
+    padding:12px 8px; text-align:center;
+  }
+  .summary-stat .lbl{color:var(--dim); font-size:0.75rem; font-family:var(--mono); margin-bottom:4px;}
+  .summary-stat .val{color:var(--accent); font-family:var(--mono); font-size:1.05rem; font-weight:700; word-break:break-word;}
+  .summary-stat .approx{color:var(--dim); font-family:var(--mono); font-size:0.72rem; margin-top:2px;}
+  .step-title{font-size:0.95rem; font-weight:700; color:var(--accent2); margin:16px 0 8px;}
+  .step-card{background:var(--panel2); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:10px;}
+  .formula{color:var(--warn); font-family:var(--mono); font-size:0.85rem; margin-bottom:10px; padding:6px 8px; background:var(--panel3); border-radius:8px;}
+  .substep{background:var(--panel3); border:1px solid var(--border); border-radius:10px; padding:9px 10px; margin-bottom:8px;}
+  .sub-label{color:var(--accent2); font-family:var(--mono); font-size:0.82rem; margin-bottom:6px;}
+  .div-lines{font-family:var(--mono); font-size:0.86rem; line-height:1.6; white-space:pre-wrap; word-break:break-word;}
+  .svg-wrap{display:flex; justify-content:center; margin-top:6px;}
+  footer{text-align:center; color:var(--dim); font-size:0.75rem; margin-top:22px; padding-bottom:20px;}
+  footer a{color:var(--accent2); text-decoration:none;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>⭕ Circle Equation Calculator</h1>
+  <div class="sub">Convert a circle between center-radius form and general form — full working shown either way.</div>
+
+  <div class="card">
+    <div class="mode-toggle">
+      <button type="button" id="crModeBtn" class="active">Center &amp; Radius → General</button>
+      <button type="button" id="genModeBtn">General Form → Center &amp; Radius</button>
+    </div>
+
+    <div id="crSection">
+      <div class="eq-preview">(x − h)² + (y − k)² = r²</div>
+      <div class="field-row">
+        <div class="field"><label>Center h</label><input type="text" id="hInput" placeholder="e.g. 3"></div>
+        <div class="field"><label>Center k</label><input type="text" id="kInput" placeholder="e.g. -2"></div>
+        <div class="field"><label>Radius r</label><input type="text" id="rInput" placeholder="e.g. 5"></div>
+      </div>
+      <div class="hint">Whole numbers, decimals, or fractions (e.g. 3, -2.5, 7/2). Radius must be positive.</div>
+    </div>
+
+    <div id="genSection" style="display:none;">
+      <div class="eq-preview">x² + y² + Dx + Ey + F = 0</div>
+      <div class="field-row">
+        <div class="field"><label>D</label><input type="text" id="dInput" placeholder="e.g. -6"></div>
+        <div class="field"><label>E</label><input type="text" id="eInput" placeholder="e.g. 4"></div>
+        <div class="field"><label>F</label><input type="text" id="fInput" placeholder="e.g. 4"></div>
+      </div>
+      <div class="hint">Coefficients of x² + y² + Dx + Ey + F = 0. Whole numbers, decimals, or fractions.</div>
+    </div>
+
+    <div class="error" id="errorBox"></div>
+    <button class="calc-btn" id="calcBtn">Calculate</button>
+  </div>
+
+  <div class="card" id="resultCard">
+    <div class="summary-row" id="summaryRow"></div>
+    <div id="stepsContainer"></div>
+    <div class="svg-wrap" id="plotContainer"></div>
+  </div>
+
+  <footer>Part of the Calculator Suite — <a href="index.html">← back to all calculators</a></footer>
+</div>
+
+<script>
+/* ========== fraction engine (exact, BigInt-based) ========== */
+function gcdBig(a,b){ a=a<0n?-a:a; b=b<0n?-b:b; while(b){ [a,b]=[b, a%b]; } return a; }
+function reduceF(f){
+  if(f.n===0n) return {n:0n, d:1n};
+  let {n,d}=f;
+  if(d<0n){ n=-n; d=-d; }
+  const g = gcdBig(n,d) || 1n;
+  return {n:n/g, d:d/g};
+}
+function parseFrac(str){
+  str = str.trim();
+  if(str==='') return null;
+  let neg=false;
+  if(str[0]==='-'){ neg=true; str=str.slice(1); }
+  else if(str[0]==='+'){ str=str.slice(1); }
+  if(str==='') return null;
+  let n,d;
+  if(str.includes('/')){
+    const parts = str.split('/');
+    if(parts.length!==2) return null;
+    if(!/^\d+$/.test(parts[0]) || !/^\d+$/.test(parts[1])) return null;
+    n = BigInt(parts[0]); d = BigInt(parts[1]);
+    if(d===0n) return null;
+  } else if(/^\d+\.\d+$/.test(str)){
+    const [ip,fp] = str.split('.');
+    d = 10n ** BigInt(fp.length);
+    n = BigInt(ip)*d + BigInt(fp);
+  } else if(/^\d+$/.test(str)){
+    n = BigInt(str); d = 1n;
+  } else return null;
+  if(neg) n = -n;
+  return reduceF({n,d});
+}
+function fAdd(a,b){ return reduceF({n:a.n*b.d+b.n*a.d, d:a.d*b.d}); }
+function fSub(a,b){ return reduceF({n:a.n*b.d-b.n*a.d, d:a.d*b.d}); }
+function fMul(a,b){ return reduceF({n:a.n*b.n, d:a.d*b.d}); }
+function fDiv(a,b){ if(b.n===0n) return null; return reduceF({n:a.n*b.d, d:a.d*b.n}); }
+function fCmp(a,b){ const l=a.n*b.d, r=b.n*a.d; return l<r?-1:(l>r?1:0); }
+function fmtF(f){ return f.d===1n ? f.n.toString() : `${f.n}/${f.d}`; }
+function fmtSigned(f){ return fCmp(f,{n:0n,d:1n})>=0 ? `+ ${fmtF(f)}` : `- ${fmtF({n:-f.n,d:f.d})}`; }
+function sub(label, html){ return `<div class="substep"><div class="sub-label">${label}</div>${html}</div>`; }
+
+/* ========== radical helpers ========== */
+function primeFactorExponents(n){
+  const grouped = {};
+  let remaining = n, divisor = 2n;
+  if(remaining===1n) return grouped;
+  while(remaining>1n){
+    if(remaining % divisor === 0n){
+      grouped[divisor.toString()] = (grouped[divisor.toString()]||0)+1;
+      remaining /= divisor;
+    } else {
+      divisor += (divisor===2n?1n:2n);
+    }
+    if(divisor*divisor>remaining && remaining>1n){
+      grouped[remaining.toString()] = (grouped[remaining.toString()]||0)+1;
+      remaining = 1n;
+    }
+  }
+  return grouped;
+}
+function simplifyRadical(S){
+  if(S===0n) return {outside:0n, inside:1n};
+  const grouped = primeFactorExponents(S);
+  let outside=1n, inside=1n;
+  Object.entries(grouped).forEach(([p,e])=>{
+    const pb=BigInt(p); const pairs=Math.floor(e/2), remOdd=e%2;
+    for(let i=0;i<pairs;i++) outside*=pb;
+    if(remOdd) inside*=pb;
+  });
+  return {outside, inside};
+}
+function newtonSqrt(S, iterations=12){
+  if(S<=0) return 0;
+  let x = S>1?S/2:1;
+  for(let i=0;i<iterations;i++) x = 0.5*(x+S/x);
+  return x;
+}
+function sqrtFrac(f){
+  if(f.n===0n) return {outsideFrac:{n:0n,d:1n}, inside:1n, decimal:0};
+  const S = f.n * f.d;
+  const {outside, inside} = simplifyRadical(S);
+  const outsideFrac = reduceF({n:outside, d:f.d});
+  const decimal = newtonSqrt(Number(f.n)/Number(f.d));
+  return {outsideFrac, inside, decimal};
+}
+function fmtSqrtResult(sq){
+  if(sq.inside===1n) return fmtF(sq.outsideFrac);
+  const coeff = sq.outsideFrac;
+  const coeffStr = (coeff.n===1n && coeff.d===1n) ? '' : `${fmtF(coeff)}·`;
+  return `${coeffStr}√${sq.inside}`;
+}
+
+/* ========== plot ========== */
+function buildPlot(hNum, kNum, rNum){
+  const w=280, h=280, pad=30;
+  const span = rNum*1.35 || 1;
+  const lo_x = hNum-span, hi_x = hNum+span, lo_y = kNum-span, hi_y = kNum+span;
+  const sx = v => pad + ((v-lo_x)/(hi_x-lo_x))*(w-2*pad);
+  const sy = v => h-pad - ((v-lo_y)/(hi_y-lo_y))*(h-2*pad);
+  let axes='';
+  if(lo_x<=0 && hi_x>=0) axes += `<line x1="${sx(0)}" y1="0" x2="${sx(0)}" y2="${h}" stroke="#8b96b3" stroke-width="1.2"/>`;
+  if(lo_y<=0 && hi_y>=0) axes += `<line x1="0" y1="${sy(0)}" x2="${w}" y2="${sy(0)}" stroke="#8b96b3" stroke-width="1.2"/>`;
+  const rx = Math.abs(sx(hNum+rNum)-sx(hNum));
+  const ry = Math.abs(sy(kNum+rNum)-sy(kNum));
+  const circle = `<ellipse cx="${sx(hNum)}" cy="${sy(kNum)}" rx="${rx}" ry="${ry}" fill="rgba(94,225,200,0.12)" stroke="#5ee1c8" stroke-width="2.2"/>`;
+  const center = `<circle cx="${sx(hNum)}" cy="${sy(kNum)}" r="4" fill="#7c9bff"/><text x="${sx(hNum)+6}" y="${sy(kNum)-6}" fill="#e8ecf7" font-size="11" font-family="monospace">(${fmtNum(hNum,2)}, ${fmtNum(kNum,2)})</text>`;
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="auto" style="max-width:280px;">${axes}${circle}${center}</svg>`;
+}
+function fmtNum(n,d=4){
+  if(Number.isInteger(n)) return String(n);
+  let s = n.toFixed(d);
+  s = s.replace(/0+$/,'').replace(/\.$/,'');
+  return s;
+}
+
+/* ========== compute: center & radius -> general form ========== */
+function computeFromCenterRadius(h,k,r){
+  const rsq = fMul(r,r);
+  const twoH = fMul({n:2n,d:1n}, h);
+  const twoK = fMul({n:2n,d:1n}, k);
+  const D = fMul({n:-1n,d:1n}, twoH);
+  const E = fMul({n:-1n,d:1n}, twoK);
+  const hsq = fMul(h,h), ksq = fMul(k,k);
+  const F = fSub(fAdd(hsq,ksq), rsq);
+
+  let html = `<div class="formula">(x − h)² + (y − k)² = r²</div>`;
+  html += sub('Substitute center and radius', `<div class="div-lines">(x − (${fmtF(h)}))² + (y − (${fmtF(k)}))² = (${fmtF(r)})²\n(x ${fmtSigned(fMul({n:-1n,d:1n},h))})² + (y ${fmtSigned(fMul({n:-1n,d:1n},k))})² = ${fmtF(rsq)}</div>`);
+  html += sub('Expand each squared term', `<div class="div-lines">x² ${fmtSigned(fMul({n:-1n,d:1n},twoH))}x + ${fmtF(hsq)}  +  y² ${fmtSigned(fMul({n:-1n,d:1n},twoK))}y + ${fmtF(ksq)}  =  ${fmtF(rsq)}</div>`);
+  html += sub('Collect into general form x² + y² + Dx + Ey + F = 0', `<div class="div-lines">D = −2h = ${fmtF(D)}\nE = −2k = ${fmtF(E)}\nF = h² + k² − r² = ${fmtF(hsq)} + ${fmtF(ksq)} − ${fmtF(rsq)} = ${fmtF(F)}</div>`);
+
+  const genStr = `x² + y² ${fmtSigned(D)}x ${fmtSigned(E)}y ${fmtSigned(F)} = 0`;
+  html += `<div class="formula">General form: ${genStr}</div>`;
+
+  return {D, E, F, h, k, r, html, genStr};
+}
+
+/* ========== compute: general form -> center & radius ========== */
+function computeFromGeneral(D,E,F){
+  const half = {n:1n,d:2n};
+  const h = fMul({n:-1n,d:1n}, fMul(D, half));
+  const k = fMul({n:-1n,d:1n}, fMul(E, half));
+  const D2over4 = fDiv(fMul(D,D), {n:4n,d:1n});
+  const E2over4 = fDiv(fMul(E,E), {n:4n,d:1n});
+  const rsq = fSub(fAdd(D2over4, E2over4), F);
+
+  let html = `<div class="formula">x² + y² + Dx + Ey + F = 0  →  complete the square</div>`;
+  html += sub('Group x-terms and y-terms', `<div class="div-lines">(x² + ${fmtF(D)}x) + (y² + ${fmtF(E)}y) = ${fmtF(fMul({n:-1n,d:1n},F))}</div>`);
+  html += sub('Complete the square (add (D/2)² and (E/2)² to both sides)', `<div class="div-lines">(x + ${fmtF(fMul(D,half))})² + (y + ${fmtF(fMul(E,half))})² = ${fmtF(D2over4)} + ${fmtF(E2over4)} ${fmtSigned(fMul({n:-1n,d:1n},F))}</div>`);
+  html += sub('Center and r²', `<div class="div-lines">Center = (−D/2, −E/2) = (${fmtF(h)}, ${fmtF(k)})\nr² = D²/4 + E²/4 − F = ${fmtF(rsq)}</div>`);
+
+  const rsqSign = fCmp(rsq, {n:0n,d:1n});
+  let rExact=null, rIsExact=false, rDecimal=null, statusNote='';
+  if(rsqSign > 0){
+    const sq = sqrtFrac(rsq);
+    rExact = fmtSqrtResult(sq);
+    rIsExact = sq.inside===1n;
+    rDecimal = sq.decimal;
+    html += `<div class="formula">r = √(r²) = ${rExact}${!rIsExact ? ` ≈ ${rDecimal.toFixed(6)}` : ''}</div>`;
+  } else if(rsqSign === 0){
+    statusNote = 'r² = 0 — this is a point circle (a single point, not a proper circle): just the center.';
+    html += sub('Result', `<div class="div-lines">${statusNote}</div>`);
+  } else {
+    statusNote = 'r² is negative — no real circle exists for these coefficients (it describes an imaginary circle).';
+    html += sub('Result', `<div class="div-lines">${statusNote}</div>`);
+  }
+
+  return {h, k, rsq, rExact, rIsExact, rDecimal, rsqSign, html, statusNote};
+}
+
+/* ========== UI ========== */
+let mode = 'cr';
+const crModeBtn = document.getElementById('crModeBtn');
+const genModeBtn = document.getElementById('genModeBtn');
+const crSection = document.getElementById('crSection');
+const genSection = document.getElementById('genSection');
+crModeBtn.onclick = ()=>{
+  mode='cr'; crModeBtn.classList.add('active'); genModeBtn.classList.remove('active');
+  crSection.style.display='block'; genSection.style.display='none';
+  document.getElementById('resultCard').style.display='none';
+};
+genModeBtn.onclick = ()=>{
+  mode='gen'; genModeBtn.classList.add('active'); crModeBtn.classList.remove('active');
+  crSection.style.display='none'; genSection.style.display='block';
+  document.getElementById('resultCard').style.display='none';
+};
+
+function showError(msg){
+  const box = document.getElementById('errorBox');
+  box.textContent = msg; box.style.display='block';
+  document.getElementById('resultCard').style.display='none';
+}
+
+function calculate(){
+  document.getElementById('errorBox').style.display='none';
+  const stepsContainer = document.getElementById('stepsContainer');
+  stepsContainer.innerHTML='';
+  const plotContainer = document.getElementById('plotContainer');
+  plotContainer.innerHTML='';
+
+  if(mode==='cr'){
+    const h = parseFrac(document.getElementById('hInput').value);
+    const k = parseFrac(document.getElementById('kInput').value);
+    const r = parseFrac(document.getElementById('rInput').value);
+    if(h===null||k===null||r===null){ showError('Please enter valid numbers for h, k, and r (whole numbers, decimals, or fractions).'); return; }
+    if(fCmp(r,{n:0n,d:1n})<=0){ showError('Radius r must be a positive number.'); return; }
+
+    const res = computeFromCenterRadius(h,k,r);
+    document.getElementById('summaryRow').innerHTML = `
+      <div class="summary-stat"><div class="lbl">CENTER</div><div class="val">(${fmtF(h)}, ${fmtF(k)})</div></div>
+      <div class="summary-stat"><div class="lbl">RADIUS</div><div class="val">${fmtF(r)}</div></div>
+      <div class="summary-stat"><div class="lbl">GENERAL FORM</div><div class="val" style="font-size:0.82rem;">${res.genStr}</div></div>
+    `;
+    const title = document.createElement('div'); title.className='step-title'; title.textContent='Center & Radius → General Form';
+    stepsContainer.appendChild(title);
+    const card = document.createElement('div'); card.className='step-card'; card.innerHTML=res.html;
+    stepsContainer.appendChild(card);
+
+    plotContainer.innerHTML = buildPlot(Number(h.n)/Number(h.d), Number(k.n)/Number(k.d), Number(r.n)/Number(r.d));
+
+  } else {
+    const D = parseFrac(document.getElementById('dInput').value);
+    const E = parseFrac(document.getElementById('eInput').value);
+    const F = parseFrac(document.getElementById('fInput').value);
+    if(D===null||E===null||F===null){ showError('Please enter valid numbers for D, E, and F (whole numbers, decimals, or fractions).'); return; }
+
+    const res = computeFromGeneral(D,E,F);
+    document.getElementById('summaryRow').innerHTML = `
+      <div class="summary-stat"><div class="lbl">CENTER</div><div class="val">(${fmtF(res.h)}, ${fmtF(res.k)})</div></div>
+      <div class="summary-stat"><div class="lbl">r²</div><div class="val">${fmtF(res.rsq)}</div></div>
+      <div class="summary-stat"><div class="lbl">RADIUS</div><div class="val">${res.rsqSign>0 ? res.rExact : '—'}</div>${res.rsqSign>0 && !res.rIsExact ? `<div class="approx">≈ ${res.rDecimal.toFixed(4)}</div>` : ''}</div>
+    `;
+    const title = document.createElement('div'); title.className='step-title'; title.textContent='General Form → Center & Radius';
+    stepsContainer.appendChild(title);
+    const card = document.createElement('div'); card.className='step-card'; card.innerHTML=res.html;
+    stepsContainer.appendChild(card);
+
+    if(res.rsqSign>0){
+      plotContainer.innerHTML = buildPlot(Number(res.h.n)/Number(res.h.d), Number(res.k.n)/Number(res.k.d), res.rDecimal);
+    }
+  }
+
+  document.getElementById('resultCard').style.display='block';
+  document.getElementById('resultCard').scrollIntoView({behavior:'smooth', block:'start'});
+}
+document.getElementById('calcBtn').onclick = calculate;
+</script>
+</body>
+</html>

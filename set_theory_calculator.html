@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Set Theory Calculator</title>
+<meta name="description" content="Calculate the union, intersection, differences, symmetric difference, subset relationships, and complements of two sets, with a Venn diagram and full step-by-step working.">
+<link rel="canonical" href="https://example.com/set_theory_calculator.html">
+<style>
+  :root{
+    --bg:#0b0f1a; --panel:#131a2b; --panel2:#0f1524; --panel3:#0c1220; --border:#232c42;
+    --accent:#5ee1c8; --accent2:#7c9bff; --danger:#ff6b6b; --warn:#ffcf5c;
+    --text:#e8ecf7; --dim:#8b96b3; --mono:'SFMono-Regular',Consolas,'Roboto Mono',monospace;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    background:radial-gradient(1200px 600px at 50% -10%, #182238 0%, var(--bg) 60%);
+    color:var(--text); padding:16px; min-height:100vh;
+  }
+  .wrap{max-width:760px; margin:0 auto;}
+  h1{font-size:1.35rem; margin:4px 0 2px; text-align:center;}
+  .sub{color:var(--dim); text-align:center; font-size:0.85rem; margin-bottom:18px;}
+  .card{background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:14px; box-shadow:0 4px 20px rgba(0,0,0,0.25);}
+  .field{margin-bottom:10px;}
+  .field label{display:block; color:var(--dim); font-size:0.78rem; font-family:var(--mono); margin-bottom:4px;}
+  .field input{
+    width:100%; background:var(--panel2); border:1px solid var(--border); border-radius:10px;
+    padding:11px 10px; color:var(--text); font-size:1rem; font-family:var(--mono);
+  }
+  .field input:focus{outline:none; border-color:var(--accent);}
+  .hint{color:var(--dim); font-size:0.78rem; margin:2px 0 10px;}
+  .calc-btn{
+    width:100%; padding:13px; margin-top:8px; border:none; border-radius:12px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#08101c;
+    font-size:1.05rem; font-weight:700; cursor:pointer;
+  }
+  .error{color:var(--danger); font-size:0.88rem; margin-top:8px; display:none;}
+  #resultCard{display:none;}
+  .summary-row{display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-bottom:16px;}
+  .summary-stat{
+    flex:1; min-width:96px; background:var(--panel2); border:1px solid var(--border); border-radius:12px;
+    padding:10px 6px; text-align:center;
+  }
+  .summary-stat .lbl{color:var(--dim); font-size:0.72rem; font-family:var(--mono); margin-bottom:4px;}
+  .summary-stat .val{color:var(--accent); font-family:var(--mono); font-size:1rem; font-weight:700; word-break:break-word;}
+  .step-title{font-size:0.95rem; font-weight:700; color:var(--accent2); margin:16px 0 8px;}
+  .step-card{background:var(--panel2); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:10px;}
+  .formula{color:var(--warn); font-family:var(--mono); font-size:0.85rem; margin-bottom:10px; padding:6px 8px; background:var(--panel3); border-radius:8px;}
+  .substep{background:var(--panel3); border:1px solid var(--border); border-radius:10px; padding:9px 10px; margin-bottom:8px;}
+  .sub-label{color:var(--accent2); font-family:var(--mono); font-size:0.82rem; margin-bottom:6px;}
+  .div-lines{font-family:var(--mono); font-size:0.86rem; line-height:1.6; white-space:pre-wrap; word-break:break-word;}
+  .svg-wrap{display:flex; justify-content:center; margin-top:6px;}
+  footer{text-align:center; color:var(--dim); font-size:0.75rem; margin-top:22px; padding-bottom:20px;}
+  footer a{color:var(--accent2); text-decoration:none;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🔗 Set Theory Calculator</h1>
+  <div class="sub">Enter two sets — get every standard set operation with full working and a Venn diagram.</div>
+
+  <div class="card">
+    <div class="field"><label>Set A (comma-separated)</label><input type="text" id="setAInput" placeholder="e.g. 1, 2, 3, 4"></div>
+    <div class="field"><label>Set B (comma-separated)</label><input type="text" id="setBInput" placeholder="e.g. 3, 4, 5, 6"></div>
+    <div class="field"><label>Universal Set U (optional — needed for complements)</label><input type="text" id="setUInput" placeholder="e.g. 1, 2, 3, 4, 5, 6, 7, 8"></div>
+    <div class="hint">Separate elements with commas. Duplicates are removed automatically. Leave U blank to skip complement operations.</div>
+
+    <div class="error" id="errorBox"></div>
+    <button class="calc-btn" id="calcBtn">Calculate</button>
+  </div>
+
+  <div class="card" id="resultCard">
+    <div class="summary-row" id="summaryRow"></div>
+    <div class="svg-wrap" id="vennContainer"></div>
+    <div id="stepsContainer"></div>
+  </div>
+
+  <footer>Part of the Calculator Suite — <a href="index.html">← back to all calculators</a></footer>
+</div>
+
+<script>
+function sub(label, html){ return `<div class="substep"><div class="sub-label">${label}</div>${html}</div>`; }
+
+/* ========== set parsing & operations (plain string sets, deduped) ========== */
+function parseSet(str){
+  const raw = str.split(',').map(s=>s.trim()).filter(s=>s!=='');
+  const seen = new Set();
+  const unique = [];
+  let dupCount = 0;
+  for(const el of raw){
+    if(seen.has(el)) dupCount++;
+    else { seen.add(el); unique.push(el); }
+  }
+  return {elements: unique, dupCount, rawCount: raw.length};
+}
+function sortElems(arr){
+  const allNumeric = arr.every(e=>/^-?\d+(\.\d+)?$/.test(e));
+  const copy = [...arr];
+  if(allNumeric) copy.sort((a,b)=>parseFloat(a)-parseFloat(b));
+  else copy.sort((a,b)=>a.localeCompare(b));
+  return copy;
+}
+function fmtSet(arr){
+  const s = sortElems(arr);
+  return `{ ${s.join(', ')} }`;
+}
+function union(A,B){ return [...new Set([...A, ...B])]; }
+function intersection(A,B){ const setB = new Set(B); return A.filter(e=>setB.has(e)); }
+function difference(A,B){ const setB = new Set(B); return A.filter(e=>!setB.has(e)); }
+function isSubset(A,B){ const setB = new Set(B); return A.every(e=>setB.has(e)); }
+function setsEqual(A,B){ return isSubset(A,B) && isSubset(B,A); }
+
+/* ========== Venn diagram ========== */
+function buildVenn(onlyA, onlyB, both, outside, hasU){
+  const w=320, h= hasU ? 240 : 200;
+  const cx1=125, cx2=195, cy= hasU?110:100, r=68;
+  const uRect = hasU ? `<rect x="10" y="20" width="${w-20}" height="${h-40}" rx="10" fill="none" stroke="#8b96b3" stroke-width="1.2"/><text x="20" y="36" fill="#8b96b3" font-size="12" font-family="monospace">U</text>` : '';
+  const circA = `<circle cx="${cx1}" cy="${cy}" r="${r}" fill="rgba(94,225,200,0.18)" stroke="#5ee1c8" stroke-width="2"/>`;
+  const circB = `<circle cx="${cx2}" cy="${cy}" r="${r}" fill="rgba(124,155,255,0.18)" stroke="#7c9bff" stroke-width="2"/>`;
+  const lblA = `<text x="${cx1-r+8}" y="${cy-r+16}" fill="#5ee1c8" font-size="13" font-weight="bold" font-family="monospace">A</text>`;
+  const lblB = `<text x="${cx2+r-20}" y="${cy-r+16}" fill="#7c9bff" font-size="13" font-weight="bold" font-family="monospace">B</text>`;
+  const textEls = (arr, x, y)=>{
+    const s = sortElems(arr);
+    const show = s.length<=6 ? s.join(', ') : s.slice(0,5).join(', ')+`, +${s.length-5}`;
+    return `<text x="${x}" y="${y}" fill="#e8ecf7" font-size="10.5" font-family="monospace" text-anchor="middle">${show || '∅'}</text>`;
+  };
+  const onlyAtxt = textEls(onlyA, cx1-30, cy+4);
+  const onlyBtxt = textEls(onlyB, cx2+30, cy+4);
+  const bothTxt  = textEls(both, (cx1+cx2)/2, cy+4);
+  let outsideTxt = '';
+  if(hasU) outsideTxt = textEls(outside, w/2, h-16);
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="auto" style="max-width:340px;">${uRect}${circA}${circB}${lblA}${lblB}${onlyAtxt}${onlyBtxt}${bothTxt}${outsideTxt}</svg>`;
+}
+
+/* ========== UI ========== */
+function showError(msg){
+  const box = document.getElementById('errorBox');
+  box.textContent = msg; box.style.display='block';
+  document.getElementById('resultCard').style.display='none';
+}
+
+function calculate(){
+  document.getElementById('errorBox').style.display='none';
+  const aRaw = document.getElementById('setAInput').value;
+  const bRaw = document.getElementById('setBInput').value;
+  const uRaw = document.getElementById('setUInput').value;
+
+  const pA = parseSet(aRaw), pB = parseSet(bRaw);
+  if(pA.elements.length===0 || pB.elements.length===0){ showError('Please enter at least one element in both Set A and Set B.'); return; }
+  const hasU = uRaw.trim()!=='';
+  const pU = hasU ? parseSet(uRaw) : null;
+
+  const A = pA.elements, B = pB.elements;
+  const U = hasU ? pU.elements : null;
+
+  const stepsContainer = document.getElementById('stepsContainer');
+  stepsContainer.innerHTML='';
+  let html = '';
+
+  html += sub('Sets as entered (duplicates removed)', `<div class="div-lines">A = ${fmtSet(A)}${pA.dupCount?`  (${pA.dupCount} duplicate${pA.dupCount>1?'s':''} removed)`:''}\nB = ${fmtSet(B)}${pB.dupCount?`  (${pB.dupCount} duplicate${pB.dupCount>1?'s':''} removed)`:''}${hasU?`\nU = ${fmtSet(U)}${pU.dupCount?`  (${pU.dupCount} duplicate${pU.dupCount>1?'s':''} removed)`:''}`:''}</div>`);
+
+  const uni = union(A,B);
+  const inter = intersection(A,B);
+  const diffAB = difference(A,B);
+  const diffBA = difference(B,A);
+  const symDiff = union(diffAB, diffBA);
+
+  html += `<div class="formula">A ∪ B — elements in A, or B, or both</div>`;
+  html += sub('Union', `<div class="div-lines">A ∪ B = ${fmtSet(uni)}</div>`);
+
+  html += `<div class="formula">A ∩ B — elements in both A and B</div>`;
+  html += sub('Intersection', `<div class="div-lines">A ∩ B = ${fmtSet(inter)}</div>`);
+
+  html += `<div class="formula">A − B — elements in A but not in B (and vice versa)</div>`;
+  html += sub('Differences', `<div class="div-lines">A − B = ${fmtSet(diffAB)}\nB − A = ${fmtSet(diffBA)}</div>`);
+
+  html += `<div class="formula">A △ B = (A − B) ∪ (B − A) — elements in exactly one set</div>`;
+  html += sub('Symmetric difference', `<div class="div-lines">A △ B = ${fmtSet(symDiff)}</div>`);
+
+  const aSubB = isSubset(A,B), bSubA = isSubset(B,A), equal = aSubB && bSubA;
+  html += sub('Subset relationships', `<div class="div-lines">A ⊆ B ?  ${aSubB ? 'Yes' : 'No'}\nB ⊆ A ?  ${bSubA ? 'Yes' : 'No'}\nA = B ?  ${equal ? 'Yes' : 'No'}</div>`);
+
+  let complA=null, complB=null;
+  if(hasU){
+    const aInU = isSubset(A,U), bInU = isSubset(B,U);
+    complA = difference(U, A);
+    complB = difference(U, B);
+    html += `<div class="formula">A′ = U − A,  B′ = U − B</div>`;
+    html += sub('Complements', `<div class="div-lines">A′ = ${fmtSet(complA)}${!aInU?'\n(note: A has elements outside U — they\'re excluded from A′ by definition)':''}\nB′ = ${fmtSet(complB)}${!bInU?'\n(note: B has elements outside U — they\'re excluded from B′ by definition)':''}</div>`);
+
+    const lhs1 = difference(U, uni);              // (A∪B)'
+    const rhs1 = intersection(complA, complB);     // A' ∩ B'
+    const lhs2 = difference(U, inter);             // (A∩B)'
+    const rhs2 = union(complA, complB);            // A' ∪ B'
+    const law1holds = setsEqual(lhs1, rhs1), law2holds = setsEqual(lhs2, rhs2);
+    html += sub("De Morgan's Laws (verified)", `<div class="div-lines">(A ∪ B)′ = ${fmtSet(lhs1)}\nA′ ∩ B′  = ${fmtSet(rhs1)}\n${law1holds?'✓ equal':'✗ not equal'}\n\n(A ∩ B)′ = ${fmtSet(lhs2)}\nA′ ∪ B′  = ${fmtSet(rhs2)}\n${law2holds?'✓ equal':'✗ not equal'}</div>`);
+  }
+
+  const title = document.createElement('div'); title.className='step-title'; title.textContent='Set Operations';
+  stepsContainer.appendChild(title);
+  const card = document.createElement('div'); card.className='step-card'; card.innerHTML=html;
+  stepsContainer.appendChild(card);
+
+  document.getElementById('summaryRow').innerHTML = `
+    <div class="summary-stat"><div class="lbl">|A|</div><div class="val">${A.length}</div></div>
+    <div class="summary-stat"><div class="lbl">|B|</div><div class="val">${B.length}</div></div>
+    <div class="summary-stat"><div class="lbl">|A∪B|</div><div class="val">${uni.length}</div></div>
+    <div class="summary-stat"><div class="lbl">|A∩B|</div><div class="val">${inter.length}</div></div>
+  `;
+
+  const outside = hasU ? difference(U, uni) : [];
+  document.getElementById('vennContainer').innerHTML = buildVenn(diffAB, diffBA, inter, outside, hasU);
+
+  document.getElementById('resultCard').style.display='block';
+  document.getElementById('resultCard').scrollIntoView({behavior:'smooth', block:'start'});
+}
+document.getElementById('calcBtn').onclick = calculate;
+</script>
+</body>
+</html>

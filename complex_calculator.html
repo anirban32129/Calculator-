@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Complex Number Calculator — Step-by-Step Working</title>
+<meta name="description" content="Add, subtract, multiply, and divide complex numbers (a+bi) with FOIL expansion, conjugates, and a full real/imaginary breakdown shown step by step.">
+<link rel="canonical" href="https://example.com/complex_calculator.html">
+<style>
+  :root{
+    --bg:#0b0f1a; --panel:#131a2b; --panel2:#0f1524; --panel3:#0c1220; --border:#232c42;
+    --accent:#5ee1c8; --accent2:#7c9bff; --danger:#ff6b6b; --warn:#ffcf5c;
+    --text:#e8ecf7; --dim:#8b96b3; --mono:'SFMono-Regular',Consolas,'Roboto Mono',monospace;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    background:radial-gradient(1200px 600px at 50% -10%, #182238 0%, var(--bg) 60%);
+    color:var(--text); padding:16px; min-height:100vh;
+  }
+  .wrap{max-width:740px; margin:0 auto;}
+  h1{font-size:1.35rem; margin:4px 0 2px; text-align:center;}
+  .sub{color:var(--dim); text-align:center; font-size:0.85rem; margin-bottom:18px;}
+  .card{background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:14px; box-shadow:0 4px 20px rgba(0,0,0,0.25);}
+  .op-row{display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap;}
+  .op-btn{
+    flex:1; min-width:64px; padding:10px 6px; border-radius:10px; border:1px solid var(--border);
+    background:var(--panel2); color:var(--text); font-size:1.1rem; text-align:center; cursor:pointer;
+  }
+  .op-btn.active{background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#08101c; font-weight:700; border-color:transparent;}
+  #numList{display:flex; flex-direction:column; gap:8px; margin-bottom:10px;}
+  .num-row{display:flex; align-items:center; gap:8px;}
+  .num-row .idx{color:var(--dim); width:26px; font-family:var(--mono); font-size:0.85rem; text-align:right;}
+  .num-row input{
+    flex:1; background:var(--panel2); border:1px solid var(--border); border-radius:10px;
+    padding:11px 12px; color:var(--text); font-size:1rem; font-family:var(--mono);
+  }
+  .num-row input:focus{outline:none; border-color:var(--accent);}
+  .rm-btn{background:none; border:none; color:var(--dim); font-size:1.3rem; cursor:pointer; padding:0 6px; line-height:1;}
+  .rm-btn:hover{color:var(--danger);}
+  .hint{color:var(--dim); font-size:0.78rem; margin:2px 0 10px;}
+  .add-row-btn{
+    background:var(--panel2); border:1px dashed var(--border); color:var(--accent);
+    border-radius:10px; padding:9px; cursor:pointer; font-size:0.9rem; margin-top:2px;
+  }
+  .calc-btn{
+    width:100%; padding:13px; margin-top:14px; border:none; border-radius:12px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#08101c;
+    font-size:1.05rem; font-weight:700; cursor:pointer;
+  }
+  .error{color:var(--danger); font-size:0.88rem; margin-top:8px; display:none;}
+  #resultCard{display:none;}
+  .result-big{font-family:var(--mono); font-size:1.9rem; text-align:center; color:var(--accent); word-break:break-all; padding:8px 0;}
+  .result-expr{color:var(--dim); text-align:center; font-family:var(--mono); font-size:0.88rem; margin-bottom:6px; word-break:break-all;}
+  .step-title{font-size:0.95rem; font-weight:700; color:var(--accent2); margin:0 0 8px;}
+  .step-card{background:var(--panel2); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:10px;}
+  .step-head{font-family:var(--mono); font-size:0.95rem; color:var(--text); margin-bottom:8px;}
+  .step-head .lbl{color:var(--dim); display:block; font-size:0.78rem; margin-bottom:2px;}
+  .formula{color:var(--warn); font-family:var(--mono); font-size:0.85rem; margin-bottom:10px; padding:6px 8px; background:var(--panel3); border-radius:8px;}
+  .substep{background:var(--panel3); border:1px solid var(--border); border-radius:10px; padding:9px 10px; margin-bottom:8px;}
+  .sub-label{color:var(--accent2); font-family:var(--mono); font-size:0.82rem; margin-bottom:6px;}
+  .grid{display:table; border-collapse:collapse; font-family:var(--mono); margin:0 auto; font-size:1rem;}
+  .grow{display:table-row;}
+  .gcell{display:table-cell; width:1.25em; text-align:center; padding:2px 0;}
+  .gcell.carry{font-size:0.62rem; color:var(--warn); height:1em;}
+  .gcell.borrow{font-size:0.62rem; color:var(--danger); height:1em;}
+  .gcell.sign{color:var(--dim); width:1em;}
+  .gcell.op{color:var(--accent2); font-weight:700;}
+  .gcell.dot{width:0.5em; color:var(--dim);}
+  .rule{border-top:2px solid var(--dim);}
+  .result-row .gcell{color:var(--accent); font-weight:700;}
+  .div-lines{font-family:var(--mono); font-size:0.88rem; line-height:1.5; white-space:pre-wrap;}
+  .div-lines .qd{color:var(--accent); font-weight:700;}
+  .div-lines .note{color:var(--dim); font-style:italic;}
+  .running{color:var(--dim); font-size:0.85rem; text-align:right; margin-top:2px; font-family:var(--mono);}
+  footer{text-align:center; color:var(--dim); font-size:0.75rem; margin-top:22px; padding-bottom:20px;}
+
+  .site-nav{
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    max-width:740px; margin:0 auto 14px; padding:0 0 12px;
+    border-bottom:1px solid var(--border);
+  }
+  .site-nav a.site-nav-logo{ color:var(--accent2); text-decoration:none; font-weight:700; font-size:0.95rem; font-family:var(--mono); }
+  .site-nav .site-nav-current{ color:var(--dim); font-size:0.8rem; font-family:var(--mono); text-align:right; }
+</style>
+</head>
+<body>
+<header class="site-nav"><a href="index.html" class="site-nav-logo">🧮 Calculator Suite</a><span class="site-nav-current">Complex Number Calculator</span></header>
+<div class="wrap">
+  <h1>🔢 Complex Number Calculator</h1>
+  <div class="sub">Shows the full worked process — FOIL expansion, conjugates, real/imaginary breakdown.</div>
+
+  <div class="card">
+    <div class="op-row" id="opRow">
+      <div class="op-btn active" data-op="add">+</div>
+      <div class="op-btn" data-op="sub">−</div>
+      <div class="op-btn" data-op="mul">×</div>
+      <div class="op-btn" data-op="div">÷</div>
+    </div>
+
+    <div id="numList"></div>
+    <div class="hint">Enter as a+bi, e.g. 3+4i, -2-5i, 7, -i, 6i</div>
+    <button class="add-row-btn" id="addRowBtn">+ Add another number</button>
+    <div class="error" id="errorBox"></div>
+    <button class="calc-btn" id="calcBtn">Calculate & Show Process</button>
+  </div>
+
+  <div class="card" id="resultCard">
+    <div class="result-expr" id="resultExpr"></div>
+    <div class="result-big" id="resultBig"></div>
+    <div id="stepsContainer"></div>
+  </div>
+
+  <footer>Interactive Math &amp; Physics Lab — Complex Number Calculator</footer>
+</div>
+
+<script>
+/* ========== Real-number engine (shared logic) ========== */
+function parseReal(str){
+  str = str.trim();
+  if(!/^-?\d+(\.\d+)?$/.test(str)) return null;
+  let sign = 1;
+  if(str[0]==='-'){ sign=-1; str=str.slice(1); }
+  let [intPart, fracPart=''] = str.split('.');
+  intPart = intPart.replace(/^0+(?=\d)/,'');
+  fracPart = fracPart.replace(/0+$/,'');
+  if(intPart==='') intPart='0';
+  if(intPart==='0' && fracPart==='') sign=1;
+  return {sign, intPart, fracPart};
+}
+function alignPair(a,b){
+  const il = Math.max(a.intPart.length, b.intPart.length);
+  const fl = Math.max(a.fracPart.length, b.fracPart.length);
+  const ai = a.intPart.padStart(il,'0'), bi = b.intPart.padStart(il,'0');
+  const af = a.fracPart.padEnd(fl,'0'), bf = b.fracPart.padEnd(fl,'0');
+  return {aDigits: ai+af, bDigits: bi+bf, il, fl};
+}
+function cmpMag(a,b){ if(a===b) return 0; return a>b?1:-1; }
+function stripLeadingZeros(s){ const t=s.replace(/^0+(?=\d)/,''); return t===''?'0':t; }
+function splitAtFrac(digits, fracLen){
+  digits = digits.padStart(fracLen+1,'0');
+  const intPart = digits.slice(0, digits.length-fracLen) || '0';
+  const fracPart = fracLen>0 ? digits.slice(digits.length-fracLen) : '';
+  return {intPart: stripLeadingZeros(intPart), fracPart: fracPart.replace(/0+$/,'')};
+}
+function fmt(sign, intPart, fracPart){
+  const neg = sign<0 && !(intPart==='0' && fracPart==='');
+  return (neg?'-':'') + intPart + (fracPart? '.'+fracPart : '');
+}
+function negateReal(x){
+  if(x.intPart==='0' && x.fracPart==='') return x;
+  return {sign:-x.sign, intPart:x.intPart, fracPart:x.fracPart};
+}
+function addMag(aDigits,bDigits){
+  const n=aDigits.length; let carry=0; const resultDigits=new Array(n); const carries=new Array(n).fill(0);
+  for(let i=n-1;i>=0;i--){
+    const s = Number(aDigits[i])+Number(bDigits[i])+carry;
+    resultDigits[i]=s%10; carry=Math.floor(s/10); carries[i]=carry;
+  }
+  let resStr = (carry?String(carry):'')+resultDigits.join('');
+  return {resultDigits: resStr, carries, finalCarry: carry};
+}
+function subMag(aDigits,bDigits){
+  const n=aDigits.length; let borrow=0; const resultDigits=new Array(n); const borrows=new Array(n).fill(0);
+  for(let i=n-1;i>=0;i--){
+    let ad=Number(aDigits[i])-borrow; const bd=Number(bDigits[i]);
+    if(ad<bd){ ad+=10; borrow=1; } else borrow=0;
+    resultDigits[i]=ad-bd; borrows[i]=borrow;
+  }
+  return {resultDigits: resultDigits.join(''), borrows};
+}
+function renderAddSubGrid(op,a,b,il,fl,aDigits,bDigits,carryOrBorrow,kind,resultSign,resIntPart,resFracPart){
+  const width = il+fl;
+  let html='<div class="grid">';
+  html+='<div class="grow">';
+  html+=`<div class="gcell sign"></div>`;
+  for(let i=0;i<width;i++){
+    const mark = kind==='carry' ? (carryOrBorrow.carries[i]?'1':'') : (carryOrBorrow.borrows[i]?'•':'');
+    html+=`<div class="gcell ${kind}">${mark}</div>`;
+    if(i===il-1 && fl>0) html+=`<div class="gcell dot"></div>`;
+  }
+  html+='</div>';
+  html+='<div class="grow">';
+  html+=`<div class="gcell sign">${a.sign<0?'-':''}</div>`;
+  for(let i=0;i<width;i++){ html+=`<div class="gcell">${aDigits[i]}</div>`; if(i===il-1 && fl>0) html+=`<div class="gcell dot">.</div>`; }
+  html+='</div>';
+  html+='<div class="grow">';
+  html+=`<div class="gcell op">${op}</div>`;
+  for(let i=0;i<width;i++){ html+=`<div class="gcell">${bDigits[i]}</div>`; if(i===il-1 && fl>0) html+=`<div class="gcell dot">.</div>`; }
+  html+='</div>';
+  html+=`<div class="grow"><div class="gcell"></div>`;
+  for(let i=0;i<width+(fl>0?1:0);i++) html+=`<div class="gcell rule"></div>`;
+  html+='</div>';
+  const resDigitsPadded = resIntPart.padStart(il,'0') + resFracPart.padEnd(fl,'0');
+  html+='<div class="grow result-row">';
+  html+=`<div class="gcell sign">${resultSign<0?'-':''}</div>`;
+  for(let i=0;i<width;i++){ html+=`<div class="gcell">${resDigitsPadded[i]}</div>`; if(i===il-1 && fl>0) html+=`<div class="gcell dot">.</div>`; }
+  html+='</div></div>';
+  return html;
+}
+function pairAddSigned(a,b){
+  const {aDigits,bDigits,il,fl} = alignPair(a,b);
+  let html, resultSign, resIntPart, resFracPart;
+  if(a.sign===b.sign){
+    const {resultDigits, carries} = addMag(aDigits,bDigits);
+    const totalLen = il+fl;
+    const padded = resultDigits.padStart(totalLen+1,'0');
+    const split = splitAtFrac(padded, fl);
+    resIntPart = split.intPart; resFracPart = split.fracPart; resultSign = a.sign;
+    html = renderAddSubGrid('+', a, b, il, fl, aDigits, bDigits, {carries}, 'carry', resultSign, resIntPart, resFracPart);
+  } else {
+    const cmp = cmpMag(aDigits,bDigits);
+    let big, small, bigSign;
+    if(cmp>=0){ big=aDigits; small=bDigits; bigSign=a.sign; } else { big=bDigits; small=aDigits; bigSign=b.sign; }
+    const {resultDigits, borrows} = subMag(big, small);
+    const split = splitAtFrac(resultDigits, fl);
+    resIntPart = split.intPart; resFracPart = split.fracPart;
+    resultSign = (split.intPart==='0' && split.fracPart==='') ? 1 : bigSign;
+    html = renderAddSubGrid('−', {sign:bigSign}, {sign:1}, il, fl, big, small, {borrows}, 'borrow', resultSign, resIntPart, resFracPart);
+  }
+  return {sign:resultSign, intPart:resIntPart, fracPart:resFracPart, html};
+}
+function mulMag(aDigits,bDigits){
+  const a = BigInt(aDigits||'0'); const bStr = bDigits; const partials=[];
+  for(let i=bStr.length-1, shift=0; i>=0; i--, shift++){
+    const d = BigInt(bStr[i]); const p = a*d;
+    partials.push({digit:bStr[i], shift, value:(p*(10n**BigInt(shift))).toString(), raw:p.toString()});
+  }
+  let sum=0n; for(const p of partials) sum+=BigInt(p.value);
+  return {product: sum.toString(), partials};
+}
+function renderMultiplyStep(a,b){
+  const aMagInt = a.intPart+a.fracPart, bMagInt = b.intPart+b.fracPart;
+  const {product, partials} = mulMag(stripLeadingZeros(aMagInt)||'0', stripLeadingZeros(bMagInt)||'0');
+  const totalFrac = a.fracPart.length + b.fracPart.length;
+  const split = splitAtFrac(product, totalFrac);
+  const resultSign = (split.intPart==='0'&&split.fracPart==='')?1:a.sign*b.sign;
+  let html = `<div class="div-lines">`;
+  html += `  ${aMagInt}\n×  ${bMagInt}\n${'-'.repeat(Math.max(aMagInt.length,bMagInt.length)+4)}\n`;
+  [...partials].reverse().forEach(p=>{
+    html += `${' '.repeat(p.shift)}${p.raw}   <span class="note">(${aMagInt} × ${p.digit}${p.shift>0?', shift '+p.shift:''})</span>\n`;
+  });
+  html += `${'-'.repeat(Math.max(aMagInt.length,bMagInt.length)+4)}\n<span class="qd">${product}</span>\n`;
+  if(totalFrac>0) html += `<span class="note">Decimal point ${totalFrac} place(s) from right:</span>\n`;
+  html += `<span class="qd">${fmt(resultSign,split.intPart,split.fracPart)}</span></div>`;
+  return {sign:resultSign, intPart:split.intPart, fracPart:split.fracPart, html};
+}
+function divideStep(a,b,maxDecimals=8){
+  if(b.intPart==='0' && b.fracPart==='') return {error:true};
+  const {aDigits,bDigits,fl} = alignPair(a,b);
+  const divisor = BigInt(stripLeadingZeros(bDigits)||'0');
+  if(divisor===0n) return {error:true};
+  const dividendDigits = stripLeadingZeros(aDigits)||'0';
+  let lines=[]; let remainder=0n; let quotientDigits=''; let started=false;
+  for(let i=0;i<dividendDigits.length;i++){
+    remainder = remainder*10n + BigInt(dividendDigits[i]);
+    const qd = remainder/divisor; remainder = remainder%divisor;
+    quotientDigits += qd.toString();
+    if(qd>0n||started||i===dividendDigits.length-1){ started = started||qd>0n; lines.push(`Bring down ${dividendDigits[i]} → ÷ ${divisor} = ${qd} rem ${remainder}`); }
+  }
+  quotientDigits = stripLeadingZeros(quotientDigits);
+  let fracDigits=''; let terminated = remainder===0n;
+  if(!terminated){
+    lines.push(`Remainder ${remainder} ≠ 0 → continue with decimals:`);
+    for(let k=0;k<maxDecimals && remainder!==0n;k++){
+      remainder = remainder*10n; const qd = remainder/divisor; remainder = remainder%divisor;
+      fracDigits += qd.toString(); lines.push(`Bring down 0 → ÷ ${divisor} = ${qd} rem ${remainder}`);
+    }
+    terminated = remainder===0n;
+  }
+  const fracClean = fracDigits.replace(/0+$/,'');
+  const resultSign = (quotientDigits==='0'||quotientDigits==='') && fracClean==='' ? 1 : a.sign*b.sign;
+  let html = `<div class="div-lines">`;
+  if(fl>0) html += `<span class="note">Align decimals: ${dividendDigits} ÷ ${divisor}</span>\n`;
+  html += lines.join('\n');
+  if(!terminated) html += `\n<span class="note">Stopped after ${maxDecimals} places (continues).</span>`;
+  html += `\n<span class="qd">${fmt(resultSign, quotientDigits||'0', fracClean)}${!terminated?'…':''}</span></div>`;
+  return {sign:resultSign, intPart:quotientDigits||'0', fracPart:fracClean, html, error:false, nonTerminating:!terminated};
+}
+
+/* ========== Complex number layer ========== */
+function parseComplex(str){
+  str = str.trim().replace(/\s+/g,'').replace(/−/g,'-');
+  if(str==='') return null;
+  const terms = str.match(/[+-]?[^+-]+/g);
+  if(!terms) return null;
+  let re=null, im=null;
+  for(const term of terms){
+    let sign=1, body=term;
+    if(body[0]==='+') body=body.slice(1);
+    else if(body[0]==='-'){ sign=-1; body=body.slice(1); }
+    if(body==='') return null;
+    if(/i$/i.test(body)){
+      let coeff = body.slice(0,-1);
+      let mag;
+      if(coeff===''){ mag={sign:1,intPart:'1',fracPart:''}; }
+      else { mag = parseReal(coeff); if(!mag) return null; }
+      const combined = {sign: sign*mag.sign, intPart:mag.intPart, fracPart:mag.fracPart};
+      im = im===null ? combined : (()=>{ const s=pairAddSigned(im,combined); return {sign:s.sign,intPart:s.intPart,fracPart:s.fracPart}; })();
+    } else {
+      const mag = parseReal(body); if(!mag) return null;
+      const combined = {sign: sign*mag.sign, intPart:mag.intPart, fracPart:mag.fracPart};
+      re = re===null ? combined : (()=>{ const s=pairAddSigned(re,combined); return {sign:s.sign,intPart:s.intPart,fracPart:s.fracPart}; })();
+    }
+  }
+  if(re===null) re = {sign:1,intPart:'0',fracPart:''};
+  if(im===null) im = {sign:1,intPart:'0',fracPart:''};
+  return {re, im};
+}
+function isZeroReal(x){ return x.intPart==='0' && x.fracPart===''; }
+function fmtComplex(re,im){
+  const reZero = isZeroReal(re), imZero = isZeroReal(im);
+  if(imZero) return fmt(re.sign, re.intPart, re.fracPart);
+  const imMagStr = (im.intPart==='1' && im.fracPart==='') ? '' : (im.intPart + (im.fracPart?'.'+im.fracPart:''));
+  if(reZero) return (im.sign<0?'-':'') + imMagStr + 'i';
+  const reStr = fmt(re.sign, re.intPart, re.fracPart);
+  const joiner = im.sign<0 ? ' − ' : ' + ';
+  return `${reStr}${joiner}${imMagStr}i`;
+}
+function sub(label, html){ return `<div class="substep"><div class="sub-label">${label}</div>${html}</div>`; }
+
+function complexAddStep(a,b, subtract){
+  const bRe = subtract ? negateReal(b.re) : b.re;
+  const bIm = subtract ? negateReal(b.im) : b.im;
+  const reRes = pairAddSigned(a.re, bRe);
+  const imRes = pairAddSigned(a.im, bIm);
+  let html = `<div class="formula">(a+bi) ${subtract?'−':'+'} (c+di) = (a${subtract?'−':'+'}c) + (b${subtract?'−':'+'}d)i</div>`;
+  html += sub(`Real: ${fmt(a.re.sign,a.re.intPart,a.re.fracPart)} ${subtract?'−':'+'} ${fmt(b.re.sign,b.re.intPart,b.re.fracPart)}`, reRes.html);
+  html += sub(`Imaginary: ${fmt(a.im.sign,a.im.intPart,a.im.fracPart)} ${subtract?'−':'+'} ${fmt(b.im.sign,b.im.intPart,b.im.fracPart)}`, imRes.html);
+  return {re:{sign:reRes.sign,intPart:reRes.intPart,fracPart:reRes.fracPart}, im:{sign:imRes.sign,intPart:imRes.intPart,fracPart:imRes.fracPart}, html};
+}
+function complexMulStep(a,b){
+  const ac = renderMultiplyStep(a.re,b.re);
+  const bd = renderMultiplyStep(a.im,b.im);
+  const realRes = pairAddSigned(ac, negateReal(bd));
+  const ad = renderMultiplyStep(a.re,b.im);
+  const bc = renderMultiplyStep(a.im,b.re);
+  const imagRes = pairAddSigned(ad, bc);
+  let html = `<div class="formula">(a+bi)(c+di) = (ac−bd) + (ad+bc)i</div>`;
+  html += sub('a × c', ac.html);
+  html += sub('b × d', bd.html);
+  html += sub('Real part = ac − bd', realRes.html);
+  html += sub('a × d', ad.html);
+  html += sub('b × c', bc.html);
+  html += sub('Imaginary part = ad + bc', imagRes.html);
+  return {re:{sign:realRes.sign,intPart:realRes.intPart,fracPart:realRes.fracPart}, im:{sign:imagRes.sign,intPart:imagRes.intPart,fracPart:imagRes.fracPart}, html};
+}
+function complexDivStep(a,b){
+  if(isZeroReal(b.re) && isZeroReal(b.im)) return {error:true};
+  const c2 = renderMultiplyStep(b.re,b.re);
+  const d2 = renderMultiplyStep(b.im,b.im);
+  const denom = pairAddSigned(c2,d2);
+  const ac = renderMultiplyStep(a.re,b.re);
+  const bd = renderMultiplyStep(a.im,b.im);
+  const numRe = pairAddSigned(ac,bd);
+  const bc = renderMultiplyStep(a.im,b.re);
+  const ad = renderMultiplyStep(a.re,b.im);
+  const numIm = pairAddSigned(bc, negateReal(ad));
+  const denomReal = {sign:denom.sign, intPart:denom.intPart, fracPart:denom.fracPart};
+  const realRes = divideStep(numRe, denomReal);
+  const imagRes = divideStep(numIm, denomReal);
+  let html = `<div class="formula">(a+bi)/(c+di) = (a+bi)(c−di) / (c²+d²)  [multiply by the conjugate]</div>`;
+  html += sub('c²', c2.html);
+  html += sub('d²', d2.html);
+  html += sub('Denominator = c² + d²', denom.html);
+  html += sub('a × c', ac.html);
+  html += sub('b × d', bd.html);
+  html += sub('Numerator real = ac + bd', numRe.html);
+  html += sub('b × c', bc.html);
+  html += sub('a × d', ad.html);
+  html += sub('Numerator imaginary = bc − ad', numIm.html);
+  html += sub('Real part = numerator real ÷ denominator', realRes.html);
+  html += sub('Imaginary part = numerator imaginary ÷ denominator', imagRes.html);
+  return {re:{sign:realRes.sign,intPart:realRes.intPart,fracPart:realRes.fracPart}, im:{sign:imagRes.sign,intPart:imagRes.intPart,fracPart:imagRes.fracPart}, html, error:false};
+}
+
+/* ========== UI ========== */
+const numList = document.getElementById('numList');
+function addRow(value=''){
+  const row = document.createElement('div');
+  row.className='num-row';
+  row.innerHTML = `<span class="idx">${numList.children.length+1}.</span>
+    <input type="text" placeholder="e.g. 3+4i" value="${value}">
+    <button class="rm-btn" title="remove">×</button>`;
+  row.querySelector('.rm-btn').onclick = ()=>{ row.remove(); reindex(); };
+  numList.appendChild(row);
+}
+function reindex(){
+  [...numList.children].forEach((r,i)=> r.querySelector('.idx').textContent=(i+1)+'.');
+  if(numList.children.length<2) addRow();
+}
+document.getElementById('addRowBtn').onclick = ()=> addRow();
+addRow(); addRow();
+
+let currentOp='add';
+document.getElementById('opRow').addEventListener('click', e=>{
+  const btn = e.target.closest('.op-btn'); if(!btn) return;
+  document.querySelectorAll('.op-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active'); currentOp = btn.dataset.op;
+});
+
+function showError(msg){
+  const box = document.getElementById('errorBox');
+  box.textContent = msg; box.style.display='block';
+  document.getElementById('resultCard').style.display='none';
+}
+
+function calculate(){
+  document.getElementById('errorBox').style.display='none';
+  const inputs = [...numList.querySelectorAll('input')].map(i=>i.value.trim());
+  if(inputs.some(v=>v==='')){ showError('Please fill in every field (or remove empty rows).'); return; }
+  const parsed = inputs.map(parseComplex);
+  if(parsed.some(p=>p===null)){ showError('One entry isn\'t a valid complex number. Use forms like 3+4i, -2-5i, 7, -i, 6i.'); return; }
+
+  const opSym = {add:'+', sub:'−', mul:'×', div:'÷'}[currentOp];
+  const stepsContainer = document.getElementById('stepsContainer');
+  stepsContainer.innerHTML='';
+  let running = parsed[0];
+  let exprSoFar = fmtComplex(running.re, running.im);
+
+  const title = document.createElement('div');
+  title.className='step-title';
+  title.textContent = `Process (${parsed.length} numbers, ${parsed.length-1} step${parsed.length>2?'s':''})`;
+  stepsContainer.appendChild(title);
+
+  for(let i=1;i<parsed.length;i++){
+    const next = parsed[i];
+    let result;
+    const card = document.createElement('div'); card.className='step-card';
+    const head = document.createElement('div'); head.className='step-head';
+    head.innerHTML = `<span class="lbl">Step ${i}</span>(${exprSoFar}) ${opSym} (${fmtComplex(next.re,next.im)})`;
+    card.appendChild(head);
+    const body = document.createElement('div');
+
+    if(currentOp==='add') result = complexAddStep(running, next, false);
+    else if(currentOp==='sub') result = complexAddStep(running, next, true);
+    else if(currentOp==='mul') result = complexMulStep(running, next);
+    else if(currentOp==='div'){
+      result = complexDivStep(running, next);
+      if(result.error){ showError(`Step ${i}: division by zero (0+0i) is undefined.`); return; }
+    }
+    body.innerHTML = result.html;
+    card.appendChild(body);
+    stepsContainer.appendChild(card);
+
+    running = {re: result.re, im: result.im};
+    const runningStr = fmtComplex(running.re, running.im);
+    const runLine = document.createElement('div'); runLine.className='running';
+    runLine.textContent = `= ${runningStr}`;
+    stepsContainer.appendChild(runLine);
+    exprSoFar = runningStr;
+  }
+
+  document.getElementById('resultExpr').textContent =
+    parsed.map(p=>`(${fmtComplex(p.re,p.im)})`).join(` ${opSym} `) + ' =';
+  document.getElementById('resultBig').textContent = fmtComplex(running.re, running.im);
+  document.getElementById('resultCard').style.display='block';
+  document.getElementById('resultCard').scrollIntoView({behavior:'smooth', block:'start'});
+}
+document.getElementById('calcBtn').onclick = calculate;
+</script>
+</body>
+</html>

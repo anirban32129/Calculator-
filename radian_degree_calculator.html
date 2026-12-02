@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Radian to Degree & Degree to Radian Calculator</title>
+<meta name="description" content="Convert between radians and degrees with exact pi-fraction simplification (e.g. 135° = 3π/4) and decimal values shown step by step.">
+<link rel="canonical" href="https://example.com/radian_degree_calculator.html">
+<style>
+  :root{
+    --bg:#0b0f1a; --panel:#131a2b; --panel2:#0f1524; --panel3:#0c1220; --border:#232c42;
+    --accent:#5ee1c8; --accent2:#7c9bff; --danger:#ff6b6b; --warn:#ffcf5c;
+    --text:#e8ecf7; --dim:#8b96b3; --mono:'SFMono-Regular',Consolas,'Roboto Mono',monospace;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    background:radial-gradient(1200px 600px at 50% -10%, #182238 0%, var(--bg) 60%);
+    color:var(--text); padding:16px; min-height:100vh;
+  }
+  .wrap{max-width:740px; margin:0 auto;}
+  h1{font-size:1.35rem; margin:4px 0 2px; text-align:center;}
+  .sub{color:var(--dim); text-align:center; font-size:0.85rem; margin-bottom:18px;}
+  .card{background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:14px; box-shadow:0 4px 20px rgba(0,0,0,0.25);}
+  .mode-row{display:flex; gap:8px; margin-bottom:14px;}
+  .mode-btn{
+    flex:1; padding:11px 6px; border-radius:10px; border:1px solid var(--border);
+    background:var(--panel2); color:var(--text); font-size:0.95rem; text-align:center; cursor:pointer;
+  }
+  .mode-btn.active{background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#08101c; font-weight:700; border-color:transparent;}
+  .xy-field label{display:block; font-size:0.78rem; color:var(--dim); margin-bottom:4px; font-family:var(--mono);}
+  .xy-field input{
+    width:100%; background:var(--panel2); border:1px solid var(--border); border-radius:10px;
+    padding:12px; color:var(--text); font-size:1.1rem; font-family:var(--mono); text-align:center;
+  }
+  .xy-field input:focus{outline:none; border-color:var(--accent);}
+  .hint{color:var(--dim); font-size:0.78rem; margin:8px 0 4px;}
+  .calc-btn{
+    width:100%; padding:13px; margin-top:14px; border:none; border-radius:12px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#08101c;
+    font-size:1.05rem; font-weight:700; cursor:pointer;
+  }
+  .error{color:var(--danger); font-size:0.88rem; margin-top:8px; display:none;}
+  #resultCard{display:none;}
+  .result-expr{color:var(--dim); text-align:center; font-family:var(--mono); font-size:0.88rem; margin-bottom:6px;}
+  .result-big{font-family:var(--mono); font-size:1.9rem; text-align:center; color:var(--accent); word-break:break-word; padding:6px 0;}
+  .result-sub{color:var(--dim); text-align:center; font-family:var(--mono); font-size:0.85rem; margin-bottom:8px;}
+  .step-title{font-size:0.95rem; font-weight:700; color:var(--accent2); margin:0 0 8px;}
+  .step-card{background:var(--panel2); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:10px;}
+  .step-head{font-family:var(--mono); font-size:0.92rem; color:var(--text); margin-bottom:8px;}
+  .step-head .lbl{color:var(--dim); display:block; font-size:0.78rem; margin-bottom:2px;}
+  .formula{color:var(--warn); font-family:var(--mono); font-size:0.9rem; margin-bottom:6px; padding:6px 8px; background:var(--panel3); border-radius:8px;}
+  .div-lines{font-family:var(--mono); font-size:0.9rem; line-height:1.6; white-space:pre-wrap;}
+  table.iter{border-collapse:collapse; font-family:var(--mono); font-size:0.83rem; width:100%; margin-top:4px;}
+  table.iter th, table.iter td{border:1px solid var(--border); padding:5px 6px; text-align:center;}
+  table.iter th{color:var(--accent2); background:var(--panel3);}
+  footer{text-align:center; color:var(--dim); font-size:0.75rem; margin-top:22px; padding-bottom:20px;}
+  a.back{color:var(--accent2); text-decoration:none; font-size:0.82rem;}
+
+  .site-nav{
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    max-width:740px; margin:0 auto 14px; padding:0 0 12px;
+    border-bottom:1px solid var(--border);
+  }
+  .site-nav a.site-nav-logo{ color:var(--accent2); text-decoration:none; font-weight:700; font-size:0.95rem; font-family:var(--mono); }
+  .site-nav .site-nav-current{ color:var(--dim); font-size:0.8rem; font-family:var(--mono); text-align:right; }
+</style>
+</head>
+<body>
+<header class="site-nav"><a href="index.html" class="site-nav-logo">🧮 Calculator Suite</a><span class="site-nav-current">Radian ⇄ Degree Calculator</span></header>
+<div class="wrap">
+  <h1>∠ Radian ⇄ Degree Calculator</h1>
+  <div class="sub">Convert either direction — see the exact π-fraction form and the decimal value.</div>
+
+  <div class="card">
+    <div class="mode-row" id="modeRow">
+      <div class="mode-btn active" data-mode="d2r">Degrees → Radians</div>
+      <div class="mode-btn" data-mode="r2d">Radians → Degrees</div>
+    </div>
+
+    <div class="xy-field">
+      <label id="inputLabel">Degrees</label>
+      <input id="valInput" type="text" placeholder="e.g. 135">
+    </div>
+    <div class="hint" id="inputHint">Whole or decimal degrees, e.g. 135, -60, 22.5.</div>
+    <div class="error" id="errorBox"></div>
+    <button class="calc-btn" id="calcBtn">Calculate &amp; Show Process</button>
+  </div>
+
+  <div class="card" id="resultCard">
+    <div class="result-expr" id="resultExpr"></div>
+    <div class="result-big" id="resultBig"></div>
+    <div class="result-sub" id="resultSub"></div>
+    <div id="stepsContainer"></div>
+  </div>
+
+  <div class="card">
+    <div class="step-title">Common angles reference</div>
+    <table class="iter">
+      <tr><th>Degrees</th><th>Radians</th></tr>
+      <tr><td>0°</td><td>0</td></tr>
+      <tr><td>30°</td><td>π/6</td></tr>
+      <tr><td>45°</td><td>π/4</td></tr>
+      <tr><td>60°</td><td>π/3</td></tr>
+      <tr><td>90°</td><td>π/2</td></tr>
+      <tr><td>120°</td><td>2π/3</td></tr>
+      <tr><td>135°</td><td>3π/4</td></tr>
+      <tr><td>150°</td><td>5π/6</td></tr>
+      <tr><td>180°</td><td>π</td></tr>
+      <tr><td>270°</td><td>3π/2</td></tr>
+      <tr><td>360°</td><td>2π</td></tr>
+    </table>
+  </div>
+
+  <footer>Interactive Math &amp; Physics Lab — Radian ⇄ Degree Calculator</footer>
+</div>
+
+<script>
+/* ===== helpers ===== */
+function gcdInt(a,b){ a=Math.abs(a); b=Math.abs(b); while(b){ [a,b]=[b, a%b]; } return a || 1; }
+function fmtNum(n, d=6){
+  if(Number.isInteger(n)) return String(n);
+  let s = n.toFixed(d);
+  s = s.replace(/0+$/,'').replace(/\.$/,'');
+  return s;
+}
+function sub(label, html){ return `<div class="step-card"><div class="step-head"><span class="lbl">${label}</span></div>${html}</div>`; }
+
+/* parse a plain decimal/integer (possibly negative) */
+function parsePlainNumber(str){
+  str = str.trim();
+  if(!/^-?\d+(\.\d+)?$/.test(str)) return null;
+  return Number(str);
+}
+
+/* parse a radian expression: plain decimal, or a multiple of pi like "pi", "-pi", "2pi", "3pi/4", "pi/3" */
+function parseRadianExpr(str){
+  const raw = str.trim();
+  const norm = raw.replace(/π/gi,'pi').replace(/\s+/g,'');
+  if(/pi/i.test(norm)){
+    const m = norm.match(/^([+-]?\d*)\*?pi(?:\/(\d+))?$/i);
+    if(!m) return null;
+    let coeffStr = m[1];
+    let denomStr = m[2];
+    let numerator = coeffStr==='' ? 1 : (coeffStr==='-' ? -1 : parseInt(coeffStr,10));
+    let denominator = denomStr ? parseInt(denomStr,10) : 1;
+    if(denominator===0) return null;
+    return {isPiMultiple:true, numerator, denominator, decimal: (numerator/denominator)*Math.PI};
+  }
+  const plain = parsePlainNumber(norm);
+  if(plain===null) return null;
+  return {isPiMultiple:false, decimal: plain};
+}
+
+/* ===== mode toggle ===== */
+let currentMode = 'd2r';
+document.getElementById('modeRow').addEventListener('click', e=>{
+  const btn = e.target.closest('.mode-btn'); if(!btn) return;
+  document.querySelectorAll('.mode-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active'); currentMode = btn.dataset.mode;
+  const label = document.getElementById('inputLabel');
+  const hint = document.getElementById('inputHint');
+  const input = document.getElementById('valInput');
+  if(currentMode==='d2r'){
+    label.textContent = 'Degrees';
+    hint.textContent = 'Whole or decimal degrees, e.g. 135, -60, 22.5.';
+    input.placeholder = 'e.g. 135';
+  } else {
+    label.textContent = 'Radians';
+    hint.textContent = 'A decimal (e.g. 1.5708) or a multiple of π, e.g. 3pi/4, -pi/2, 2pi.';
+    input.placeholder = 'e.g. 3pi/4';
+  }
+  document.getElementById('errorBox').style.display='none';
+});
+
+function showError(msg){
+  const box = document.getElementById('errorBox');
+  box.textContent = msg; box.style.display='block';
+  document.getElementById('resultCard').style.display='none';
+}
+
+function calculate(){
+  document.getElementById('errorBox').style.display='none';
+  const raw = document.getElementById('valInput').value.trim();
+  if(raw===''){ showError('Please enter a value.'); return; }
+
+  const stepsContainer = document.getElementById('stepsContainer');
+  stepsContainer.innerHTML='';
+  const title = document.createElement('div');
+  title.className='step-title';
+  title.textContent = 'Process';
+  stepsContainer.appendChild(title);
+
+  let resultBigText, resultSubText, resultExprText;
+
+  if(currentMode==='d2r'){
+    const deg = parsePlainNumber(raw);
+    if(deg===null){ showError('Enter a valid number of degrees, e.g. 135 or -60.'); return; }
+
+    stepsContainer.insertAdjacentHTML('beforeend', sub('Formula', `<div class="formula">radians = degrees × (π / 180)</div>`));
+    stepsContainer.insertAdjacentHTML('beforeend', sub('Substitute', `<div class="div-lines">radians = ${deg} × (π / 180)</div>`));
+
+    const radiansDecimal = deg * Math.PI / 180;
+
+    if(Number.isInteger(deg)){
+      const g = gcdInt(deg, 180);
+      const num = deg/g, den = 180/g;
+      let fracHtml;
+      if(num===0){
+        fracHtml = `<div class="formula">radians = 0</div>`;
+      } else if(den===1){
+        fracHtml = `<div class="formula">radians = ${num}π</div>`;
+      } else if(num===1){
+        fracHtml = `<div class="formula">radians = π/${den}</div>`;
+      } else if(num===-1){
+        fracHtml = `<div class="formula">radians = -π/${den}</div>`;
+      } else {
+        fracHtml = `<div class="formula">radians = ${num}π/${den}</div>`;
+      }
+      stepsContainer.insertAdjacentHTML('beforeend', sub(`Simplify ${deg}/180`, `<div class="div-lines">gcd(${deg}, 180) = ${g}  →  ${deg}/180 = ${num}/${den}</div>${fracHtml}`));
+      resultBigText = num===0 ? '0' : (den===1 ? `${num}π` : `${num===1?'':(num===-1?'-':num)}π/${den}`);
+    } else {
+      resultBigText = fmtNum(radiansDecimal, 6);
+    }
+    stepsContainer.insertAdjacentHTML('beforeend', sub('Decimal value', `<div class="div-lines">radians ≈ ${deg} × 3.14159265… / 180 = ${fmtNum(radiansDecimal, 8)}</div>`));
+    resultSubText = `≈ ${fmtNum(radiansDecimal, 6)} rad`;
+    resultExprText = `${deg}° in radians =`;
+
+  } else {
+    const parsed = parseRadianExpr(raw);
+    if(parsed===null){ showError('Enter a decimal (e.g. 1.5708) or a π-multiple like 3pi/4, -pi/2, 2pi.'); return; }
+
+    stepsContainer.insertAdjacentHTML('beforeend', sub('Formula', `<div class="formula">degrees = radians × (180 / π)</div>`));
+
+    if(parsed.isPiMultiple){
+      const {numerator, denominator} = parsed;
+      const exprStr = numerator===1 ? `π/${denominator}` : numerator===-1 ? `-π/${denominator}` : denominator===1 ? `${numerator}π` : `${numerator}π/${denominator}`;
+      stepsContainer.insertAdjacentHTML('beforeend', sub('Substitute', `<div class="div-lines">degrees = (${exprStr}) × (180 / π)</div>`));
+
+      const degNum = numerator*180, degDen = denominator;
+      const g = gcdInt(degNum, degDen);
+      const simpNum = degNum/g, simpDen = degDen/g;
+      let cancelHtml = `<div class="div-lines">The π cancels: degrees = ${numerator} × 180 / ${denominator} = ${degNum}/${degDen}</div>`;
+      if(simpDen!==1){
+        cancelHtml += `<div class="div-lines">gcd(${degNum}, ${degDen}) = ${g}  →  ${degNum}/${degDen} = ${simpNum}/${simpDen}</div>`;
+      }
+      stepsContainer.insertAdjacentHTML('beforeend', sub('π cancels — simplify the fraction', cancelHtml));
+
+      resultBigText = simpDen===1 ? `${simpNum}°` : `${fmtNum(simpNum/simpDen,4)}°`;
+      resultSubText = simpDen!==1 ? `= ${simpNum}/${simpDen}°` : '';
+    } else {
+      stepsContainer.insertAdjacentHTML('beforeend', sub('Substitute', `<div class="div-lines">degrees = ${parsed.decimal} × (180 / π)</div>`));
+      const degreesDecimal = parsed.decimal * 180 / Math.PI;
+      stepsContainer.insertAdjacentHTML('beforeend', sub('Decimal value', `<div class="div-lines">degrees = ${parsed.decimal} × 180 / 3.14159265… = ${fmtNum(degreesDecimal, 6)}</div>`));
+      resultBigText = `${fmtNum(degreesDecimal,6)}°`;
+      resultSubText = '';
+    }
+    resultExprText = `${raw} rad in degrees =`;
+  }
+
+  document.getElementById('resultExpr').textContent = resultExprText;
+  document.getElementById('resultBig').textContent = resultBigText;
+  document.getElementById('resultSub').textContent = resultSubText;
+  document.getElementById('resultCard').style.display='block';
+  document.getElementById('resultCard').scrollIntoView({behavior:'smooth', block:'start'});
+}
+document.getElementById('calcBtn').onclick = calculate;
+</script>
+</body>
+</html>

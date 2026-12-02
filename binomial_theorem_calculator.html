@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Binomial Theorem Calculator</title>
+<meta name="description" content="Expand (a + b)^n with the Binomial Theorem, find a specific term T(r+1), or find the middle term(s) — all with exact binomial coefficients and full step-by-step working.">
+<link rel="canonical" href="https://example.com/binomial_theorem_calculator.html">
+<style>
+  :root{
+    --bg:#0b0f1a; --panel:#131a2b; --panel2:#0f1524; --panel3:#0c1220; --border:#232c42;
+    --accent:#5ee1c8; --accent2:#7c9bff; --danger:#ff6b6b; --warn:#ffcf5c;
+    --text:#e8ecf7; --dim:#8b96b3; --mono:'SFMono-Regular',Consolas,'Roboto Mono',monospace;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    background:radial-gradient(1200px 600px at 50% -10%, #182238 0%, var(--bg) 60%);
+    color:var(--text); padding:16px; min-height:100vh;
+  }
+  .wrap{max-width:760px; margin:0 auto;}
+  h1{font-size:1.35rem; margin:4px 0 2px; text-align:center;}
+  .sub{color:var(--dim); text-align:center; font-size:0.85rem; margin-bottom:18px;}
+  .card{background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:14px; box-shadow:0 4px 20px rgba(0,0,0,0.25);}
+  .mode-toggle{display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap;}
+  .mode-toggle button{
+    flex:1; min-width:100px; padding:10px 6px; border-radius:10px; border:1px solid var(--border);
+    background:var(--panel2); color:var(--dim); font-size:0.82rem; cursor:pointer;
+  }
+  .mode-toggle button.active{background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#08101c; border-color:transparent; font-weight:700;}
+  .eq-preview{text-align:center; font-family:var(--mono); color:var(--accent2); font-size:1rem; margin-bottom:14px; padding:8px; background:var(--panel3); border-radius:10px;}
+  .field-row{display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap;}
+  .field{flex:1; min-width:100px;}
+  .field label{display:block; color:var(--dim); font-size:0.78rem; font-family:var(--mono); margin-bottom:4px;}
+  .field input{
+    width:100%; background:var(--panel2); border:1px solid var(--border); border-radius:10px;
+    padding:11px 10px; color:var(--text); font-size:1rem; font-family:var(--mono);
+  }
+  .field input:focus{outline:none; border-color:var(--accent);}
+  .hint{color:var(--dim); font-size:0.78rem; margin:2px 0 10px;}
+  .calc-btn{
+    width:100%; padding:13px; margin-top:8px; border:none; border-radius:12px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#08101c;
+    font-size:1.05rem; font-weight:700; cursor:pointer;
+  }
+  .error{color:var(--danger); font-size:0.88rem; margin-top:8px; display:none;}
+  #resultCard{display:none;}
+  .summary-row{display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-bottom:16px;}
+  .summary-stat{
+    flex:1; min-width:140px; background:var(--panel2); border:1px solid var(--border); border-radius:12px;
+    padding:12px 8px; text-align:center;
+  }
+  .summary-stat .lbl{color:var(--dim); font-size:0.75rem; font-family:var(--mono); margin-bottom:4px;}
+  .summary-stat .val{color:var(--accent); font-family:var(--mono); font-size:1rem; font-weight:700; word-break:break-word;}
+  .step-title{font-size:0.95rem; font-weight:700; color:var(--accent2); margin:16px 0 8px;}
+  .step-card{background:var(--panel2); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:10px;}
+  .formula{color:var(--warn); font-family:var(--mono); font-size:0.85rem; margin-bottom:10px; padding:6px 8px; background:var(--panel3); border-radius:8px;}
+  .substep{background:var(--panel3); border:1px solid var(--border); border-radius:10px; padding:9px 10px; margin-bottom:8px;}
+  .sub-label{color:var(--accent2); font-family:var(--mono); font-size:0.82rem; margin-bottom:6px;}
+  .div-lines{font-family:var(--mono); font-size:0.86rem; line-height:1.6; white-space:pre-wrap; word-break:break-word;}
+  .freq-table{width:100%; border-collapse:separate; border-spacing:0 4px; font-family:var(--mono); font-size:0.85rem;}
+  .freq-table td,.freq-table th{padding:5px 8px; background:var(--panel3); border-radius:6px;}
+  .freq-table th{color:var(--dim); font-weight:400; text-align:left; background:none; padding:0 8px 4px;}
+  .freq-table td.numval{color:var(--accent2); text-align:right;}
+  .expansion-box{font-family:var(--mono); font-size:0.95rem; line-height:1.9; word-break:break-word; padding:6px 2px;}
+  footer{text-align:center; color:var(--dim); font-size:0.75rem; margin-top:22px; padding-bottom:20px;}
+  footer a{color:var(--accent2); text-decoration:none;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Σ Binomial Theorem Calculator</h1>
+  <div class="sub">Expand (a + b)ⁿ, or find a specific/middle term — full working shown either way.</div>
+
+  <div class="card">
+    <div class="mode-toggle">
+      <button type="button" id="expandBtn" class="active">Full Expansion</button>
+      <button type="button" id="termBtn">Specific Term</button>
+      <button type="button" id="midBtn">Middle Term(s)</button>
+    </div>
+
+    <div class="eq-preview">(a + b)ⁿ &nbsp; where &nbsp; a = coeff_a·(var_a), &nbsp; b = coeff_b·(var_b)</div>
+    <div class="field-row">
+      <div class="field"><label>Coefficient of a</label><input type="text" id="coeffAInput" placeholder="e.g. 2 or -1" value="1"></div>
+      <div class="field"><label>Variable a (optional)</label><input type="text" id="varAInput" placeholder="e.g. x"></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Coefficient of b</label><input type="text" id="coeffBInput" placeholder="e.g. -3 or 1" value="1"></div>
+      <div class="field"><label>Variable b (optional)</label><input type="text" id="varBInput" placeholder="e.g. y"></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>n (power)</label><input type="text" id="nInput" placeholder="e.g. 5"></div>
+      <div class="field" id="termNumField" style="display:none;"><label>Term number (k, for T_k)</label><input type="text" id="termNumInput" placeholder="e.g. 3"></div>
+    </div>
+    <div class="hint" id="modeHint">Coefficients as whole numbers or fractions (e.g. 2, -1/2). Variables are optional — leave blank for a plain number. n must be a positive whole number up to 25.</div>
+
+    <div class="error" id="errorBox"></div>
+    <button class="calc-btn" id="calcBtn">Calculate</button>
+  </div>
+
+  <div class="card" id="resultCard">
+    <div class="summary-row" id="summaryRow"></div>
+    <div id="stepsContainer"></div>
+  </div>
+
+  <footer>Part of the Calculator Suite — <a href="index.html">← back to all calculators</a></footer>
+</div>
+
+<script>
+/* ========== fraction engine (exact, BigInt-based) ========== */
+function gcdBig(a,b){ a=a<0n?-a:a; b=b<0n?-b:b; while(b){ [a,b]=[b, a%b]; } return a; }
+function reduceF(f){
+  if(f.n===0n) return {n:0n, d:1n};
+  let {n,d}=f;
+  if(d<0n){ n=-n; d=-d; }
+  const g = gcdBig(n,d) || 1n;
+  return {n:n/g, d:d/g};
+}
+function parseFrac(str){
+  str = str.trim();
+  if(str==='') return null;
+  let neg=false;
+  if(str[0]==='-'){ neg=true; str=str.slice(1); }
+  else if(str[0]==='+'){ str=str.slice(1); }
+  if(str==='') return null;
+  let n,d;
+  if(str.includes('/')){
+    const parts = str.split('/');
+    if(parts.length!==2) return null;
+    if(!/^\d+$/.test(parts[0]) || !/^\d+$/.test(parts[1])) return null;
+    n = BigInt(parts[0]); d = BigInt(parts[1]);
+    if(d===0n) return null;
+  } else if(/^\d+\.\d+$/.test(str)){
+    const [ip,fp] = str.split('.');
+    d = 10n ** BigInt(fp.length);
+    n = BigInt(ip)*d + BigInt(fp);
+  } else if(/^\d+$/.test(str)){
+    n = BigInt(str); d = 1n;
+  } else return null;
+  if(neg) n = -n;
+  return reduceF({n,d});
+}
+function fMul(a,b){ return reduceF({n:a.n*b.n, d:a.d*b.d}); }
+function fCmp(a,b){ const l=a.n*b.d, r=b.n*a.d; return l<r?-1:(l>r?1:0); }
+function fmtF(f){ return f.d===1n ? f.n.toString() : `${f.n}/${f.d}`; }
+function fPow(base, exp){ // exp: non-negative BigInt/number
+  let result = {n:1n,d:1n};
+  const e = typeof exp==='bigint' ? exp : BigInt(exp);
+  for(let i=0n;i<e;i++) result = fMul(result, base);
+  return result;
+}
+function sub(label, html){ return `<div class="substep"><div class="sub-label">${label}</div>${html}</div>`; }
+const ZERO={n:0n,d:1n}, ONE={n:1n,d:1n};
+
+/* ========== binomial coefficient ========== */
+function binomCoeff(n, r){ // n,r BigInt, 0<=r<=n
+  if(r<0n || r>n) return 0n;
+  r = r>n-r ? n-r : r;
+  let c = 1n;
+  for(let i=1n;i<=r;i++) c = c*(n-r+i)/i;
+  return c;
+}
+
+/* ========== variable-part formatting ========== */
+function fmtVarPart(varA, expA, varB, expB){
+  let s = '';
+  if(varA && expA>0n) s += expA===1n ? varA : `${varA}^${expA}`;
+  if(varB && expB>0n) s += expB===1n ? varB : `${varB}^${expB}`;
+  return s;
+}
+
+/* ========== term computation ========== */
+function computeTerm(n, r, coeffA, varA, coeffB, varB){
+  const C = binomCoeff(n, r);
+  const aPow = fPow(coeffA, n-r);
+  const bPow = fPow(coeffB, r);
+  const coeff = fMul(fMul({n:C,d:1n}, aPow), bPow);
+  const varPart = fmtVarPart(varA, n-r, varB, r);
+  return {C, aPow, bPow, coeff, varPart, r};
+}
+function fmtTermDisplay(term, isFirst){
+  const neg = fCmp(term.coeff, ZERO) < 0;
+  const absCoeff = neg ? {n:-term.coeff.n, d:term.coeff.d} : term.coeff;
+  const sign = isFirst ? (neg ? '-' : '') : (neg ? '- ' : '+ ');
+  const showCoeffNumber = !(term.varPart && absCoeff.n===1n && absCoeff.d===1n);
+  const coeffStr = showCoeffNumber ? fmtF(absCoeff) : '';
+  return `${sign}${coeffStr}${term.varPart || (showCoeffNumber ? '' : '1')}`;
+}
+
+/* ========== UI ========== */
+let mode = 'expand';
+const expandBtn = document.getElementById('expandBtn');
+const termBtn = document.getElementById('termBtn');
+const midBtn = document.getElementById('midBtn');
+const termNumField = document.getElementById('termNumField');
+const modeHint = document.getElementById('modeHint');
+
+function setMode(m){
+  mode = m;
+  [expandBtn,termBtn,midBtn].forEach(b=>b.classList.remove('active'));
+  if(m==='expand'){ expandBtn.classList.add('active'); termNumField.style.display='none'; }
+  if(m==='term'){ termBtn.classList.add('active'); termNumField.style.display='block'; }
+  if(m==='mid'){ midBtn.classList.add('active'); termNumField.style.display='none'; }
+  modeHint.textContent = m==='term'
+    ? 'Term number k means T_k, the k-th term (1-indexed) — e.g. k=1 is the first term, T_1.'
+    : 'Coefficients as whole numbers or fractions (e.g. 2, -1/2). Variables are optional — leave blank for a plain number. n must be a positive whole number up to 25.';
+  document.getElementById('resultCard').style.display='none';
+  document.getElementById('errorBox').style.display='none';
+}
+expandBtn.onclick = ()=>setMode('expand');
+termBtn.onclick = ()=>setMode('term');
+midBtn.onclick = ()=>setMode('mid');
+
+function showError(msg){
+  const box = document.getElementById('errorBox');
+  box.textContent = msg; box.style.display='block';
+  document.getElementById('resultCard').style.display='none';
+}
+function sanitizeVar(str){
+  str = str.trim();
+  if(str==='') return '';
+  if(!/^[a-zA-Z]+$/.test(str)){ return null; }
+  return str;
+}
+
+function calculate(){
+  document.getElementById('errorBox').style.display='none';
+  const stepsContainer = document.getElementById('stepsContainer');
+  stepsContainer.innerHTML='';
+
+  const coeffA = parseFrac(document.getElementById('coeffAInput').value);
+  const coeffB = parseFrac(document.getElementById('coeffBInput').value);
+  const varA = sanitizeVar(document.getElementById('varAInput').value);
+  const varB = sanitizeVar(document.getElementById('varBInput').value);
+  const nStr = document.getElementById('nInput').value.trim();
+
+  if(coeffA===null || coeffB===null){ showError('Please enter valid coefficients for a and b (whole numbers or fractions).'); return; }
+  if(varA===null || varB===null){ showError('Variable names should be letters only (e.g. x, y).'); return; }
+  if(!/^\d+$/.test(nStr)){ showError('n must be a positive whole number.'); return; }
+  const n = BigInt(nStr);
+  if(n<1n){ showError('n must be at least 1.'); return; }
+  if(n>25n){ showError('For readability, please use n up to 25.'); return; }
+
+  const aStr = `${fmtF(coeffA)}${varA}`;
+  const bStr = `${fmtF(coeffB)}${varB}`;
+
+  if(mode==='expand'){
+    const terms = [];
+    for(let r=0n; r<=n; r++) terms.push(computeTerm(n, r, coeffA, varA, coeffB, varB));
+
+    let html = `<div class="formula">(a + b)ⁿ = Σ (r=0 to n) C(n,r) · a^(n−r) · b^r</div>`;
+    html += sub('Substitute', `<div class="div-lines">(${aStr} + ${bStr})^${n}</div>`);
+
+    let coeffTable = `<table class="freq-table"><tr><th>r</th><th>C(${n},r)</th><th>Term</th></tr>`;
+    terms.forEach(t=>{
+      coeffTable += `<tr><td>${t.r}</td><td class="numval">${t.C}</td><td>${fmtTermDisplay(t, t.r===0n)}</td></tr>`;
+    });
+    coeffTable += `</table>`;
+    html += sub('Binomial coefficients and each term', coeffTable);
+
+    const expansionStr = terms.map((t,i)=>fmtTermDisplay(t, i===0)).join(' ');
+    html += sub('Full expansion', `<div class="expansion-box">${expansionStr}</div>`);
+
+    const title = document.createElement('div'); title.className='step-title'; title.textContent=`Expansion of (${aStr} + ${bStr})^${n}`;
+    stepsContainer.appendChild(title);
+    const card = document.createElement('div'); card.className='step-card'; card.innerHTML=html;
+    stepsContainer.appendChild(card);
+
+    document.getElementById('summaryRow').innerHTML = `
+      <div class="summary-stat"><div class="lbl">TERMS</div><div class="val">${n+1n}</div></div>
+      <div class="summary-stat"><div class="lbl">EXPANSION</div><div class="val" style="font-size:0.82rem;">${expansionStr}</div></div>
+    `;
+
+  } else if(mode==='term'){
+    const kStr = document.getElementById('termNumInput').value.trim();
+    if(!/^\d+$/.test(kStr)){ showError('Please enter a valid term number k (a positive whole number).'); return; }
+    const k = BigInt(kStr);
+    if(k<1n || k>n+1n){ showError(`Term number k must be between 1 and ${n+1n} (there are n+1 = ${n+1n} terms).`); return; }
+    const r = k - 1n;
+
+    const t = computeTerm(n, r, coeffA, varA, coeffB, varB);
+    let html = `<div class="formula">T_(r+1) = C(n,r) · a^(n−r) · b^r,  where r = k − 1</div>`;
+    html += sub('Identify r', `<div class="div-lines">k = ${k}  →  r = k − 1 = ${r}</div>`);
+    html += sub('Binomial coefficient', `<div class="div-lines">C(${n}, ${r}) = ${t.C}</div>`);
+    html += sub('Powers of a and b', `<div class="div-lines">a^(n−r) = (${aStr})^${n-r} = ${fmtF(t.aPow)}${varA?` ${varA}^${n-r}`:''}\nb^r = (${bStr})^${r} = ${fmtF(t.bPow)}${varB?` ${varB}^${r}`:''}</div>`);
+    html += sub('Combine', `<div class="div-lines">T_${k} = ${t.C} × ${fmtF(t.aPow)} × ${fmtF(t.bPow)} = ${fmtTermDisplay(t, true).replace(/^-/,'-').replace(/^\+ /,'')}</div>`);
+
+    const title = document.createElement('div'); title.className='step-title'; title.textContent=`Term T_${k} of (${aStr} + ${bStr})^${n}`;
+    stepsContainer.appendChild(title);
+    const card = document.createElement('div'); card.className='step-card'; card.innerHTML=html;
+    stepsContainer.appendChild(card);
+
+    document.getElementById('summaryRow').innerHTML = `
+      <div class="summary-stat"><div class="lbl">T_${k}</div><div class="val">${fmtTermDisplay(t, true).replace(/^\+ /,'')}</div></div>
+    `;
+
+  } else {
+    let html = '';
+    const title = document.createElement('div'); title.className='step-title';
+
+    if(n % 2n === 0n){
+      const r = n/2n;
+      const t = computeTerm(n, r, coeffA, varA, coeffB, varB);
+      html += `<div class="formula">n is even — there is exactly one middle term, T_(n/2 + 1)</div>`;
+      html += sub('Middle term index', `<div class="div-lines">n/2 + 1 = ${r+1n}  →  r = ${r}</div>`);
+      html += sub('Compute', `<div class="div-lines">C(${n}, ${r}) = ${t.C}\na^(n−r) = ${fmtF(t.aPow)}${varA?` ${varA}^${n-r}`:''}\nb^r = ${fmtF(t.bPow)}${varB?` ${varB}^${r}`:''}\n\nT_${r+1n} = ${fmtTermDisplay(t, true).replace(/^\+ /,'')}</div>`);
+      title.textContent = `Middle term T_${r+1n} of (${aStr} + ${bStr})^${n}`;
+
+      document.getElementById('summaryRow').innerHTML = `
+        <div class="summary-stat"><div class="lbl">MIDDLE TERM T_${r+1n}</div><div class="val">${fmtTermDisplay(t, true).replace(/^\+ /,'')}</div></div>
+      `;
+    } else {
+      const r1 = (n-1n)/2n, r2 = (n+1n)/2n;
+      const t1 = computeTerm(n, r1, coeffA, varA, coeffB, varB);
+      const t2 = computeTerm(n, r2, coeffA, varA, coeffB, varB);
+      html += `<div class="formula">n is odd — there are two middle terms, T_((n+1)/2) and T_((n+3)/2)</div>`;
+      html += sub('Middle term indices', `<div class="div-lines">(n+1)/2 = ${r1+1n}  →  r = ${r1}\n(n+3)/2 = ${r2+1n}  →  r = ${r2}</div>`);
+      html += sub(`T_${r1+1n}`, `<div class="div-lines">C(${n}, ${r1}) = ${t1.C}\na^(n−r) = ${fmtF(t1.aPow)}${varA?` ${varA}^${n-r1}`:''}\nb^r = ${fmtF(t1.bPow)}${varB?` ${varB}^${r1}`:''}\n\nT_${r1+1n} = ${fmtTermDisplay(t1, true).replace(/^\+ /,'')}</div>`);
+      html += sub(`T_${r2+1n}`, `<div class="div-lines">C(${n}, ${r2}) = ${t2.C}\na^(n−r) = ${fmtF(t2.aPow)}${varA?` ${varA}^${n-r2}`:''}\nb^r = ${fmtF(t2.bPow)}${varB?` ${varB}^${r2}`:''}\n\nT_${r2+1n} = ${fmtTermDisplay(t2, true).replace(/^\+ /,'')}</div>`);
+      title.textContent = `Middle terms T_${r1+1n} and T_${r2+1n} of (${aStr} + ${bStr})^${n}`;
+
+      document.getElementById('summaryRow').innerHTML = `
+        <div class="summary-stat"><div class="lbl">T_${r1+1n}</div><div class="val">${fmtTermDisplay(t1, true).replace(/^\+ /,'')}</div></div>
+        <div class="summary-stat"><div class="lbl">T_${r2+1n}</div><div class="val">${fmtTermDisplay(t2, true).replace(/^\+ /,'')}</div></div>
+      `;
+    }
+
+    stepsContainer.appendChild(title);
+    const card = document.createElement('div'); card.className='step-card'; card.innerHTML=html;
+    stepsContainer.appendChild(card);
+  }
+
+  document.getElementById('resultCard').style.display='block';
+  document.getElementById('resultCard').scrollIntoView({behavior:'smooth', block:'start'});
+}
+document.getElementById('calcBtn').onclick = calculate;
+</script>
+</body>
+</html>
